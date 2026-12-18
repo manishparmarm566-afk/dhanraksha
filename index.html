@@ -330,208 +330,6 @@
     const advanceBillDate = (dateStr, freq) => {
       const d = new Date(dateStr || TODAY);
       if (freq === 'Monthly') d.setMonth(d.getMonth() + 1);
-      else if (freq === 'Quarterly') d.setMonth(d.getMonth() + ps.children;
-      }
-    }
-
-    function createLucideIcon(iconName) {
-      return function LucideWrapper({ className = "w-4 h-4", ...props }) {
-        const ref = useRef(null);
-        useEffect(() => {
-          if (ref.current && window.lucide && window.lucide.icons[iconName]) {
-            const svgEl = window.lucide.createElement(window.lucide.icons[iconName]);
-            svgEl.setAttribute('class', className);
-            ref.current.innerHTML = '';
-            ref.current.appendChild(svgEl);
-          }
-        }, [className]);
-        return <span ref={ref} className="inline-flex items-center justify-center shrink-0" {...props} />;
-      };
-    }
-
-    const Wallet = createLucideIcon('Wallet');
-    const CreditCard = createLucideIcon('CreditCard');
-    const Banknote = createLucideIcon('Banknote');
-    const Plus = createLucideIcon('Plus');
-    const ArrowLeftRight = createLucideIcon('ArrowLeftRight');
-    const Users = createLucideIcon('Users');
-    const CalendarClock = createLucideIcon('CalendarClock');
-    const ShoppingCart = createLucideIcon('ShoppingCart');
-    const ShieldCheck = createLucideIcon('ShieldCheck');
-    const PieChart = createLucideIcon('PieChart');
-    const Target = createLucideIcon('Target');
-    const Menu = createLucideIcon('Menu');
-    const X = createLucideIcon('X');
-    const Check = createLucideIcon('Check');
-    const Search = createLucideIcon('Search');
-    const Bell = createLucideIcon('Bell');
-    const MessageCircle = createLucideIcon('MessageCircle');
-    const Trash2 = createLucideIcon('Trash2');
-    const Edit3 = createLucideIcon('Edit3');
-    const Download = createLucideIcon('Download');
-    const Upload = createLucideIcon('Upload');
-    const Lock = createLucideIcon('Lock');
-    const ChevronRight = createLucideIcon('ChevronRight');
-    const ChevronLeft = createLucideIcon('ChevronLeft');
-    const Repeat = createLucideIcon('Repeat');
-    const Sparkles = createLucideIcon('Sparkles');
-    const CheckCircle2 = createLucideIcon('CheckCircle2');
-    const SlidersHorizontal = createLucideIcon('SlidersHorizontal');
-    const Wrench = createLucideIcon('Wrench');
-    const FileSpreadsheet = createLucideIcon('FileSpreadsheet');
-    const Landmark = createLucideIcon('Landmark');
-    const FolderTree = createLucideIcon('FolderTree');
-    const Utensils = createLucideIcon('Utensils');
-    const Fuel = createLucideIcon('Fuel');
-    const Zap = createLucideIcon('Zap');
-    const HeartPulse = createLucideIcon('HeartPulse');
-    const ShoppingBag = createLucideIcon('ShoppingBag');
-    const GraduationCap = createLucideIcon('GraduationCap');
-    const Smartphone = createLucideIcon('Smartphone');
-    const Home = createLucideIcon('Home');
-    const Car = createLucideIcon('Car');
-    const Gift = createLucideIcon('Gift');
-    const Coffee = createLucideIcon('Coffee');
-    const Briefcase = createLucideIcon('Briefcase');
-    const Tag = createLucideIcon('Tag');
-    const MoreVertical = createLucideIcon('MoreVertical');
-    const ArrowLeft = createLucideIcon('ArrowLeft');
-
-    const CATEGORY_ICONS = {
-      cart: { label: 'Grocery', icon: ShoppingCart },
-      food: { label: 'Dining', icon: Utensils },
-      coffee: { label: 'Cafe', icon: Coffee },
-      fuel: { label: 'Fuel', icon: Fuel },
-      car: { label: 'Travel', icon: Car },
-      zap: { label: 'Bills', icon: Zap },
-      health: { label: 'Health', icon: HeartPulse },
-      bag: { label: 'Shopping', icon: ShoppingBag },
-      edu: { label: 'Education', icon: GraduationCap },
-      tech: { label: 'Gadgets', icon: Smartphone },
-      home: { label: 'Home', icon: Home },
-      briefcase: { label: 'Work', icon: Briefcase },
-      gift: { label: 'Gift', icon: Gift },
-      tag: { label: 'General', icon: Tag },
-    };
-
-    const CATEGORY_COLOR_PRESETS = [
-      { key: 'emerald', label: 'Emerald', bg: 'bg-emerald-100', text: 'text-emerald-700', hex: '#10B981' },
-      { key: 'blue', label: 'Ocean Blue', bg: 'bg-blue-100', text: 'text-blue-700', hex: '#2563EB' },
-      { key: 'amber', label: 'Amber Gold', bg: 'bg-amber-100', text: 'text-amber-700', hex: '#F59E0B' },
-      { key: 'rose', label: 'Coral Rose', bg: 'bg-rose-100', text: 'text-rose-700', hex: '#E11D48' },
-      { key: 'purple', label: 'Royal Purple', bg: 'bg-purple-100', text: 'text-purple-700', hex: '#7C3AED' },
-      { key: 'cyan', label: 'Sky Cyan', bg: 'bg-cyan-100', text: 'text-cyan-700', hex: '#0891B2' },
-      { key: 'orange', label: 'Warm Orange', bg: 'bg-orange-100', text: 'text-orange-700', hex: '#EA580C' },
-      { key: 'slate', label: 'Charcoal', bg: 'bg-slate-200', text: 'text-slate-700', hex: '#475569' },
-    ];
-
-    const getCategoryMeta = (catName, categoryMeta = {}) => {
-      const meta = categoryMeta[catName] || { icon: 'tag', color: 'slate', subs: [] };
-      const iconObj = CATEGORY_ICONS[meta.icon] || CATEGORY_ICONS.tag;
-      const colorObj = CATEGORY_COLOR_PRESETS.find(c => c.key === meta.color) || CATEGORY_COLOR_PRESETS[7];
-      return { ...meta, IconComp: iconObj.icon, colorObj };
-    };
-
-    const CARD_THEMES = {
-      slate: { label: 'Obsidian Black', bg: 'bg-slate-900', text: 'text-white', sub: 'text-slate-300', badge: 'bg-white/15 text-white' },
-      sbi: { label: 'SBI Signature Blue', bg: 'bg-gradient-to-br from-[#00B5EF] to-[#1A4B8C]', text: 'text-white', sub: 'text-sky-100', badge: 'bg-white/20 text-white' },
-      hdfc: { label: 'HDFC Navy', bg: 'bg-[#004C8F]', text: 'text-white', sub: 'text-sky-100', badge: 'bg-white/20 text-white' },
-      icici: { label: 'ICICI Coral', bg: 'bg-gradient-to-br from-[#F37E20] to-[#B02A30]', text: 'text-white', sub: 'text-orange-100', badge: 'bg-white/20 text-white' },
-      axis: { label: 'Axis Burgundy', bg: 'bg-[#861F41]', text: 'text-white', sub: 'text-pink-100', badge: 'bg-white/20 text-white' },
-      kotak: { label: 'Kotak Crimson', bg: 'bg-[#ED1C24]', text: 'text-white', sub: 'text-red-100', badge: 'bg-white/20 text-white' },
-      emerald: { label: 'Emerald Cash', bg: 'bg-emerald-600', text: 'text-white', sub: 'text-emerald-100', badge: 'bg-white/20 text-white' },
-      teal: { label: 'Ocean Teal', bg: 'bg-teal-700', text: 'text-white', sub: 'text-teal-100', badge: 'bg-white/20 text-white' },
-      purple: { label: 'Royal Violet', bg: 'bg-purple-700', text: 'text-white', sub: 'text-purple-100', badge: 'bg-white/20 text-white' },
-      amber: { label: 'Gold Metallic', bg: 'bg-gradient-to-br from-amber-500 to-yellow-600', text: 'text-white', sub: 'text-amber-100', badge: 'bg-white/20 text-white' },
-      rose: { label: 'Ruby Red', bg: 'bg-rose-600', text: 'text-white', sub: 'text-rose-100', badge: 'bg-white/20 text-white' },
-      white: { label: 'Platinum White', bg: 'bg-white border border-slate-200/90', text: 'text-slate-900', sub: 'text-slate-500', badge: 'bg-slate-100 text-slate-600' },
-    };
-
-    const getAccountIcon = (type) => {
-      if (type === 'Credit Card') return CreditCard;
-      if (type === 'Cash') return Banknote;
-      if (type === 'Wallet') return Wallet;
-      return Landmark;
-    };
-
-    const SHOP_CAT_STYLES = {
-      'Grains & Pulses': { dot: 'bg-amber-500' },
-      'Dry Fruits': { dot: 'bg-orange-500' },
-      'Oils & Ghee': { dot: 'bg-yellow-500' },
-      'Spices': { dot: 'bg-rose-500' },
-      'Dairy': { dot: 'bg-sky-500' },
-      'Fruits & Veggies': { dot: 'bg-emerald-500' },
-      'Household': { dot: 'bg-indigo-500' },
-      'Personal Care': { dot: 'bg-purple-500' },
-      'Others': { dot: 'bg-slate-500' },
-    };
-    const getShopCatStyle = (cat) => SHOP_CAT_STYLES[cat] || SHOP_CAT_STYLES['Others'];
-
-    const MEMBER_COLORS = {
-      Self: '#0F172A',
-      Father: '#0284C7',
-      Mother: '#0D9488',
-      Wife: '#E11D48',
-      Son: '#D97706',
-      Daughter: '#059669',
-      Common: '#475569',
-    };
-    const MEMBER_COLOR_OPTIONS = ['#0F172A', '#0284C7', '#0D9488', '#E11D48', '#D97706', '#059669', '#7C3AED', '#EA580C', '#2563EB', '#DB2777'];
-    const FALLBACK_PALETTE = ['#0F172A', '#0284C7', '#059669', '#D97706', '#E11D48', '#0D9488', '#475569'];
-    const getMemberColor = (member, idx = 0, customColors = {}) => {
-      if (customColors && customColors[member]) return customColors[member];
-      return MEMBER_COLORS[member] || FALLBACK_PALETTE[idx % FALLBACK_PALETTE.length];
-    };
-
-    const TODAY = new Date().toISOString().split('T')[0];
-    const addDays = (days) => {
-      const d = new Date();
-      d.setDate(d.getDate() + days);
-      return d.toISOString().split('T')[0];
-    };
-    const subDays = (days) => {
-      const d = new Date();
-      d.setDate(d.getDate() - days);
-      return d.toISOString().split('T')[0];
-    };
-
-    const formatDateDDMMYY = (dateStr) => {
-      if (!dateStr) return '';
-      const parts = dateStr.split('-');
-      if (parts.length !== 3) return dateStr;
-      return `${parts[2]}/${parts[1]}/${parts[0].slice(-2)}`;
-    };
-
-    const formatTime12Hour = (timeStr) => {
-      if (!timeStr) return '';
-      const [hStr, mStr] = timeStr.split(':');
-      const h = parseInt(hStr, 10);
-      if (isNaN(h)) return timeStr;
-      const ampm = h >= 12 ? 'PM' : 'AM';
-      const h12 = h % 12 || 12;
-      return `${String(h12).padStart(2, '0')}:${mStr || '00'} ${ampm}`;
-    };
-
-    const formatINR = (num) => {
-      const n = Number(num) || 0;
-      return '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 0 });
-    };
-
-    const formatINRDecimal = (num) => {
-      const n = Number(num) || 0;
-      return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    };
-
-    const daysBetween = (dateStr) => {
-      if (!dateStr) return 999;
-      const target = new Date(dateStr);
-      const now = new Date(TODAY);
-      return Math.ceil((target - now) / (1000 * 60 * 60 * 24));
-    };
-
-    const advanceBillDate = (dateStr, freq) => {
-      const d = new Date(dateStr || TODAY);
-      if (freq === 'Monthly') d.setMonth(d.getMonth() + 1);
       else if (freq === 'Quarterly') d.setMonth(d.getMonth() + 3);
       else if (freq === 'Half-Yearly') d.setMonth(d.getMonth() + 6);
       else if (freq === 'Yearly') d.setFullYear(d.getFullYear() + 1);
@@ -651,6 +449,7 @@
           'Education & Kids',
           'EMI & Loans',
           'Festivals & Pooja',
+          'Udhar / Lending',
           'Miscellaneous'
         ],
         incomeCategories: [
@@ -659,6 +458,7 @@
           'Rent & Property',
           'Interest & FD/Dividends',
           'Cashback & Refunds',
+          'Udhar / Borrowing',
           'Other Income'
         ],
         categoryMeta: {
@@ -673,12 +473,14 @@
           'Education & Kids': { icon: 'edu', color: 'blue', subs: ['School / College Fees', 'Tuition / Coaching', 'Books & Stationery', 'Uniform & Toys'] },
           'EMI & Loans': { icon: 'home', color: 'slate', subs: ['Home Loan EMI', 'Car / Bike EMI', 'Personal Loan', 'Credit Card Bill'] },
           'Festivals & Pooja': { icon: 'gift', color: 'amber', subs: ['Pooja Samagri', 'Temple / Daan', 'Diwali / Holi', 'Rakhi / Wedding Gift'] },
+          'Udhar / Lending': { icon: 'briefcase', color: 'orange', subs: ['Udhar Given', 'Loan Repayment'] },
           'Miscellaneous': { icon: 'tag', color: 'slate', subs: ['Salon / Grooming', 'Laundry / Dryclean', 'Courier', 'Other'] },
           'Salary & Wages': { icon: 'briefcase', color: 'emerald', subs: ['Monthly Salary', 'Bonus / Incentive', 'Overtime'] },
           'Business & Freelance': { icon: 'briefcase', color: 'blue', subs: ['Client Payment', 'Shop / Sales Income', 'Commission'] },
           'Rent & Property': { icon: 'home', color: 'cyan', subs: ['House Rent', 'Shop Rent', 'Lease Income'] },
           'Interest & FD/Dividends': { icon: 'zap', color: 'purple', subs: ['FD Interest', 'Savings Interest', 'Mutual Fund / Dividend'] },
           'Cashback & Refunds': { icon: 'gift', color: 'amber', subs: ['UPI / Card Cashback', 'Order Refund', 'Insurance Claim'] },
+          'Udhar / Borrowing': { icon: 'briefcase', color: 'cyan', subs: ['Udhar Taken', 'Udhar Received Back'] },
           'Other Income': { icon: 'tag', color: 'slate', subs: ['Gift Received', 'Old Item Sale', 'Misc Income'] },
         },
         shopCategories: ['Grains & Pulses', 'Dry Fruits', 'Oils & Ghee', 'Spices', 'Dairy', 'Fruits & Veggies', 'Household', 'Personal Care', 'Others'],
@@ -3004,10 +2806,12 @@
       const thisMonthLabel = now.toLocaleString('en-US', { month: 'short' });
       const nextMonthLabel = nextMonthDate.toLocaleString('en-US', { month: 'short' });
 
-      const thisMonthBills = appData.bills.filter(b => b.Status === 'Unpaid' && b.Due_Date.startsWith(thisMonthPrefix));
+      const thisMonthBills = appData.bills.filter(b => b.Status === 'Unpaid' && b.Due_Date && b.Due_Date.startsWith(thisMonthPrefix));
       const thisMonthTotal = thisMonthBills.reduce((s, b) => s + Number(b.Amount || 0), 0);
-      const nextMonthBills = appData.bills.filter(b => b.Status === 'Unpaid' && (b.Due_Date.startsWith(nextMonthPrefix) || (b.Frequency === 'Monthly' && b.Due_Date.startsWith(thisMonthPrefix))));
+      const nextMonthBills = appData.bills.filter(b => b.Status === 'Unpaid' && b.Due_Date && (b.Due_Date.startsWith(nextMonthPrefix) || (b.Frequency === 'Monthly' && b.Due_Date.startsWith(thisMonthPrefix))));
       const nextMonthTotal = nextMonthBills.reduce((s, b) => s + Number(b.Amount || 0), 0);
+      const allUnpaidBills = appData.bills.filter(b => b.Status === 'Unpaid');
+      const futureLaterBills = allUnpaidBills.filter(b => b.Due_Date && !b.Due_Date.startsWith(thisMonthPrefix) && !b.Due_Date.startsWith(nextMonthPrefix));
 
       const displayedBills = monthFilter === 'this' ? thisMonthBills : monthFilter === 'next' ? nextMonthBills : appData.bills;
 
@@ -3017,7 +2821,7 @@
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
-                onClick={() => setMonthFilter(prev => prev === 'this' ? 'all' : 'this')}
+                onClick={() => setMonthFilter('this')}
                 className={`text-left rounded-2xl p-3.5 border transition-all ${monthFilter === 'this' ? 'bg-slate-900 border-slate-900 text-white ring-2 ring-indigo-500 shadow-md' : 'bg-white border-slate-200/90 text-slate-900'}`}
               >
                 <span className={`text-[10px] font-bold uppercase ${monthFilter === 'this' ? 'text-indigo-300' : 'text-slate-500'}`}>This Month ({thisMonthLabel})</span>
@@ -3027,7 +2831,7 @@
 
               <button
                 type="button"
-                onClick={() => setMonthFilter(prev => prev === 'next' ? 'all' : 'next')}
+                onClick={() => setMonthFilter('next')}
                 className={`text-left rounded-2xl p-3.5 border transition-all ${monthFilter === 'next' ? 'bg-slate-900 border-slate-900 text-white ring-2 ring-indigo-500 shadow-md' : 'bg-white border-slate-200/90 text-slate-900'}`}
               >
                 <span className={`text-[10px] font-bold uppercase ${monthFilter === 'next' ? 'text-indigo-300' : 'text-slate-500'}`}>Next Month ({nextMonthLabel})</span>
@@ -3036,14 +2840,59 @@
               </button>
             </div>
 
+            <div className="grid grid-cols-3 gap-1.5 bg-slate-200/75 p-1 rounded-2xl">
+              {[
+                { id: 'this', label: `This Month (${thisMonthBills.length})` },
+                { id: 'next', label: `Next Month (${nextMonthBills.length})` },
+                { id: 'all', label: `All (${appData.bills.length})` },
+              ].map(tab => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setMonthFilter(tab.id)}
+                  className={`py-1.5 px-1 rounded-xl text-[10px] font-bold transition truncate ${
+                    monthFilter === tab.id ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
             <div className="flex items-center justify-between">
               <h2 className="font-bold text-sm text-slate-900">Scheduled Bills & EMIs</h2>
               <button onClick={() => setBillModal({ mode: 'add' })} className="bg-indigo-600 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">+ Add Bill</button>
             </div>
           </div>
 
+          {monthFilter === 'this' && futureLaterBills.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setMonthFilter('all')}
+              className="w-full bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-indigo-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between text-xs font-semibold transition"
+            >
+              <span>View {futureLaterBills.length} upcoming later {futureLaterBills.length === 1 ? 'bill' : 'bills'} (e.g. Quarterly / Yearly)</span>
+              <ChevronRight className="w-4 h-4 shrink-0" />
+            </button>
+          )}
+
           <div className="space-y-2.5">
-            {displayedBills.map(bill => {
+            {displayedBills.length === 0 ? (
+              <div className="bg-white rounded-3xl p-6 text-center border border-slate-200/80 space-y-2.5">
+                <p className="text-xs text-slate-500 font-medium">
+                  No bills due in {monthFilter === 'this' ? `this month (${thisMonthLabel})` : monthFilter === 'next' ? `next month (${nextMonthLabel})` : 'this view'}.
+                </p>
+                {futureLaterBills.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setMonthFilter('all')}
+                    className="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl"
+                  >
+                    View {futureLaterBills.length} upcoming later {futureLaterBills.length === 1 ? 'bill' : 'bills'}
+                  </button>
+                )}
+              </div>
+            ) : displayedBills.map(bill => {
               const dLeft = daysBetween(bill.Due_Date);
               const isOverdue = bill.Status === 'Unpaid' && dLeft < 0;
               return (
@@ -3053,8 +2902,16 @@
                   className="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs cursor-pointer hover:bg-slate-50/80 transition flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
+                    <div className="flex items-center gap-1.5 flex-wrap">
                       <h3 className="font-bold text-sm text-slate-900 truncate">{bill.Bill_Name}</h3>
+                      <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${
+                        bill.Frequency === 'Quarterly' ? 'bg-purple-100 text-purple-700'
+                          : bill.Frequency === 'Yearly' ? 'bg-amber-100 text-amber-800'
+                          : bill.Frequency === 'Half-Yearly' ? 'bg-cyan-100 text-cyan-800'
+                          : 'bg-indigo-50 text-indigo-700'
+                      }`}>
+                        {bill.Frequency}
+                      </span>
                       {isOverdue && (
                         <span className="text-[9px] font-bold bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded-md">
                           Overdue {Math.abs(dLeft)}d
@@ -3062,7 +2919,7 @@
                       )}
                     </div>
                     <p className="text-[11px] text-slate-500 mt-1">
-                      {bill.Frequency} • Due: {formatDateDDMMYY(bill.Due_Date)}
+                      Due: <b className="text-slate-700">{formatDateDDMMYY(bill.Due_Date)}</b>
                       {bill.Duration_Type === 'By Count' && ` • EMI ${bill.Paid_Counts || 0}/${bill.Total_Counts}`}
                     </p>
                   </div>
@@ -3156,6 +3013,7 @@
       };
 
       const handleDeleteHistoryItem = (person, histIndex) => {
+        const targetItem = (person.History || [])[histIndex];
         const updatedHistory = (person.History || []).filter((_, i) => i !== histIndex);
         let newBal = recalcPersonBalance(person.Direction, updatedHistory);
         let newDir = person.Direction;
@@ -3165,6 +3023,9 @@
         }
         setAppData(prev => ({
           ...prev,
+          transactions: targetItem?.txId
+            ? prev.transactions.filter(t => t.Tx_ID !== targetItem.txId)
+            : prev.transactions,
           udhar: prev.udhar.map(u => u.Person_ID === person.Person_ID
             ? { ...u, History: updatedHistory, Direction: newDir, Net_Balance: newBal, Status: newBal === 0 ? 'Settled' : 'Pending' }
             : u
@@ -3182,21 +3043,37 @@
         if (modalMode === 'new') {
           if (!pName.trim() || numAmt <= 0) return;
           const delta = direction === 'Lena Hai' ? -numAmt : numAmt;
+          const linkedTxId = updateWallet ? ('tx_udh_' + Date.now()) : '';
+          const newPersonName = pName.trim();
+          const newTx = updateWallet ? {
+            Tx_ID: linkedTxId,
+            Date: finalEntryDate,
+            Tx_Type: direction === 'Lena Hai' ? 'Expense' : 'Income',
+            Amount: numAmt,
+            Account_ID: selectedAccId || appData.accounts[0]?.Account_ID,
+            Member_Name: 'Self',
+            Payee_Name: newPersonName,
+            Category: direction === 'Lena Hai' ? 'Udhar / Lending' : 'Udhar / Borrowing',
+            Title: `${newPersonName} — ${direction === 'Lena Hai' ? 'Udhar Given' : 'Udhar Taken'}`,
+            Notes: note || 'Initial entry',
+            Tags: '#Udhar'
+          } : null;
           setAppData(prev => ({
             ...prev,
             accounts: applyWalletDelta(prev.accounts, selectedAccId, delta),
+            transactions: newTx ? [newTx, ...prev.transactions] : prev.transactions,
             udhar: [{
               Person_ID: 'udh_' + Date.now(),
-              Person_Name: pName.trim(),
+              Person_Name: newPersonName,
               Mobile: pMobile.trim(),
               Direction: direction,
               Net_Balance: numAmt,
               Due_Date: dueDate,
               Status: 'Pending',
-              History: [{ date: finalEntryDate, type: direction === 'Lena Hai' ? 'Gave' : 'Took', amount: numAmt, note: note || 'Initial entry' }]
+              History: [{ date: finalEntryDate, type: direction === 'Lena Hai' ? 'Gave' : 'Took', amount: numAmt, note: note || 'Initial entry', txId: linkedTxId }]
             }, ...prev.udhar]
           }));
-          showToast(updateWallet ? 'Ledger & wallet updated' : 'Ledger entry added');
+          showToast(updateWallet ? 'Ledger & transactions updated' : 'Ledger entry added');
         } else if (selectedPerson && modalMode === 'editProfile') {
           setAppData(prev => ({
             ...prev,
@@ -3205,6 +3082,7 @@
           showToast('Contact updated');
         } else if (selectedPerson && modalMode === 'editHistory' && editingHistIdx !== null) {
           if (numAmt <= 0) return;
+          const oldHistItem = (selectedPerson.History || [])[editingHistIdx];
           const updatedHistory = (selectedPerson.History || []).map((h, i) =>
             i === editingHistIdx ? { ...h, amount: numAmt, date: entryDate || h.date, note: note.trim() } : h
           );
@@ -3221,6 +3099,12 @@
           }
           setAppData(prev => ({
             ...prev,
+            transactions: oldHistItem?.txId
+              ? prev.transactions.map(t => t.Tx_ID === oldHistItem.txId
+                  ? { ...t, Amount: numAmt, Date: entryDate || t.Date, Notes: note.trim() || t.Notes }
+                  : t
+                )
+              : prev.transactions,
             udhar: prev.udhar.map(u => u.Person_ID === selectedPerson.Person_ID
               ? { ...u, History: updatedHistory, Direction: newDir, Net_Balance: newBal, Due_Date: dueDate || u.Due_Date, Status: newBal === 0 ? 'Settled' : 'Pending' }
               : u
@@ -3231,13 +3115,28 @@
         } else if (selectedPerson && modalMode === 'addMore') {
           if (numAmt <= 0) return;
           const delta = selectedPerson.Direction === 'Lena Hai' ? -numAmt : numAmt;
-          const histItem = { date: finalEntryDate, type: selectedPerson.Direction === 'Lena Hai' ? 'Gave' : 'Took', amount: numAmt, note: note || 'Additional amount' };
+          const linkedTxId = updateWallet ? ('tx_udh_' + Date.now()) : '';
+          const histItem = { date: finalEntryDate, type: selectedPerson.Direction === 'Lena Hai' ? 'Gave' : 'Took', amount: numAmt, note: note || 'Additional amount', txId: linkedTxId };
+          const newTx = updateWallet ? {
+            Tx_ID: linkedTxId,
+            Date: finalEntryDate,
+            Tx_Type: selectedPerson.Direction === 'Lena Hai' ? 'Expense' : 'Income',
+            Amount: numAmt,
+            Account_ID: selectedAccId || appData.accounts[0]?.Account_ID,
+            Member_Name: 'Self',
+            Payee_Name: selectedPerson.Person_Name,
+            Category: selectedPerson.Direction === 'Lena Hai' ? 'Udhar / Lending' : 'Udhar / Borrowing',
+            Title: `${selectedPerson.Person_Name} — ${selectedPerson.Direction === 'Lena Hai' ? 'Udhar Given' : 'Udhar Taken'}`,
+            Notes: note || 'Additional amount',
+            Tags: '#Udhar'
+          } : null;
           setAppData(prev => ({
             ...prev,
             accounts: applyWalletDelta(prev.accounts, selectedAccId, delta),
+            transactions: newTx ? [newTx, ...prev.transactions] : prev.transactions,
             udhar: prev.udhar.map(u => u.Person_ID === selectedPerson.Person_ID ? { ...u, Net_Balance: Number(u.Net_Balance) + numAmt, Due_Date: dueDate || u.Due_Date, Status: 'Pending', History: [histItem, ...(u.History || [])] } : u)
           }));
-          showToast(updateWallet ? `Added ${formatINR(numAmt)} & updated wallet` : `Added ${formatINR(numAmt)}`);
+          showToast(updateWallet ? `Added ${formatINR(numAmt)} & synced to transactions` : `Added ${formatINR(numAmt)}`);
         } else if (selectedPerson && modalMode === 'settle') {
           if (numAmt <= 0) return;
           const currentPending = Number(selectedPerson.Net_Balance) || 0;
@@ -3261,7 +3160,8 @@
             }
           }
 
-          const histItem = { date: finalEntryDate, type: selectedPerson.Direction === 'Lena Hai' ? 'Received' : 'Paid', amount: numAmt, note: noteText };
+          const linkedTxId = updateWallet && numAmt > 0 ? ('tx_udh_' + Date.now()) : '';
+          const histItem = { date: finalEntryDate, type: selectedPerson.Direction === 'Lena Hai' ? 'Received' : 'Paid', amount: numAmt, note: noteText, txId: linkedTxId };
           const principalAmt = isOverpaid ? currentPending : numAmt;
           const newTxs = [];
 
@@ -3270,16 +3170,17 @@
               ? `Principal: ${formatINR(principalAmt)} + Extra: ${formatINR(extraAmt)}${note ? ` • ${note}` : ''}`
               : (note || 'Settlement');
             newTxs.push({
-              Tx_ID: 'tx_' + Date.now(),
+              Tx_ID: linkedTxId,
               Date: finalEntryDate,
               Tx_Type: selectedPerson.Direction === 'Lena Hai' ? 'Income' : 'Expense',
               Amount: numAmt,
               Account_ID: selectedAccId || appData.accounts[0]?.Account_ID,
               Member_Name: 'Self',
               Payee_Name: selectedPerson.Person_Name,
-              Category: selectedPerson.Direction === 'Lena Hai' ? 'Other Income' : 'Miscellaneous',
+              Category: selectedPerson.Direction === 'Lena Hai' ? 'Udhar / Borrowing' : 'Udhar / Lending',
               Title: `${selectedPerson.Person_Name} — ${selectedPerson.Direction === 'Lena Hai' ? 'Ledger Received' : 'Ledger Paid'}`,
-              Notes: txNote
+              Notes: txNote,
+              Tags: '#Udhar'
             });
           }
 
