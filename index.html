@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -129,6 +130,208 @@
           );
         }
         return this.props.children;
+      }
+    }
+
+    function createLucideIcon(iconName) {
+      return function LucideWrapper({ className = "w-4 h-4", ...props }) {
+        const ref = useRef(null);
+        useEffect(() => {
+          if (ref.current && window.lucide && window.lucide.icons[iconName]) {
+            const svgEl = window.lucide.createElement(window.lucide.icons[iconName]);
+            svgEl.setAttribute('class', className);
+            ref.current.innerHTML = '';
+            ref.current.appendChild(svgEl);
+          }
+        }, [className]);
+        return <span ref={ref} className="inline-flex items-center justify-center shrink-0" {...props} />;
+      };
+    }
+
+    const Wallet = createLucideIcon('Wallet');
+    const CreditCard = createLucideIcon('CreditCard');
+    const Banknote = createLucideIcon('Banknote');
+    const Plus = createLucideIcon('Plus');
+    const ArrowLeftRight = createLucideIcon('ArrowLeftRight');
+    const Users = createLucideIcon('Users');
+    const CalendarClock = createLucideIcon('CalendarClock');
+    const ShoppingCart = createLucideIcon('ShoppingCart');
+    const ShieldCheck = createLucideIcon('ShieldCheck');
+    const PieChart = createLucideIcon('PieChart');
+    const Target = createLucideIcon('Target');
+    const Menu = createLucideIcon('Menu');
+    const X = createLucideIcon('X');
+    const Check = createLucideIcon('Check');
+    const Search = createLucideIcon('Search');
+    const Bell = createLucideIcon('Bell');
+    const MessageCircle = createLucideIcon('MessageCircle');
+    const Trash2 = createLucideIcon('Trash2');
+    const Edit3 = createLucideIcon('Edit3');
+    const Download = createLucideIcon('Download');
+    const Upload = createLucideIcon('Upload');
+    const Lock = createLucideIcon('Lock');
+    const ChevronRight = createLucideIcon('ChevronRight');
+    const ChevronLeft = createLucideIcon('ChevronLeft');
+    const Repeat = createLucideIcon('Repeat');
+    const Sparkles = createLucideIcon('Sparkles');
+    const CheckCircle2 = createLucideIcon('CheckCircle2');
+    const SlidersHorizontal = createLucideIcon('SlidersHorizontal');
+    const Wrench = createLucideIcon('Wrench');
+    const FileSpreadsheet = createLucideIcon('FileSpreadsheet');
+    const Landmark = createLucideIcon('Landmark');
+    const FolderTree = createLucideIcon('FolderTree');
+    const Utensils = createLucideIcon('Utensils');
+    const Fuel = createLucideIcon('Fuel');
+    const Zap = createLucideIcon('Zap');
+    const HeartPulse = createLucideIcon('HeartPulse');
+    const ShoppingBag = createLucideIcon('ShoppingBag');
+    const GraduationCap = createLucideIcon('GraduationCap');
+    const Smartphone = createLucideIcon('Smartphone');
+    const Home = createLucideIcon('Home');
+    const Car = createLucideIcon('Car');
+    const Gift = createLucideIcon('Gift');
+    const Coffee = createLucideIcon('Coffee');
+    const Briefcase = createLucideIcon('Briefcase');
+    const Tag = createLucideIcon('Tag');
+    const MoreVertical = createLucideIcon('MoreVertical');
+    const ArrowLeft = createLucideIcon('ArrowLeft');
+
+    const CATEGORY_ICONS = {
+      cart: { label: 'Grocery', icon: ShoppingCart },
+      food: { label: 'Dining', icon: Utensils },
+      coffee: { label: 'Cafe', icon: Coffee },
+      fuel: { label: 'Fuel', icon: Fuel },
+      car: { label: 'Travel', icon: Car },
+      zap: { label: 'Bills', icon: Zap },
+      health: { label: 'Health', icon: HeartPulse },
+      bag: { label: 'Shopping', icon: ShoppingBag },
+      edu: { label: 'Education', icon: GraduationCap },
+      tech: { label: 'Gadgets', icon: Smartphone },
+      home: { label: 'Home', icon: Home },
+      briefcase: { label: 'Work', icon: Briefcase },
+      gift: { label: 'Gift', icon: Gift },
+      tag: { label: 'General', icon: Tag },
+    };
+
+    const CATEGORY_COLOR_PRESETS = [
+      { key: 'emerald', label: 'Emerald', bg: 'bg-emerald-100', text: 'text-emerald-700', hex: '#10B981' },
+      { key: 'blue', label: 'Ocean Blue', bg: 'bg-blue-100', text: 'text-blue-700', hex: '#2563EB' },
+      { key: 'amber', label: 'Amber Gold', bg: 'bg-amber-100', text: 'text-amber-700', hex: '#F59E0B' },
+      { key: 'rose', label: 'Coral Rose', bg: 'bg-rose-100', text: 'text-rose-700', hex: '#E11D48' },
+      { key: 'purple', label: 'Royal Purple', bg: 'bg-purple-100', text: 'text-purple-700', hex: '#7C3AED' },
+      { key: 'cyan', label: 'Sky Cyan', bg: 'bg-cyan-100', text: 'text-cyan-700', hex: '#0891B2' },
+      { key: 'orange', label: 'Warm Orange', bg: 'bg-orange-100', text: 'text-orange-700', hex: '#EA580C' },
+      { key: 'slate', label: 'Charcoal', bg: 'bg-slate-200', text: 'text-slate-700', hex: '#475569' },
+    ];
+
+    const getCategoryMeta = (catName, categoryMeta = {}) => {
+      const meta = categoryMeta[catName] || { icon: 'tag', color: 'slate', subs: [] };
+      const iconObj = CATEGORY_ICONS[meta.icon] || CATEGORY_ICONS.tag;
+      const colorObj = CATEGORY_COLOR_PRESETS.find(c => c.key === meta.color) || CATEGORY_COLOR_PRESETS[7];
+      return { ...meta, IconComp: iconObj.icon, colorObj };
+    };
+
+    const CARD_THEMES = {
+      slate: { label: 'Obsidian Black', bg: 'bg-slate-900', text: 'text-white', sub: 'text-slate-300', badge: 'bg-white/15 text-white' },
+      sbi: { label: 'SBI Signature Blue', bg: 'bg-gradient-to-br from-[#00B5EF] to-[#1A4B8C]', text: 'text-white', sub: 'text-sky-100', badge: 'bg-white/20 text-white' },
+      hdfc: { label: 'HDFC Navy', bg: 'bg-[#004C8F]', text: 'text-white', sub: 'text-sky-100', badge: 'bg-white/20 text-white' },
+      icici: { label: 'ICICI Coral', bg: 'bg-gradient-to-br from-[#F37E20] to-[#B02A30]', text: 'text-white', sub: 'text-orange-100', badge: 'bg-white/20 text-white' },
+      axis: { label: 'Axis Burgundy', bg: 'bg-[#861F41]', text: 'text-white', sub: 'text-pink-100', badge: 'bg-white/20 text-white' },
+      kotak: { label: 'Kotak Crimson', bg: 'bg-[#ED1C24]', text: 'text-white', sub: 'text-red-100', badge: 'bg-white/20 text-white' },
+      emerald: { label: 'Emerald Cash', bg: 'bg-emerald-600', text: 'text-white', sub: 'text-emerald-100', badge: 'bg-white/20 text-white' },
+      teal: { label: 'Ocean Teal', bg: 'bg-teal-700', text: 'text-white', sub: 'text-teal-100', badge: 'bg-white/20 text-white' },
+      purple: { label: 'Royal Violet', bg: 'bg-purple-700', text: 'text-white', sub: 'text-purple-100', badge: 'bg-white/20 text-white' },
+      amber: { label: 'Gold Metallic', bg: 'bg-gradient-to-br from-amber-500 to-yellow-600', text: 'text-white', sub: 'text-amber-100', badge: 'bg-white/20 text-white' },
+      rose: { label: 'Ruby Red', bg: 'bg-rose-600', text: 'text-white', sub: 'text-rose-100', badge: 'bg-white/20 text-white' },
+      white: { label: 'Platinum White', bg: 'bg-white border border-slate-200/90', text: 'text-slate-900', sub: 'text-slate-500', badge: 'bg-slate-100 text-slate-600' },
+    };
+
+    const getAccountIcon = (type) => {
+      if (type === 'Credit Card') return CreditCard;
+      if (type === 'Cash') return Banknote;
+      if (type === 'Wallet') return Wallet;
+      return Landmark;
+    };
+
+    const SHOP_CAT_STYLES = {
+      'Grains & Pulses': { dot: 'bg-amber-500' },
+      'Dry Fruits': { dot: 'bg-orange-500' },
+      'Oils & Ghee': { dot: 'bg-yellow-500' },
+      'Spices': { dot: 'bg-rose-500' },
+      'Dairy': { dot: 'bg-sky-500' },
+      'Fruits & Veggies': { dot: 'bg-emerald-500' },
+      'Household': { dot: 'bg-indigo-500' },
+      'Personal Care': { dot: 'bg-purple-500' },
+      'Others': { dot: 'bg-slate-500' },
+    };
+    const getShopCatStyle = (cat) => SHOP_CAT_STYLES[cat] || SHOP_CAT_STYLES['Others'];
+
+    const MEMBER_COLORS = {
+      Self: '#0F172A',
+      Father: '#0284C7',
+      Mother: '#0D9488',
+      Wife: '#E11D48',
+      Son: '#D97706',
+      Daughter: '#059669',
+      Common: '#475569',
+    };
+    const MEMBER_COLOR_OPTIONS = ['#0F172A', '#0284C7', '#0D9488', '#E11D48', '#D97706', '#059669', '#7C3AED', '#EA580C', '#2563EB', '#DB2777'];
+    const FALLBACK_PALETTE = ['#0F172A', '#0284C7', '#059669', '#D97706', '#E11D48', '#0D9488', '#475569'];
+    const getMemberColor = (member, idx = 0, customColors = {}) => {
+      if (customColors && customColors[member]) return customColors[member];
+      return MEMBER_COLORS[member] || FALLBACK_PALETTE[idx % FALLBACK_PALETTE.length];
+    };
+
+    const TODAY = new Date().toISOString().split('T')[0];
+    const addDays = (days) => {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().split('T')[0];
+    };
+    const subDays = (days) => {
+      const d = new Date();
+      d.setDate(d.getDate() - days);
+      return d.toISOString().split('T')[0];
+    };
+
+    const formatDateDDMMYY = (dateStr) => {
+      if (!dateStr) return '';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0].slice(-2)}`;
+    };
+
+    const formatTime12Hour = (timeStr) => {
+      if (!timeStr) return '';
+      const [hStr, mStr] = timeStr.split(':');
+      const h = parseInt(hStr, 10);
+      if (isNaN(h)) return timeStr;
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      const h12 = h % 12 || 12;
+      return `${String(h12).padStart(2, '0')}:${mStr || '00'} ${ampm}`;
+    };
+
+    const formatINR = (num) => {
+      const n = Number(num) || 0;
+      return '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    };
+
+    const formatINRDecimal = (num) => {
+      const n = Number(num) || 0;
+      return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+
+    const daysBetween = (dateStr) => {
+      if (!dateStr) return 999;
+      const target = new Date(dateStr);
+      const now = new Date(TODAY);
+      return Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+    };
+
+    const advanceBillDate = (dateStr, freq) => {
+      const d = new Date(dateStr || TODAY);
+      if (freq === 'Monthly') d.setMonth(d.getMonth() + 1);
+      else if (freq === 'Quarterly') d.setMonth(d.getMonth() + ps.children;
       }
     }
 
