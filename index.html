@@ -136,11 +136,14 @@
       return function LucideWrapper({ className = "w-4 h-4", ...props }) {
         const ref = useRef(null);
         useEffect(() => {
-          if (ref.current && window.lucide && window.lucide.icons[iconName]) {
-            const svgEl = window.lucide.createElement(window.lucide.icons[iconName]);
-            svgEl.setAttribute('class', className);
-            ref.current.innerHTML = '';
-            ref.current.appendChild(svgEl);
+          if (ref.current && window.lucide && window.lucide.icons) {
+            const iconDef = window.lucide.icons[iconName] || window.lucide.icons['Tag'];
+            if (iconDef) {
+              const svgEl = window.lucide.createElement(iconDef);
+              svgEl.setAttribute('class', className);
+              ref.current.innerHTML = '';
+              ref.current.appendChild(svgEl);
+            }
           }
         }, [className]);
         return <span ref={ref} className="inline-flex items-center justify-center shrink-0" {...props} />;
@@ -194,6 +197,45 @@
     const Tag = createLucideIcon('Tag');
     const MoreVertical = createLucideIcon('MoreVertical');
     const ArrowLeft = createLucideIcon('ArrowLeft');
+    const Apple = createLucideIcon('Apple');
+    const Milk = createLucideIcon('Milk');
+    const UtensilsCrossed = createLucideIcon('UtensilsCrossed');
+    const Bike = createLucideIcon('Bike');
+    const Droplets = createLucideIcon('Droplets');
+    const Wifi = createLucideIcon('Wifi');
+    const Flame = createLucideIcon('Flame');
+    const Tv = createLucideIcon('Tv');
+    const BatteryCharging = createLucideIcon('BatteryCharging');
+    const Ticket = createLucideIcon('Ticket');
+    const TrainFront = createLucideIcon('TrainFront');
+    const Hammer = createLucideIcon('Hammer');
+    const Sofa = createLucideIcon('Sofa');
+    const Shirt = createLucideIcon('Shirt');
+    const Laptop = createLucideIcon('Laptop');
+    const Scissors = createLucideIcon('Scissors');
+    const PackageIcon = createLucideIcon('Package');
+    const Pill = createLucideIcon('Pill');
+    const Stethoscope = createLucideIcon('Stethoscope');
+    const Activity = createLucideIcon('Activity');
+    const Hospital = createLucideIcon('Hospital');
+    const ShieldPlus = createLucideIcon('ShieldPlus');
+    const BookOpen = createLucideIcon('BookOpen');
+    const Baby = createLucideIcon('Baby');
+    const HeartHandshake = createLucideIcon('HeartHandshake');
+    const Clapperboard = createLucideIcon('Clapperboard');
+    const Receipt = createLucideIcon('Receipt');
+    const Shield = createLucideIcon('Shield');
+    const ArrowUpRight = createLucideIcon('ArrowUpRight');
+    const ArrowDownLeft = createLucideIcon('ArrowDownLeft');
+    const HandCoins = createLucideIcon('HandCoins');
+    const Undo2 = createLucideIcon('Undo2');
+    const Heart = createLucideIcon('Heart');
+    const MoreHorizontal = createLucideIcon('MoreHorizontal');
+    const Award = createLucideIcon('Award');
+    const Store = createLucideIcon('Store');
+    const TrendingUp = createLucideIcon('TrendingUp');
+    const Percent = createLucideIcon('Percent');
+    const RotateCcw = createLucideIcon('RotateCcw');
 
     const CATEGORY_ICONS = {
       cart: { label: 'Grocery', icon: ShoppingCart },
@@ -207,9 +249,105 @@
       edu: { label: 'Education', icon: GraduationCap },
       tech: { label: 'Gadgets', icon: Smartphone },
       home: { label: 'Home', icon: Home },
+      users: { label: 'Family', icon: Users },
+      landmark: { label: 'Finance', icon: Landmark },
+      arrowUpRight: { label: 'Lending', icon: ArrowUpRight },
+      arrowDownLeft: { label: 'Borrowing', icon: ArrowDownLeft },
+      trendingUp: { label: 'Returns', icon: TrendingUp },
       briefcase: { label: 'Work', icon: Briefcase },
       gift: { label: 'Gift', icon: Gift },
       tag: { label: 'General', icon: Tag },
+    };
+
+    const SUB_CATEGORY_ICON_MAP = {
+      'Groceries / Ration': ShoppingCart,
+      'Fruits & Vegetables': Apple,
+      'Milk & Dairy': Milk,
+      'Eating Out / Restaurant': UtensilsCrossed,
+      'Tea / Coffee / Snacks': Coffee,
+      'Online Food Delivery': Bike,
+      'Electricity Bill': Zap,
+      'Water Bill': Droplets,
+      'Mobile Recharge': Smartphone,
+      'Wi-Fi / Broadband': Wifi,
+      'Gas Cylinder / Piped Gas': Flame,
+      'DTH / TV / OTT': Tv,
+      'Fuel (Petrol / Diesel)': Fuel,
+      'EV Charging': BatteryCharging,
+      'Vehicle Service & Repair': Wrench,
+      'Parking & Toll': Ticket,
+      'Auto / Cab / Bus / Train': TrainFront,
+      'Vehicle Insurance': ShieldCheck,
+      'Rent / Maintenance': Home,
+      'House Help / Maid': Users,
+      'Home Repair & Plumbing': Hammer,
+      'Furniture & Appliances': Sofa,
+      'Cleaning & Supplies': Sparkles,
+      'Clothing & Footwear': Shirt,
+      'Electronics & Gadgets': Laptop,
+      'Personal Care & Grooming': Scissors,
+      'Online Shopping': PackageIcon,
+      'Gifts & Celebrations': Gift,
+      'Medicines & Pharmacy': Pill,
+      'Doctor Consultation': Stethoscope,
+      'Lab Tests & Checkups': Activity,
+      'Hospitalization': Hospital,
+      'Health Insurance': ShieldPlus,
+      'School Fees & Tuition': GraduationCap,
+      'Books & Stationery': BookOpen,
+      'Kids Care & Toys': Baby,
+      'Parents Support': HeartHandshake,
+      'Family Outing / Movie': Clapperboard,
+      'Loan EMI': CalendarClock,
+      'Credit Card Bill': CreditCard,
+      'Bank Charges & Taxes': Receipt,
+      'LIC / Life Insurance': Shield,
+      'Udhar Diya (Lent)': HandCoins,
+      'Udhar Wapas Chukaya (Repaid)': Undo2,
+      'Donation / Charity': Heart,
+      'Other Expense': MoreHorizontal,
+      'Monthly Salary': Wallet,
+      'Bonus / Incentive': Award,
+      'Business Income': Store,
+      'Interest / Dividend': Percent,
+      'Cashback & Rewards': Sparkles,
+      'Refund': RotateCcw,
+      'Gift / Shagun Received': Gift,
+      'Rent Received': Home,
+      'Udhar Liya (Borrowed)': HandCoins,
+      'Udhar Wapas Mila (Recovered)': CheckCircle2,
+    };
+
+    const EMOJI_ICON_CACHE = {};
+    const getEmojiIconComp = (emojiStr) => {
+      if (!EMOJI_ICON_CACHE[emojiStr]) {
+        EMOJI_ICON_CACHE[emojiStr] = function EmojiIconWrapper({ className = "w-4 h-4", ...props }) {
+          const sizeCls = className.includes('w-2.5') ? 'text-[10px]'
+            : (className.includes('w-3 ') || className.endsWith('w-3')) ? 'text-xs'
+            : className.includes('w-3.5') ? 'text-sm'
+            : className.includes('w-5') ? 'text-lg'
+            : 'text-base';
+          return (
+            <span className={`inline-flex items-center justify-center shrink-0 leading-none select-none ${sizeCls}`} {...props}>
+              {emojiStr}
+            </span>
+          );
+        };
+      }
+      return EMOJI_ICON_CACHE[emojiStr];
+    };
+
+    const resolveIconComp = (iconVal, fallbackComp = Tag) => {
+      if (!iconVal) return fallbackComp;
+      if (CATEGORY_ICONS[iconVal]) return CATEGORY_ICONS[iconVal].icon;
+      return getEmojiIconComp(iconVal);
+    };
+
+    const getSubCategoryIcon = (subName, catName, categoryMeta = {}) => {
+      const customSubIcon = categoryMeta?.[catName]?.subIcons?.[subName];
+      if (customSubIcon) return resolveIconComp(customSubIcon, getCategoryMeta(catName, categoryMeta).IconComp);
+      if (subName && SUB_CATEGORY_ICON_MAP[subName]) return SUB_CATEGORY_ICON_MAP[subName];
+      return getCategoryMeta(catName, categoryMeta).IconComp;
     };
 
     const CATEGORY_COLOR_PRESETS = [
@@ -224,11 +362,144 @@
     ];
 
     const getCategoryMeta = (catName, categoryMeta = {}) => {
-      const meta = categoryMeta[catName] || { icon: 'tag', color: 'slate', subs: [] };
-      const iconObj = CATEGORY_ICONS[meta.icon] || CATEGORY_ICONS.tag;
+      const meta = categoryMeta[catName] || { icon: 'tag', color: 'slate', subs: [], subIcons: {} };
+      const IconComp = resolveIconComp(meta.icon, CATEGORY_ICONS.tag.icon);
       const colorObj = CATEGORY_COLOR_PRESETS.find(c => c.key === meta.color) || CATEGORY_COLOR_PRESETS[7];
-      return { ...meta, IconComp: iconObj.icon, colorObj };
+      return { ...meta, IconComp, colorObj };
     };
+
+    function KeyboardIconPicker({ value, onChange }) {
+      const isAppIcon = Boolean(value && CATEGORY_ICONS[value]);
+      const [customEmojiInput, setCustomEmojiInput] = useState(!isAppIcon && value ? value : '');
+
+      useEffect(() => {
+        if (!value || CATEGORY_ICONS[value]) {
+          setCustomEmojiInput('');
+        } else {
+          setCustomEmojiInput(value);
+        }
+      }, [value]);
+
+      return (
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              value={customEmojiInput}
+              onChange={(e) => {
+                const raw = e.target.value;
+                setCustomEmojiInput(raw);
+                const trimmed = raw.trim();
+                if (trimmed) {
+                  const chars = Array.from(trimmed);
+                  onChange(chars[chars.length - 1]);
+                } else {
+                  onChange('');
+                }
+              }}
+              placeholder="Phone keyboard se koi bhi emoji type karein..."
+              className="flex-1 bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-medium focus:outline-none focus:bg-white focus:border-indigo-500"
+            />
+            {value && (
+              <div className="w-10 h-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                {(() => {
+                  const PreviewIc = resolveIconComp(value, Tag);
+                  return <PreviewIc className="w-4 h-4" />;
+                })()}
+              </div>
+            )}
+          </div>
+
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">App Icons</p>
+            <div className="grid grid-cols-6 gap-2">
+              {Object.entries(CATEGORY_ICONS).map(([key, obj]) => {
+                const Ic = obj.icon;
+                const active = value === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => { onChange(key); setCustomEmojiInput(''); }}
+                    title={obj.label}
+                    className={`h-10 rounded-xl flex items-center justify-center border transition ${
+                      active
+                        ? 'bg-slate-900 text-white border-slate-900 shadow-xs scale-[1.03]'
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    <Ic className="w-4 h-4" />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function ConfirmDeleteModal({ dialog, onClose }) {
+      if (!dialog) return null;
+      return (
+        <div onClick={onClose} className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div onClick={(e) => e.stopPropagation()} className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                  <Trash2 className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-extrabold text-base text-slate-900 leading-tight">{dialog.title || 'Confirm Delete'}</h3>
+                  {dialog.itemLabel && (
+                    <p className="text-xs font-semibold text-slate-500 mt-0.5 truncate">{dialog.itemLabel}</p>
+                  )}
+                </div>
+              </div>
+              <button type="button" onClick={onClose} className="p-1.5 bg-slate-100 rounded-full text-slate-500 shrink-0">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {Array.isArray(dialog.impacts) && dialog.impacts.length > 0 && (
+              <div className="bg-amber-50/90 border border-amber-200 rounded-2xl p-3.5 space-y-2">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-amber-900">
+                  Delete karne se kya asar padega:
+                </p>
+                <ul className="space-y-1.5 text-xs text-amber-950 leading-relaxed">
+                  {dialog.impacts.map((line, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <span className="text-rose-500 font-extrabold mt-0.5">•</span>
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={onClose}
+                className="py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-2xl transition"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const fn = dialog.onConfirm;
+                  onClose();
+                  if (fn) fn();
+                }}
+                className="py-3 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-2xl shadow-md transition active:scale-95"
+              >
+                {dialog.confirmLabel || 'Yes, Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
 
     const CARD_THEMES = {
       slate: { label: 'Obsidian Black', bg: 'bg-slate-900', text: 'text-white', sub: 'text-slate-300', badge: 'bg-white/15 text-white' },
@@ -395,16 +666,16 @@
         { Account_ID: 'acc_5', Account_Name: 'Axis Ace CC', Account_Type: 'Credit Card', Balance: 4200.00, Color: 'axis', Credit_Limit: 100000, Billing_Date: 12, Due_Date: 2, Include_In_Total: false },
       ],
       transactions: [
-        { Tx_ID: 'tx_101', Date: TODAY, Time: '10:30', Tx_Type: 'Expense', Amount: 640, Account_ID: 'acc_1', To_Account_ID: '', Member_Name: 'Wife', Category: 'Groceries & Ration', Sub_Category: 'Vegetables & Fruits', Payee_Name: 'Fresh Mart', Title: 'Vegetables & Fruits', Expecting_Refund: false, Refund_Status: 'None', Notes: 'Weekly veggies & milk' },
-        { Tx_ID: 'tx_102', Date: subDays(1), Time: '18:15', Tx_Type: 'Expense', Amount: 2200, Account_ID: 'acc_4', To_Account_ID: '', Member_Name: 'Self', Category: 'Fuel & Travel', Sub_Category: 'Petrol', Payee_Name: 'HP Pump', Title: 'Petrol', Expecting_Refund: false, Refund_Status: 'None', Notes: 'Full tank car' },
-        { Tx_ID: 'tx_103', Date: subDays(2), Time: '14:00', Tx_Type: 'Expense', Amount: 1450, Account_ID: 'acc_2', To_Account_ID: '', Member_Name: 'Father', Category: 'Medical & Health', Sub_Category: 'Medicines', Payee_Name: 'Apollo Pharmacy', Title: 'Medicines', Expecting_Refund: false, Refund_Status: 'None', Notes: 'Monthly BP tablets' },
-        { Tx_ID: 'tx_104', Date: subDays(3), Time: '09:00', Tx_Type: 'Income', Amount: 95000, Account_ID: 'acc_2', To_Account_ID: '', Member_Name: 'Self', Category: 'Salary & Wages', Sub_Category: '', Payee_Name: 'TechCorp Ltd', Title: 'Monthly Salary', Expecting_Refund: false, Refund_Status: 'None', Notes: 'Monthly salary credit' },
-        { Tx_ID: 'tx_105', Date: subDays(4), Time: '20:45', Tx_Type: 'Expense', Amount: 1899, Account_ID: 'acc_4', To_Account_ID: '', Member_Name: 'Self', Category: 'Shopping & Clothes', Sub_Category: 'Clothing', Payee_Name: 'Myntra', Title: 'Winter Jacket', Expecting_Refund: true, Refund_Status: 'Pending', Notes: 'Size exchange return pickup' },
+        { Tx_ID: 'tx_101', Date: TODAY, Time: '10:30', Tx_Type: 'Expense', Amount: 640, Account_ID: 'acc_1', To_Account_ID: '', Member_Name: 'Wife', Category: 'Food & Dining', Sub_Category: 'Fruits & Vegetables', Payee_Name: 'Fresh Mart', Title: 'Vegetables & Fruits', Expecting_Refund: false, Refund_Status: 'None', Notes: 'Weekly veggies & milk' },
+        { Tx_ID: 'tx_102', Date: subDays(1), Time: '18:15', Tx_Type: 'Expense', Amount: 2200, Account_ID: 'acc_4', To_Account_ID: '', Member_Name: 'Self', Category: 'Transport & Vehicle', Sub_Category: 'Fuel (Petrol / Diesel)', Payee_Name: 'HP Pump', Title: 'Petrol', Expecting_Refund: false, Refund_Status: 'None', Notes: 'Full tank car' },
+        { Tx_ID: 'tx_103', Date: subDays(2), Time: '14:00', Tx_Type: 'Expense', Amount: 1450, Account_ID: 'acc_2', To_Account_ID: '', Member_Name: 'Father', Category: 'Health & Medical', Sub_Category: 'Medicines & Pharmacy', Payee_Name: 'Apollo Pharmacy', Title: 'Medicines', Expecting_Refund: false, Refund_Status: 'None', Notes: 'Monthly BP tablets' },
+        { Tx_ID: 'tx_104', Date: subDays(3), Time: '09:00', Tx_Type: 'Income', Amount: 95000, Account_ID: 'acc_2', To_Account_ID: '', Member_Name: 'Self', Category: 'Salary & Business', Sub_Category: 'Monthly Salary', Payee_Name: 'TechCorp Ltd', Title: 'Monthly Salary', Expecting_Refund: false, Refund_Status: 'None', Notes: 'Monthly salary credit' },
+        { Tx_ID: 'tx_105', Date: subDays(4), Time: '20:45', Tx_Type: 'Expense', Amount: 1899, Account_ID: 'acc_4', To_Account_ID: '', Member_Name: 'Self', Category: 'Shopping & Personal', Sub_Category: 'Clothing & Footwear', Payee_Name: 'Myntra', Title: 'Winter Jacket', Expecting_Refund: true, Refund_Status: 'Pending', Notes: 'Size exchange return pickup' },
       ],
       bills: [
-        { Bill_ID: 'bill_1', Bill_Name: 'Home Electricity Bill', Category: 'Utilities & Bills', Amount: 2450, Due_Date: addDays(3), Frequency: 'Monthly', Duration_Type: 'Ongoing', Total_Counts: 0, Paid_Counts: 0, Account_ID: 'acc_1', Status: 'Unpaid' },
-        { Bill_ID: 'bill_2', Bill_Name: 'Home Loan EMI', Category: 'EMI & Loans', Amount: 24500, Due_Date: addDays(12), Frequency: 'Monthly', Duration_Type: 'By Count', Total_Counts: 120, Paid_Counts: 34, Account_ID: 'acc_2', Status: 'Unpaid' },
-        { Bill_ID: 'bill_3', Bill_Name: 'Jio Fiber Broadband', Category: 'Utilities & Bills', Amount: 1179, Due_Date: addDays(18), Frequency: 'Monthly', Duration_Type: 'Ongoing', Total_Counts: 0, Paid_Counts: 0, Account_ID: 'acc_1', Status: 'Unpaid' },
+        { Bill_ID: 'bill_1', Bill_Name: 'Home Electricity Bill', Category: 'Bills & Utilities', Amount: 2450, Due_Date: addDays(3), Frequency: 'Monthly', Duration_Type: 'Ongoing', Total_Counts: 0, Paid_Counts: 0, Account_ID: 'acc_1', Status: 'Unpaid' },
+        { Bill_ID: 'bill_2', Bill_Name: 'Home Loan EMI', Category: 'Loans, EMI & Finance', Amount: 24500, Due_Date: addDays(12), Frequency: 'Monthly', Duration_Type: 'By Count', Total_Counts: 120, Paid_Counts: 34, Account_ID: 'acc_2', Status: 'Unpaid' },
+        { Bill_ID: 'bill_3', Bill_Name: 'Jio Fiber Broadband', Category: 'Bills & Utilities', Amount: 1179, Due_Date: addDays(18), Frequency: 'Monthly', Duration_Type: 'Ongoing', Total_Counts: 0, Paid_Counts: 0, Account_ID: 'acc_1', Status: 'Unpaid' },
       ],
       udhar: [
         { Person_ID: 'udh_1', Person_Name: 'Rahul Sharma', Mobile: '9876543210', Direction: 'Lena Hai', Net_Balance: 4500, Due_Date: addDays(4), Status: 'Pending', History: [{ date: subDays(5), type: 'Gave', amount: 4500, note: 'Weekend trip split' }] },
@@ -426,9 +697,9 @@
         { Warranty_ID: 'war_1', Product_Name: 'LG Split AC 1.5 Ton', Brand: 'LG Electronics', Member_Name: 'Common', Purchase_Date: subDays(210), Expiry_Date: addDays(520), Next_Service_Date: addDays(15), Service_Notes: 'Filter & gas checkup', Invoice_Photo: '' },
       ],
       budgets: [
-        { Budget_ID: 'bud_1', Category: 'Groceries & Ration', Monthly_Limit: 12000 },
-        { Budget_ID: 'bud_2', Category: 'Fuel & Travel', Monthly_Limit: 6000 },
-        { Budget_ID: 'bud_3', Category: 'Dining & Outside', Monthly_Limit: 4000 },
+        { Budget_ID: 'bud_1', Category: 'Food & Dining', Monthly_Limit: 12000 },
+        { Budget_ID: 'bud_2', Category: 'Transport & Vehicle', Monthly_Limit: 6000 },
+        { Budget_ID: 'bud_3', Category: 'Shopping & Personal', Monthly_Limit: 4000 },
       ],
       goals: [
         { Goal_ID: 'gol_1', Goal_Name: 'Emergency Reserve', Target_Amount: 100000, Saved_Amount: 35000, Target_Date: addDays(240), Frequency: 'Monthly' },
@@ -437,51 +708,38 @@
       settings: {
         members: ['Self', 'Wife', 'Father', 'Mother', 'Common'],
         memberColors: { Self: '#0F172A', Wife: '#E11D48', Father: '#0284C7', Mother: '#0D9488', Common: '#475569' },
+        isInitialized: true,
         expenseCategories: [
-          'Groceries & Ration',
-          'Vegetables & Dairy',
-          'Utilities & Bills',
-          'Househelp & Home',
-          'Fuel & Travel',
-          'Medical & Health',
-          'Dining & Outside',
-          'Shopping & Clothes',
-          'Education & Kids',
-          'EMI & Loans',
-          'Festivals & Pooja',
+          'Food & Dining',
+          'Bills & Utilities',
+          'Transport & Vehicle',
+          'Housing & Household',
+          'Shopping & Personal',
+          'Health & Medical',
+          'Family & Kids',
+          'Loans, EMI & Finance',
           'Udhar / Lending',
           'Miscellaneous'
         ],
         incomeCategories: [
-          'Salary & Wages',
-          'Business & Freelance',
-          'Rent & Property',
-          'Interest & FD/Dividends',
-          'Cashback & Refunds',
-          'Udhar / Borrowing',
-          'Other Income'
+          'Salary & Business',
+          'Returns & Other Income',
+          'Udhar / Borrowing'
         ],
         categoryMeta: {
-          'Groceries & Ration': { icon: 'cart', color: 'emerald', subs: ['Atta / Wheat / Rice', 'Dal & Pulses', 'Oil & Ghee', 'Spices & Masala', 'Dry Fruits', 'Snacks & Biscuits'] },
-          'Vegetables & Dairy': { icon: 'cart', color: 'cyan', subs: ['Sabzi / Vegetables', 'Fruits', 'Milk / Doodh', 'Paneer & Curd'] },
-          'Utilities & Bills': { icon: 'zap', color: 'blue', subs: ['Electricity Bill', 'LPG Gas Cylinder', 'Mobile Recharge', 'Broadband / WiFi', 'Water Bill', 'DTH / OTT'] },
-          'Househelp & Home': { icon: 'home', color: 'purple', subs: ['Maid / Bai', 'Cook', 'Driver', 'Society Maintenance', 'House Rent', 'Repairs & Plumbing'] },
-          'Fuel & Travel': { icon: 'fuel', color: 'amber', subs: ['Petrol / Diesel', 'Auto / Cab / Metro', 'Train / Flight', 'Toll & Parking', 'Vehicle Service'] },
-          'Medical & Health': { icon: 'health', color: 'rose', subs: ['Medicines', 'Doctor Fees', 'Lab / Blood Tests', 'Health Insurance', 'Hospital'] },
-          'Dining & Outside': { icon: 'food', color: 'orange', subs: ['Restaurant / Dinner', 'Zomato / Swiggy', 'Chai / Snacks', 'Sweets / Mithai'] },
-          'Shopping & Clothes': { icon: 'bag', color: 'purple', subs: ['Clothing & Footwear', 'Electronics / Gadgets', 'Online (Amazon/Flipkart)', 'Home Decor', 'Gifts'] },
-          'Education & Kids': { icon: 'edu', color: 'blue', subs: ['School / College Fees', 'Tuition / Coaching', 'Books & Stationery', 'Uniform & Toys'] },
-          'EMI & Loans': { icon: 'home', color: 'slate', subs: ['Home Loan EMI', 'Car / Bike EMI', 'Personal Loan', 'Credit Card Bill'] },
-          'Festivals & Pooja': { icon: 'gift', color: 'amber', subs: ['Pooja Samagri', 'Temple / Daan', 'Diwali / Holi', 'Rakhi / Wedding Gift'] },
-          'Udhar / Lending': { icon: 'briefcase', color: 'orange', subs: ['Udhar Given', 'Loan Repayment'] },
-          'Miscellaneous': { icon: 'tag', color: 'slate', subs: ['Salon / Grooming', 'Laundry / Dryclean', 'Courier', 'Other'] },
-          'Salary & Wages': { icon: 'briefcase', color: 'emerald', subs: ['Monthly Salary', 'Bonus / Incentive', 'Overtime'] },
-          'Business & Freelance': { icon: 'briefcase', color: 'blue', subs: ['Client Payment', 'Shop / Sales Income', 'Commission'] },
-          'Rent & Property': { icon: 'home', color: 'cyan', subs: ['House Rent', 'Shop Rent', 'Lease Income'] },
-          'Interest & FD/Dividends': { icon: 'zap', color: 'purple', subs: ['FD Interest', 'Savings Interest', 'Mutual Fund / Dividend'] },
-          'Cashback & Refunds': { icon: 'gift', color: 'amber', subs: ['UPI / Card Cashback', 'Order Refund', 'Insurance Claim'] },
-          'Udhar / Borrowing': { icon: 'briefcase', color: 'cyan', subs: ['Udhar Taken', 'Udhar Received Back'] },
-          'Other Income': { icon: 'tag', color: 'slate', subs: ['Gift Received', 'Old Item Sale', 'Misc Income'] },
+          'Food & Dining': { icon: 'food', color: 'orange', subs: ['Groceries / Ration', 'Fruits & Vegetables', 'Milk & Dairy', 'Eating Out / Restaurant', 'Tea / Coffee / Snacks', 'Online Food Delivery'] },
+          'Bills & Utilities': { icon: 'zap', color: 'blue', subs: ['Electricity Bill', 'Water Bill', 'Mobile Recharge', 'Wi-Fi / Broadband', 'Gas Cylinder / Piped Gas', 'DTH / TV / OTT'] },
+          'Transport & Vehicle': { icon: 'car', color: 'amber', subs: ['Fuel (Petrol / Diesel)', 'EV Charging', 'Vehicle Service & Repair', 'Parking & Toll', 'Auto / Cab / Bus / Train', 'Vehicle Insurance'] },
+          'Housing & Household': { icon: 'home', color: 'cyan', subs: ['Rent / Maintenance', 'House Help / Maid', 'Home Repair & Plumbing', 'Furniture & Appliances', 'Cleaning & Supplies'] },
+          'Shopping & Personal': { icon: 'bag', color: 'purple', subs: ['Clothing & Footwear', 'Electronics & Gadgets', 'Personal Care & Grooming', 'Online Shopping', 'Gifts & Celebrations'] },
+          'Health & Medical': { icon: 'health', color: 'rose', subs: ['Medicines & Pharmacy', 'Doctor Consultation', 'Lab Tests & Checkups', 'Hospitalization', 'Health Insurance'] },
+          'Family & Kids': { icon: 'users', color: 'emerald', subs: ['School Fees & Tuition', 'Books & Stationery', 'Kids Care & Toys', 'Parents Support', 'Family Outing / Movie'] },
+          'Loans, EMI & Finance': { icon: 'landmark', color: 'slate', subs: ['Loan EMI', 'Credit Card Bill', 'Bank Charges & Taxes', 'LIC / Life Insurance'] },
+          'Udhar / Lending': { icon: 'arrowUpRight', color: 'orange', subs: ['Udhar Diya (Lent)', 'Udhar Wapas Chukaya (Repaid)'] },
+          'Miscellaneous': { icon: 'tag', color: 'slate', subs: ['Donation / Charity', 'Other Expense'] },
+          'Salary & Business': { icon: 'briefcase', color: 'emerald', subs: ['Monthly Salary', 'Bonus / Incentive', 'Business Income'] },
+          'Returns & Other Income': { icon: 'trendingUp', color: 'cyan', subs: ['Interest / Dividend', 'Cashback & Rewards', 'Refund', 'Gift / Shagun Received', 'Rent Received'] },
+          'Udhar / Borrowing': { icon: 'arrowDownLeft', color: 'cyan', subs: ['Udhar Liya (Borrowed)', 'Udhar Wapas Mila (Recovered)'] },
         },
         shopCategories: ['Grains & Pulses', 'Dry Fruits', 'Oils & Ghee', 'Spices', 'Dairy', 'Fruits & Veggies', 'Household', 'Personal Care', 'Others'],
         tags: ['#Trip', '#Office', '#Medical', '#Festival', '#Urgent', '#Personal', '#Home', '#Bill'],
@@ -583,12 +841,17 @@
         }
       });
 
-      // Firebase Cloud Sync States
-      const [cloudStatus, setCloudStatus] = useState('connecting'); // connecting | synced | syncing | offline
+      // Firebase Cloud Sync States + Real-Time Browser Network Listener
+      const [isBrowserOnline, setIsBrowserOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
+      const [cloudStatus, setCloudStatus] = useState(() => (typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'connecting')); // connecting | synced | syncing | cache | offline
       const [lastSyncedAt, setLastSyncedAt] = useState(null);
       const isRemoteUpdateRef = useRef(false);
       const syncTimeoutRef = useRef(null);
       const hasLoadedInitialCloudRef = useRef(false);
+      const [showCloudResetModal, setShowCloudResetModal] = useState(false);
+      const [resetConfirmText, setResetConfirmText] = useState('');
+      const [confirmDeleteDialog, setConfirmDeleteDialog] = useState(null);
+      const askDeleteConfirm = (cfg) => setConfirmDeleteDialog(cfg);
 
       const [activeTab, setActiveTab] = useState('home');
       const [moreSubView, setMoreSubView] = useState('menu');
@@ -601,11 +864,14 @@
       const [analyticsViewBy, setAnalyticsViewBy] = useState('member');
       const [drilledMember, setDrilledMember] = useState(null);
       const [drilledCategory, setDrilledCategory] = useState(null);
+      const [drilledSubCategory, setDrilledSubCategory] = useState(null);
       const [showAllTransactions, setShowAllTransactions] = useState(false);
       const [txSearchQuery, setTxSearchQuery] = useState('');
       const [txFilterType, setTxFilterType] = useState('All');
       const [txFilterMember, setTxFilterMember] = useState('All');
       const [txFilterAccount, setTxFilterAccount] = useState('All');
+      const [txFilterCategory, setTxFilterCategory] = useState('All');
+      const [txFilterSubCategory, setTxFilterSubCategory] = useState('All');
       const [txFilterTag, setTxFilterTag] = useState('All');
       const [txDateRange, setTxDateRange] = useState('All');
       const [txSortBy, setTxSortBy] = useState('Newest');
@@ -637,18 +903,22 @@
       };
 
       const pushToFirebaseNow = async (dataToPush) => {
-        if (!firebaseDb) {
+        if (!firebaseDb || (typeof navigator !== 'undefined' && !navigator.onLine)) {
           setCloudStatus('offline');
           return;
         }
         try {
           setCloudStatus('syncing');
           const cleanData = JSON.parse(JSON.stringify(dataToPush));
+          if (cleanData.settings) {
+            cleanData.settings.isInitialized = true;
+          }
           await firebaseDb.doc(CLOUD_DOC_PATH).set({
             data: cleanData,
+            isInitialized: true,
             updatedAt: new Date().toISOString()
           });
-          setCloudStatus('synced');
+          setCloudStatus(navigator.onLine ? 'synced' : 'offline');
           setLastSyncedAt(new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
         } catch (err) {
           console.warn('Firebase push error:', err);
@@ -656,26 +926,96 @@
         }
       };
 
-      // Subscribe to real-time updates from Firestore
+      const handleResetAllDataLocalAndCloud = async () => {
+        const freshData = JSON.parse(JSON.stringify(EMPTY_DATA));
+        freshData.settings.isInitialized = true;
+        try {
+          localStorage.removeItem('dhanraksha_finance_v5');
+          localStorage.setItem('dhanraksha_finance_v5', JSON.stringify(freshData));
+        } catch (e) {}
+        isRemoteUpdateRef.current = true;
+        setAppData(freshData);
+        setShowCloudResetModal(false);
+        setResetConfirmText('');
+        if (firebaseDb && navigator.onLine) {
+          await pushToFirebaseNow(freshData);
+          showToast('All Local & Cloud data reset cleanly!');
+        } else {
+          showToast('Local data reset (will sync to cloud when online)');
+        }
+      };
+
+      const appDataRef = useRef(appData);
+      useEffect(() => { appDataRef.current = appData; }, [appData]);
+
+      // Real-time browser online/offline + visibility listeners (fixes green dot staying online when Wi-Fi/Data is off)
+      useEffect(() => {
+        const handleOnline = () => {
+          setIsBrowserOnline(true);
+          if (firebaseDb) {
+            setCloudStatus('syncing');
+            pushToFirebaseNow(appDataRef.current);
+          }
+        };
+        const handleOffline = () => {
+          setIsBrowserOnline(false);
+          setCloudStatus('offline');
+        };
+        const handleVisibility = () => {
+          if (document.visibilityState === 'visible') {
+            if (!navigator.onLine) {
+              setIsBrowserOnline(false);
+              setCloudStatus('offline');
+            } else {
+              setIsBrowserOnline(true);
+            }
+          }
+        };
+        window.addEventListener('online', handleOnline);
+        window.addEventListener('offline', handleOffline);
+        document.addEventListener('visibilitychange', handleVisibility);
+        if (!navigator.onLine) {
+          setIsBrowserOnline(false);
+          setCloudStatus('offline');
+        }
+        return () => {
+          window.removeEventListener('online', handleOnline);
+          window.removeEventListener('offline', handleOffline);
+          document.removeEventListener('visibilitychange', handleVisibility);
+        };
+      }, []);
+
+      // Subscribe to real-time updates from Firestore (with metadata changes to detect fromCache)
       useEffect(() => {
         if (!firebaseDb) {
           setCloudStatus('offline');
           return;
         }
         const unsubscribe = firebaseDb.doc(CLOUD_DOC_PATH).onSnapshot(
+          { includeMetadataChanges: true },
           (docSnap) => {
             hasLoadedInitialCloudRef.current = true;
+            const onlineNow = typeof navigator !== 'undefined' ? navigator.onLine : true;
+            const fromCache = Boolean(docSnap.metadata && docSnap.metadata.fromCache);
+
             if (docSnap.exists) {
               const cloudObj = docSnap.data();
               if (cloudObj && cloudObj.data && cloudObj.data.accounts) {
                 isRemoteUpdateRef.current = true;
                 setAppData(cloudObj.data);
-                setCloudStatus('synced');
-                setLastSyncedAt(new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+                if (!onlineNow) {
+                  setCloudStatus('offline');
+                } else if (fromCache) {
+                  setCloudStatus('cache');
+                } else {
+                  setCloudStatus('synced');
+                  setLastSyncedAt(new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+                }
               }
-            } else {
-              // First time setup: seed Firestore with current local data
+            } else if (onlineNow) {
               pushToFirebaseNow(appData);
+            } else {
+              setCloudStatus('offline');
             }
           },
           (err) => {
@@ -697,12 +1037,16 @@
           return;
         }
         if (!firebaseDb || !hasLoadedInitialCloudRef.current) return;
+        if (typeof navigator !== 'undefined' && !navigator.onLine) {
+          setCloudStatus('offline');
+          return;
+        }
 
         setCloudStatus('syncing');
         if (syncTimeoutRef.current) clearTimeout(syncTimeoutRef.current);
         syncTimeoutRef.current = setTimeout(() => {
           pushToFirebaseNow(appData);
-        }, 800);
+        }, 600);
 
         return () => {
           if (syncTimeoutRef.current) clearTimeout(syncTimeoutRef.current);
@@ -801,32 +1145,70 @@
           .reduce((sum, t) => sum + Number(t.Amount || 0), 0);
       }, [appData.transactions, thisMonthPrefix]);
 
-      const handleDeleteTransaction = (tx) => {
-        const updatedAccounts = appData.accounts.map(acc => {
-          if (tx.Tx_Type === 'Transfer') {
-            if (acc.Account_ID === tx.Account_ID) return { ...acc, Balance: Number(acc.Balance) + Number(tx.Amount) };
-            if (acc.Account_ID === tx.To_Account_ID) {
-              const delta = acc.Account_Type === 'Credit Card' ? Number(tx.Amount) : -Number(tx.Amount);
-              return { ...acc, Balance: Math.max(0, Number(acc.Balance) + delta) };
+      const executeDeleteTransaction = (tx) => {
+        setAppData(prev => {
+          const updatedAccounts = prev.accounts.map(acc => {
+            if (tx.Tx_Type === 'Transfer') {
+              if (acc.Account_ID === tx.Account_ID) return { ...acc, Balance: Math.round((Number(acc.Balance) + Number(tx.Amount)) * 100) / 100 };
+              if (acc.Account_ID === tx.To_Account_ID) {
+                const delta = acc.Account_Type === 'Credit Card' ? Number(tx.Amount) : -Number(tx.Amount);
+                return { ...acc, Balance: Math.max(0, Math.round((Number(acc.Balance) + delta) * 100) / 100) };
+              }
+              return acc;
+            }
+            if (acc.Account_ID === tx.Account_ID) {
+              const delta = tx.Tx_Type === 'Income'
+                ? -Number(tx.Amount)
+                : (acc.Account_Type === 'Credit Card' ? -Number(tx.Amount) : Number(tx.Amount));
+              return { ...acc, Balance: Math.round((Number(acc.Balance) + delta) * 100) / 100 };
             }
             return acc;
-          }
-          if (acc.Account_ID === tx.Account_ID) {
-            const delta = tx.Tx_Type === 'Income'
-              ? -Number(tx.Amount)
-              : (acc.Account_Type === 'Credit Card' ? -Number(tx.Amount) : Number(tx.Amount));
-            return { ...acc, Balance: Number(acc.Balance) + delta };
-          }
-          return acc;
+          });
+          return {
+            ...prev,
+            accounts: updatedAccounts,
+            transactions: prev.transactions.filter(t => t.Tx_ID !== tx.Tx_ID)
+          };
         });
-
-        setAppData(prev => ({
-          ...prev,
-          accounts: updatedAccounts,
-          transactions: prev.transactions.filter(t => t.Tx_ID !== tx.Tx_ID)
-        }));
         setEditingTx(null);
         showToast('Transaction deleted & balance restored');
+      };
+
+      const handleDeleteTransaction = (tx) => {
+        const fromAcc = appData.accounts.find(a => a.Account_ID === tx.Account_ID);
+        const toAcc = appData.accounts.find(a => a.Account_ID === tx.To_Account_ID);
+        const amtStr = formatINR(tx.Amount);
+        const impacts = [];
+        if (tx.Tx_Type === 'Transfer') {
+          impacts.push(`${fromAcc?.Account_Name || 'Source account'} me ${amtStr} wapas jud jayega.`);
+          if (toAcc) {
+            impacts.push(
+              toAcc.Account_Type === 'Credit Card'
+                ? `${toAcc.Account_Name} ka card due ${amtStr} se wapas badh jayega.`
+                : `${toAcc.Account_Name} se ${amtStr} wapas kat jayega.`
+            );
+          }
+        } else if (tx.Tx_Type === 'Income') {
+          impacts.push(`${fromAcc?.Account_Name || 'Account'} ka balance ${amtStr} se kam (minus) ho jayega.`);
+          impacts.push('Home par Monthly Income aur Safe to Spend ka figure update ho jayega.');
+        } else {
+          impacts.push(
+            fromAcc?.Account_Type === 'Credit Card'
+              ? `${fromAcc.Account_Name} ka Credit Card due ${amtStr} se kam ho jayega.`
+              : `${fromAcc?.Account_Name || 'Account'} me ${amtStr} wapas jud jayega.`
+          );
+          impacts.push('Monthly Expense, Budget progress aur Spending Analytics se yeh entry hat jayegi.');
+        }
+        if (String(tx.Tx_ID || '').startsWith('tx_udh_') || (tx.Tags || '').includes('#Udhar')) {
+          impacts.push('Dhyan dein: Yeh entry Udhar Ledger se judi hai — sirf yahan se delete karne par Ledger ka balance auto-change nahi hoga (Ledger tab se delete karna behtar hai).');
+        }
+        askDeleteConfirm({
+          title: 'Delete Transaction?',
+          itemLabel: `${tx.Sub_Category || tx.Category || tx.Title} • ${amtStr}`,
+          impacts,
+          confirmLabel: 'Delete Entry',
+          onConfirm: () => executeDeleteTransaction(tx)
+        });
       };
 
       const startLongPress = () => {
@@ -846,6 +1228,7 @@
       };
 
       const handleGlobalBack = () => {
+        if (confirmDeleteDialog) { setConfirmDeleteDialog(null); return true; }
         if (categoryManagerModal) { setCategoryManagerModal(null); return true; }
         if (goalModal) { setGoalModal(null); return true; }
         if (budgetModal) { setBudgetModal(false); return true; }
@@ -921,7 +1304,8 @@
           Amount: tx.Amount,
           Account_ID: tx.Account_ID,
           Member_Name: tx.Member_Name,
-          Category: 'Cashback & Refunds',
+          Category: 'Returns & Other Income',
+          Sub_Category: 'Refund',
           Title: `Refund: ${tx.Title}`,
           Expecting_Refund: false,
           Refund_Status: 'None',
@@ -952,14 +1336,33 @@
         >
           <div className="w-full max-w-md bg-[#F2F2F7] min-h-[100dvh] sm:shadow-2xl relative flex flex-col safe-main-pb">
             <header className="sticky top-0 z-20 bg-[#F2F2F7]/90 backdrop-blur-xl border-b border-slate-200/70 px-3 pb-2.5 safe-pt flex items-center justify-between">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 min-w-0">
                 <span
-                  title={`Cloud Status: ${cloudStatus}`}
-                  className={`w-2.5 h-2.5 rounded-full transition-colors ${
-                    cloudStatus === 'synced' ? 'bg-emerald-500' : cloudStatus === 'syncing' || cloudStatus === 'connecting' ? 'bg-amber-400 animate-pulse' : 'bg-rose-400'
+                  title={`Cloud Status: ${!isBrowserOnline ? 'offline' : cloudStatus}`}
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider border shrink-0 transition-colors ${
+                    !isBrowserOnline || cloudStatus === 'offline'
+                      ? 'bg-rose-50 text-rose-600 border-rose-200'
+                      : cloudStatus === 'synced'
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : 'bg-amber-50 text-amber-700 border-amber-200'
                   }`}
-                ></span>
-                <span className="text-xs font-semibold text-slate-500 tracking-wide uppercase">
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${
+                    !isBrowserOnline || cloudStatus === 'offline'
+                      ? 'bg-rose-500'
+                      : cloudStatus === 'synced'
+                      ? 'bg-emerald-500'
+                      : 'bg-amber-500 animate-pulse'
+                  }`}></span>
+                  {!isBrowserOnline || cloudStatus === 'offline'
+                    ? 'Offline'
+                    : cloudStatus === 'synced'
+                    ? 'Online'
+                    : cloudStatus === 'cache'
+                    ? 'Cache'
+                    : 'Syncing'}
+                </span>
+                <span className="text-xs font-semibold text-slate-500 tracking-wide uppercase truncate">
                   {activeTab === 'home' && 'DhanRaksha Overview'}
                   {activeTab === 'udhar' && 'Credit & Ledger'}
                   {activeTab === 'bills' && 'Scheduled Bills'}
@@ -1384,6 +1787,7 @@
                         }
                         if (drilledMember && (t.Member_Name || 'Common') !== drilledMember) return false;
                         if (drilledCategory && (t.Category || 'Miscellaneous') !== drilledCategory) return false;
+                        if (drilledCategory && drilledSubCategory && (t.Sub_Category || '') !== drilledSubCategory) return false;
                         return true;
                       })
                       .sort((a, b) => b.Date.localeCompare(a.Date));
@@ -1404,7 +1808,7 @@
                               {(drilledMember || drilledCategory) && (
                                 <button
                                   type="button"
-                                  onClick={() => { setDrilledMember(null); setDrilledCategory(null); }}
+                                  onClick={() => { setDrilledMember(null); setDrilledCategory(null); setDrilledSubCategory(null); }}
                                   className="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-lg"
                                 >
                                   ← All
@@ -1432,7 +1836,7 @@
                             onChange={(e) => {
                               setHomeAnalyticsPeriod(e.target.value);
                               setDrilledMember(null);
-                              setDrilledCategory(null);
+                              setDrilledCategory(null); setDrilledSubCategory(null);
                             }}
                             className="bg-slate-100 border border-slate-200/80 text-slate-800 text-[10px] font-bold rounded-xl px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 shrink-0"
                           >
@@ -1445,7 +1849,7 @@
                         <div className="grid grid-cols-2 gap-1 bg-slate-100 p-0.5 rounded-xl">
                           <button
                             type="button"
-                            onClick={() => { setAnalyticsViewBy('member'); setDrilledMember(null); setDrilledCategory(null); }}
+                            onClick={() => { setAnalyticsViewBy('member'); setDrilledMember(null); setDrilledCategory(null); setDrilledSubCategory(null); }}
                             className={`py-1 rounded-lg text-[10px] font-bold transition ${
                               analyticsViewBy === 'member' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'
                             }`}
@@ -1454,7 +1858,7 @@
                           </button>
                           <button
                             type="button"
-                            onClick={() => { setAnalyticsViewBy('category'); setDrilledMember(null); setDrilledCategory(null); }}
+                            onClick={() => { setAnalyticsViewBy('category'); setDrilledMember(null); setDrilledCategory(null); setDrilledSubCategory(null); }}
                             className={`py-1 rounded-lg text-[10px] font-bold transition ${
                               analyticsViewBy === 'category' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'
                             }`}
@@ -1494,10 +1898,10 @@
                                     onClick={() => {
                                       if (isMemberExpanded) {
                                         setDrilledMember(null);
-                                        setDrilledCategory(null);
+                                        setDrilledCategory(null); setDrilledSubCategory(null);
                                       } else {
                                         setDrilledMember(mName);
-                                        setDrilledCategory(null);
+                                        setDrilledCategory(null); setDrilledSubCategory(null);
                                       }
                                     }}
                                     className="w-full text-left p-2.5 hover:bg-slate-100/90 transition space-y-1.5"
@@ -1533,7 +1937,7 @@
                                           <button
                                             key={catName}
                                             type="button"
-                                            onClick={() => setDrilledCategory(isCatExpanded ? null : catName)}
+                                            onClick={() => { setDrilledCategory(isCatExpanded ? null : catName); setDrilledSubCategory(null); }}
                                             className={`w-full text-left p-2 rounded-xl border transition space-y-1 ${
                                               isCatExpanded
                                                 ? 'bg-indigo-50/90 border-indigo-300/80 shadow-2xs'
@@ -1594,10 +1998,10 @@
                                     type="button"
                                     onClick={() => {
                                       if (isCatExpanded) {
-                                        setDrilledCategory(null);
+                                        setDrilledCategory(null); setDrilledSubCategory(null);
                                         setDrilledMember(null);
                                       } else {
-                                        setDrilledCategory(catName);
+                                        setDrilledCategory(catName); setDrilledSubCategory(null);
                                         setDrilledMember(null);
                                       }
                                     }}
@@ -1667,11 +2071,51 @@
                           </div>
                         )}
 
+                        {drilledCategory && (() => {
+                          const activeMeta = getCategoryMeta(drilledCategory, appData.settings.categoryMeta);
+                          const subList = activeMeta.subs || [];
+                          if (subList.length === 0) return null;
+                          return (
+                            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
+                              <button
+                                type="button"
+                                onClick={() => setDrilledSubCategory(null)}
+                                className={`px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 border transition ${
+                                  !drilledSubCategory
+                                    ? 'bg-slate-900 text-white border-slate-900'
+                                    : 'bg-slate-50 text-slate-600 border-slate-200'
+                                }`}
+                              >
+                                All
+                              </button>
+                              {subList.map(sub => {
+                                const SubIcon = getSubCategoryIcon(sub, drilledCategory, appData.settings.categoryMeta);
+                                const isActiveSub = drilledSubCategory === sub;
+                                return (
+                                  <button
+                                    key={sub}
+                                    type="button"
+                                    onClick={() => setDrilledSubCategory(isActiveSub ? null : sub)}
+                                    className={`px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 border flex items-center gap-1 transition ${
+                                      isActiveSub
+                                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                                    }`}
+                                  >
+                                    <SubIcon className="w-3 h-3" />
+                                    <span>{sub}</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          );
+                        })()}
+
                         <div className="pt-3 border-t border-slate-100 space-y-2">
                           <div className="flex items-center justify-between">
                             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                               {drilledCategory
-                                ? `${drilledMember} • ${drilledCategory} (${matchingTransactions.length})`
+                                ? `${drilledMember ? `${drilledMember} • ` : ''}${drilledCategory}${drilledSubCategory ? ` • ${drilledSubCategory}` : ''} (${matchingTransactions.length})`
                                 : drilledMember
                                 ? `${drilledMember}'s Entries (${matchingTransactions.length})`
                                 : 'Recent Transactions'}
@@ -1682,6 +2126,8 @@
                                 setTxSearchQuery('');
                                 setTxFilterType('All');
                                 setTxFilterMember(drilledMember || 'All');
+                                setTxFilterCategory(drilledCategory || 'All');
+                                setTxFilterSubCategory(drilledSubCategory || 'All');
                                 setShowAllTransactions(true);
                               }}
                               className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700"
@@ -1699,7 +2145,7 @@
                                 const isExpense = tx.Tx_Type === 'Expense';
                                 const isTransfer = tx.Tx_Type === 'Transfer';
                                 const catMeta = getCategoryMeta(tx.Category, appData.settings.categoryMeta);
-                                const CatIcon = catMeta.IconComp;
+                                const CatIcon = tx.Sub_Category ? getSubCategoryIcon(tx.Sub_Category, tx.Category, appData.settings.categoryMeta) : catMeta.IconComp;
                                 const primaryLabel = isTransfer ? 'Account Transfer' : (tx.Sub_Category || tx.Category || tx.Title);
                                 const accountLabel = isTransfer
                                   ? `${acc?.Account_Name || ''} → ${appData.accounts.find(a => a.Account_ID === tx.To_Account_ID)?.Account_Name || ''}`
@@ -1779,7 +2225,7 @@
               )}
 
               {activeTab === 'udhar' && (
-                <UdharKhataView appData={appData} setAppData={setAppData} showToast={showToast} />
+                <UdharKhataView appData={appData} setAppData={setAppData} showToast={showToast} askDeleteConfirm={askDeleteConfirm} />
               )}
 
               {activeTab === 'bills' && (
@@ -1799,6 +2245,7 @@
                   budgetModal={budgetModal}
                   setBudgetModal={setBudgetModal}
                   showToast={showToast}
+                  askDeleteConfirm={askDeleteConfirm}
                 />
               )}
 
@@ -1816,12 +2263,22 @@
                   setWarrantyModal={setWarrantyModal}
                   setCategoryManagerModal={setCategoryManagerModal}
                   showToast={showToast}
-                  cloudStatus={cloudStatus}
+                  cloudStatus={!isBrowserOnline ? 'offline' : cloudStatus}
                   lastSyncedAt={lastSyncedAt}
                   onSyncNow={() => {
+                    if (!navigator.onLine) {
+                      setCloudStatus('offline');
+                      showToast('Device is offline — connect internet to sync', 'error');
+                      return;
+                    }
                     pushToFirebaseNow(appData);
                     showToast('Synced to Firebase Cloud!');
                   }}
+                  onOpenCloudReset={() => {
+                    setResetConfirmText('');
+                    setShowCloudResetModal(true);
+                  }}
+                  askDeleteConfirm={askDeleteConfirm}
                 />
               )}
             </main>
@@ -1851,20 +2308,76 @@
                 editTx={editingTx}
                 onDeleteTx={handleDeleteTransaction}
                 onClose={() => { setShowAddModal(false); setEditingTx(null); }}
-                onOpenCategoryManager={(type) => setCategoryManagerModal({ initialType: type })}
+                onOpenCategoryManager={(type, catName = null) => setCategoryManagerModal({ initialType: type, initialCategory: catName })}
                 showToast={showToast}
                 syncToGoogleSheet={syncToGoogleSheet}
+                askDeleteConfirm={askDeleteConfirm}
               />
             )}
 
             {categoryManagerModal && (
               <CategoryManagerModal
                 initialType={categoryManagerModal.initialType || 'Expense'}
+                initialCategory={categoryManagerModal.initialCategory || null}
                 appData={appData}
                 setAppData={setAppData}
                 onClose={() => setCategoryManagerModal(null)}
                 showToast={showToast}
+                askDeleteConfirm={askDeleteConfirm}
               />
+            )}
+
+            {showCloudResetModal && (
+              <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+                <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-extrabold text-base text-rose-600 flex items-center gap-2">
+                      <Trash2 className="w-4 h-4" /> Reset All Data (Local + Cloud)
+                    </h3>
+                    <button type="button" onClick={() => { setShowCloudResetModal(false); setResetConfirmText(''); }} className="p-1.5 bg-slate-100 rounded-full">
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div className="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-xs text-rose-900 space-y-1">
+                    <p className="font-bold">Warning: Permanent Action</p>
+                    <p className="text-[11px] text-rose-700 leading-relaxed">
+                      This will permanently clear all transactions, bills, ledger entries, goals, budgets, warranties, and reset accounts to ₹0.00 on <b>both this phone and Firebase Cloud</b>.
+                    </p>
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-500 uppercase">Type RESET to confirm</label>
+                    <input
+                      type="text"
+                      autoFocus
+                      value={resetConfirmText}
+                      onChange={(e) => setResetConfirmText(e.target.value)}
+                      placeholder="RESET"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-extrabold tracking-wider uppercase mt-1 focus:outline-none focus:border-rose-500"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => { setShowCloudResetModal(false); setResetConfirmText(''); }}
+                      className="py-3 bg-slate-100 text-slate-700 font-bold text-xs rounded-2xl"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      disabled={resetConfirmText.trim().toUpperCase() !== 'RESET'}
+                      onClick={handleResetAllDataLocalAndCloud}
+                      className={`py-3 text-white font-bold text-xs rounded-2xl transition ${
+                        resetConfirmText.trim().toUpperCase() === 'RESET'
+                          ? 'bg-rose-600 hover:bg-rose-700 shadow-md'
+                          : 'bg-rose-300 cursor-not-allowed'
+                      }`}
+                    >
+                      Confirm Reset
+                    </button>
+                  </div>
+                </div>
+              </div>
             )}
 
             {accountModal && (
@@ -1884,6 +2397,7 @@
                 setAppData={setAppData}
                 onClose={() => setBillModal(null)}
                 showToast={showToast}
+                askDeleteConfirm={askDeleteConfirm}
               />
             )}
 
@@ -1960,10 +2474,21 @@
                         <button
                           type="button"
                           onClick={() => {
-                            const gName = goalModal.goal.Goal_Name;
-                            setAppData(prev => ({ ...prev, goals: prev.goals.filter(item => item.Goal_ID !== goalModal.goal.Goal_ID) }));
-                            setGoalModal(null);
-                            showToast(`Removed "${gName}"`);
+                            const targetGoal = goalModal.goal;
+                            askDeleteConfirm({
+                              title: 'Delete Savings Goal?',
+                              itemLabel: `${targetGoal.Goal_Name} • Saved ${formatINR(targetGoal.Saved_Amount)}`,
+                              impacts: [
+                                `Is goal me reserved ${formatINR(targetGoal.Saved_Amount)} ab Safe to Spend me wapas free dikhne lagega.`,
+                                'Aapke bank ya cash account ka actual balance change nahi hoga.'
+                              ],
+                              confirmLabel: 'Delete Goal',
+                              onConfirm: () => {
+                                setAppData(prev => ({ ...prev, goals: prev.goals.filter(item => item.Goal_ID !== targetGoal.Goal_ID) }));
+                                setGoalModal(null);
+                                showToast(`Removed "${targetGoal.Goal_Name}"`);
+                              }
+                            });
                           }}
                           className="w-full py-2.5 bg-rose-50 text-rose-600 border border-rose-200 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5"
                         >
@@ -2008,6 +2533,8 @@
                   if (txFilterType !== 'All' && tx.Tx_Type !== txFilterType) return false;
                   if (txFilterMember !== 'All' && tx.Member_Name !== txFilterMember) return false;
                   if (txFilterAccount !== 'All' && tx.Account_ID !== txFilterAccount && tx.To_Account_ID !== txFilterAccount) return false;
+                  if (txFilterCategory !== 'All' && (tx.Category || 'Miscellaneous') !== txFilterCategory) return false;
+                  if (txFilterCategory !== 'All' && txFilterSubCategory !== 'All' && (tx.Sub_Category || '') !== txFilterSubCategory) return false;
                   if (txFilterTag !== 'All' && !(tx.Tags || '').toLowerCase().includes(txFilterTag.toLowerCase())) return false;
                   if (txDateRange === 'Today' && tx.Date !== TODAY) return false;
                   if (txDateRange === 'Week') {
@@ -2138,7 +2665,57 @@
                           <option value="All">All Members</option>
                           {appData.settings.members.map(m => <option key={m} value={m}>{m}</option>)}
                         </select>
+                        <select
+                          value={txFilterCategory}
+                          onChange={(e) => { setTxFilterCategory(e.target.value); setTxFilterSubCategory('All'); }}
+                          className="bg-slate-100 text-slate-700 text-[11px] font-semibold px-2.5 py-1 rounded-full border-none focus:outline-none shrink-0"
+                        >
+                          <option value="All">All Categories</option>
+                          {[...(appData.settings.expenseCategories || []), ...(appData.settings.incomeCategories || [])].map(c => (
+                            <option key={c} value={c}>{c}</option>
+                          ))}
+                        </select>
                       </div>
+
+                      {txFilterCategory !== 'All' && (() => {
+                        const cMeta = getCategoryMeta(txFilterCategory, appData.settings.categoryMeta);
+                        const cSubs = cMeta.subs || [];
+                        if (cSubs.length === 0) return null;
+                        return (
+                          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                            <button
+                              type="button"
+                              onClick={() => setTxFilterSubCategory('All')}
+                              className={`px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 border transition ${
+                                txFilterSubCategory === 'All'
+                                  ? 'bg-slate-900 text-white border-slate-900'
+                                  : 'bg-white text-slate-600 border-slate-200'
+                              }`}
+                            >
+                              All
+                            </button>
+                            {cSubs.map(sub => {
+                              const SubIcon = getSubCategoryIcon(sub, txFilterCategory, appData.settings.categoryMeta);
+                              const active = txFilterSubCategory === sub;
+                              return (
+                                <button
+                                  key={sub}
+                                  type="button"
+                                  onClick={() => setTxFilterSubCategory(active ? 'All' : sub)}
+                                  className={`px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 border flex items-center gap-1 transition ${
+                                    active
+                                      ? 'bg-indigo-600 text-white border-indigo-600'
+                                      : 'bg-white text-slate-700 border-slate-200'
+                                  }`}
+                                >
+                                  <SubIcon className="w-3 h-3" />
+                                  <span>{sub}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        );
+                      })()}
 
                       <div className="grid grid-cols-3 gap-1.5">
                         <select
@@ -2194,7 +2771,7 @@
                           const isExpense = tx.Tx_Type === 'Expense';
                           const isTransfer = tx.Tx_Type === 'Transfer';
                           const catMeta = getCategoryMeta(tx.Category, appData.settings.categoryMeta);
-                          const CatIcon = catMeta.IconComp;
+                          const CatIcon = tx.Sub_Category ? getSubCategoryIcon(tx.Sub_Category, tx.Category, appData.settings.categoryMeta) : catMeta.IconComp;
                           const primaryLabel = isTransfer ? 'Account Transfer' : (tx.Sub_Category || tx.Category || tx.Title);
                           const accountLabel = isTransfer
                             ? `${acc?.Account_Name || ''} → ${appData.accounts.find(a => a.Account_ID === tx.To_Account_ID)?.Account_Name || ''}`
@@ -2249,6 +2826,11 @@
                 </div>
               );
             })()}
+
+            <ConfirmDeleteModal
+              dialog={confirmDeleteDialog}
+              onClose={() => setConfirmDeleteDialog(null)}
+            />
 
             {selectedAccount && (() => {
               const isCC = selectedAccount.Account_Type === 'Credit Card';
@@ -2509,9 +3091,10 @@
       setAddGoalMoneyInput,
       budgetModal,
       setBudgetModal,
-      showToast
+      showToast,
+      askDeleteConfirm
     }) {
-      const [budgetCat, setBudgetCat] = useState(appData.settings.expenseCategories[0] || 'Groceries & Ration');
+      const [budgetCat, setBudgetCat] = useState(appData.settings.expenseCategories[0] || 'Food & Dining');
       const [budgetLimit, setBudgetLimit] = useState('');
       const [editingBudgetId, setEditingBudgetId] = useState(null);
       const thisMonthPrefix = TODAY.slice(0, 7);
@@ -2663,7 +3246,7 @@
                 type="button"
                 onClick={() => {
                   setEditingBudgetId(null);
-                  setBudgetCat(appData.settings.expenseCategories[0] || 'Groceries & Ration');
+                  setBudgetCat(appData.settings.expenseCategories[0] || 'Food & Dining');
                   setBudgetLimit('');
                   setBudgetModal(true);
                 }}
@@ -2778,10 +3361,23 @@
                     <button
                       type="button"
                       onClick={() => {
-                        setAppData(prev => ({ ...prev, budgets: prev.budgets.filter(x => x.Budget_ID !== editingBudgetId) }));
-                        setBudgetModal(false);
-                        setEditingBudgetId(null);
-                        showToast('Budget removed');
+                        const targetId = editingBudgetId;
+                        const targetCat = budgetCat;
+                        askDeleteConfirm({
+                          title: 'Delete Monthly Budget?',
+                          itemLabel: `${targetCat} • Limit ${formatINR(budgetLimit)}`,
+                          impacts: [
+                            `${targetCat} ki monthly spending limit aur progress bar hat jayega.`,
+                            'Is category ke purane transactions aur account balance bilkul safe rahenge.'
+                          ],
+                          confirmLabel: 'Delete Budget',
+                          onConfirm: () => {
+                            setAppData(prev => ({ ...prev, budgets: prev.budgets.filter(x => x.Budget_ID !== targetId) }));
+                            setBudgetModal(false);
+                            setEditingBudgetId(null);
+                            showToast('Budget removed');
+                          }
+                        });
                       }}
                       className="w-full py-2.5 bg-rose-50 text-rose-600 border border-rose-200 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5"
                     >
@@ -2941,10 +3537,11 @@
       );
     }
 
-    function UdharKhataView({ appData, setAppData, showToast }) {
+    function UdharKhataView({ appData, setAppData, showToast, askDeleteConfirm }) {
       const [selectedPersonId, setSelectedPersonId] = useState(null);
       const [modalMode, setModalMode] = useState(null);
       const [editingHistIdx, setEditingHistIdx] = useState(null);
+      const [editEntryType, setEditEntryType] = useState('Gave');
       const [extraHandling, setExtraHandling] = useState('interest');
       const [fabMenuOpen, setFabMenuOpen] = useState(false);
       const [headerMenuOpen, setHeaderMenuOpen] = useState(false);
@@ -3012,7 +3609,33 @@
         return Math.round(bal * 100) / 100;
       };
 
-      const handleDeleteHistoryItem = (person, histIndex) => {
+      const reverseTxOnAccounts = (accountsList, tx) => {
+        if (!tx) return accountsList;
+        return accountsList.map(acc => {
+          if (acc.Account_ID === tx.Account_ID) {
+            const delta = tx.Tx_Type === 'Income'
+              ? -Number(tx.Amount)
+              : (acc.Account_Type === 'Credit Card' ? -Number(tx.Amount) : Number(tx.Amount));
+            return { ...acc, Balance: Math.round((Number(acc.Balance) + delta) * 100) / 100 };
+          }
+          return acc;
+        });
+      };
+
+      const applyTxOnAccounts = (accountsList, tx) => {
+        if (!tx) return accountsList;
+        return accountsList.map(acc => {
+          if (acc.Account_ID === tx.Account_ID) {
+            const delta = tx.Tx_Type === 'Income'
+              ? Number(tx.Amount)
+              : (acc.Account_Type === 'Credit Card' ? Number(tx.Amount) : -Number(tx.Amount));
+            return { ...acc, Balance: Math.round((Number(acc.Balance) + delta) * 100) / 100 };
+          }
+          return acc;
+        });
+      };
+
+      const executeDeleteHistoryItem = (person, histIndex) => {
         const targetItem = (person.History || [])[histIndex];
         const updatedHistory = (person.History || []).filter((_, i) => i !== histIndex);
         let newBal = recalcPersonBalance(person.Direction, updatedHistory);
@@ -3021,19 +3644,51 @@
           newBal = Math.abs(newBal);
           newDir = person.Direction === 'Lena Hai' ? 'Dena Hai' : 'Lena Hai';
         }
-        setAppData(prev => ({
-          ...prev,
-          transactions: targetItem?.txId
-            ? prev.transactions.filter(t => t.Tx_ID !== targetItem.txId)
-            : prev.transactions,
-          udhar: prev.udhar.map(u => u.Person_ID === person.Person_ID
-            ? { ...u, History: updatedHistory, Direction: newDir, Net_Balance: newBal, Status: newBal === 0 ? 'Settled' : 'Pending' }
-            : u
-          )
-        }));
+        setAppData(prev => {
+          const linkedTx = targetItem?.txId ? prev.transactions.find(t => t.Tx_ID === targetItem.txId) : null;
+          const nextAccounts = linkedTx ? reverseTxOnAccounts(prev.accounts, linkedTx) : prev.accounts;
+          return {
+            ...prev,
+            accounts: nextAccounts,
+            transactions: linkedTx
+              ? prev.transactions.filter(t => t.Tx_ID !== linkedTx.Tx_ID)
+              : prev.transactions,
+            udhar: prev.udhar.map(u => u.Person_ID === person.Person_ID
+              ? { ...u, History: updatedHistory, Direction: newDir, Net_Balance: newBal, Status: newBal === 0 ? 'Settled' : 'Pending' }
+              : u
+            )
+          };
+        });
         setModalMode(null);
         setEditingHistIdx(null);
-        showToast('Entry removed & balance recalculated');
+        showToast('Entry deleted & balances updated');
+      };
+
+      const handleDeleteHistoryItem = (person, histIndex) => {
+        const targetItem = (person.History || [])[histIndex];
+        if (!targetItem) return;
+        const linkedTx = targetItem.txId ? appData.transactions.find(t => t.Tx_ID === targetItem.txId) : null;
+        const linkedAcc = linkedTx ? appData.accounts.find(a => a.Account_ID === linkedTx.Account_ID) : null;
+        const amtStr = formatINR(targetItem.amount);
+        const impacts = [
+          `${person.Person_Name} ka Net Balance dubara calculate hoga.`,
+        ];
+        if (linkedTx) {
+          impacts.push(
+            linkedTx.Tx_Type === 'Income'
+              ? `Isse juda transaction bhi delete hoga aur ${linkedAcc?.Account_Name || 'wallet'} se ${amtStr} wapas kat jayega.`
+              : `Isse juda transaction bhi delete hoga aur ${linkedAcc?.Account_Name || 'wallet'} me ${amtStr} wapas jud jayega.`
+          );
+        } else {
+          impacts.push('Is entry se koi wallet transaction link nahi tha, isliye account balance nahi badlega.');
+        }
+        askDeleteConfirm({
+          title: 'Delete Udhar Entry?',
+          itemLabel: `${person.Person_Name} • ${targetItem.type} ${amtStr}`,
+          impacts,
+          confirmLabel: 'Delete Entry',
+          onConfirm: () => executeDeleteHistoryItem(person, histIndex)
+        });
       };
 
       const handleAction = (e) => {
@@ -3054,6 +3709,7 @@
             Member_Name: 'Self',
             Payee_Name: newPersonName,
             Category: direction === 'Lena Hai' ? 'Udhar / Lending' : 'Udhar / Borrowing',
+            Sub_Category: direction === 'Lena Hai' ? 'Udhar Diya (Lent)' : 'Udhar Liya (Borrowed)',
             Title: `${newPersonName} — ${direction === 'Lena Hai' ? 'Udhar Given' : 'Udhar Taken'}`,
             Notes: note || 'Initial entry',
             Tags: '#Udhar'
@@ -3075,43 +3731,101 @@
           }));
           showToast(updateWallet ? 'Ledger & transactions updated' : 'Ledger entry added');
         } else if (selectedPerson && modalMode === 'editProfile') {
+          const cleanName = pName.trim() || selectedPerson.Person_Name;
           setAppData(prev => ({
             ...prev,
-            udhar: prev.udhar.map(u => u.Person_ID === selectedPerson.Person_ID ? { ...u, Person_Name: pName.trim() || u.Person_Name, Mobile: pMobile.trim(), Due_Date: dueDate } : u)
+            udhar: prev.udhar.map(u => u.Person_ID === selectedPerson.Person_ID
+              ? { ...u, Person_Name: cleanName, Mobile: pMobile.trim(), Direction: direction, Due_Date: dueDate }
+              : u
+            )
           }));
           showToast('Contact updated');
         } else if (selectedPerson && modalMode === 'editHistory' && editingHistIdx !== null) {
           if (numAmt <= 0) return;
           const oldHistItem = (selectedPerson.History || [])[editingHistIdx];
+          const chosenType = editEntryType || oldHistItem?.type || 'Gave';
+          const isMoneyOutType = chosenType === 'Gave' || chosenType === 'Paid';
+          const newTxType = isMoneyOutType ? 'Expense' : 'Income';
+          const newCat = isMoneyOutType ? 'Udhar / Lending' : 'Udhar / Borrowing';
+          const newSubCat = chosenType === 'Gave'
+            ? 'Udhar Diya (Lent)'
+            : chosenType === 'Paid'
+            ? 'Udhar Wapas Chukaya (Repaid)'
+            : chosenType === 'Took'
+            ? 'Udhar Liya (Borrowed)'
+            : 'Udhar Wapas Mila (Recovered)';
+
           const updatedHistory = (selectedPerson.History || []).map((h, i) =>
-            i === editingHistIdx ? { ...h, amount: numAmt, date: entryDate || h.date, note: note.trim() } : h
+            i === editingHistIdx
+              ? { ...h, type: chosenType, amount: numAmt, date: entryDate || h.date, note: note.trim() }
+              : h
           );
           let newBal = recalcPersonBalance(selectedPerson.Direction, updatedHistory);
           let newDir = selectedPerson.Direction;
           if (newBal < 0) {
-            const extraAmt = Math.abs(newBal);
-            if (extraHandling === 'flip') {
-              newDir = selectedPerson.Direction === 'Lena Hai' ? 'Dena Hai' : 'Lena Hai';
-              newBal = extraAmt;
-            } else {
-              newBal = 0;
-            }
+            newDir = selectedPerson.Direction === 'Lena Hai' ? 'Dena Hai' : 'Lena Hai';
+            newBal = Math.abs(newBal);
           }
-          setAppData(prev => ({
-            ...prev,
-            transactions: oldHistItem?.txId
-              ? prev.transactions.map(t => t.Tx_ID === oldHistItem.txId
-                  ? { ...t, Amount: numAmt, Date: entryDate || t.Date, Notes: note.trim() || t.Notes }
-                  : t
-                )
-              : prev.transactions,
-            udhar: prev.udhar.map(u => u.Person_ID === selectedPerson.Person_ID
-              ? { ...u, History: updatedHistory, Direction: newDir, Net_Balance: newBal, Due_Date: dueDate || u.Due_Date, Status: newBal === 0 ? 'Settled' : 'Pending' }
-              : u
-            )
-          }));
+
+          setAppData(prev => {
+            const oldLinkedTx = oldHistItem?.txId ? prev.transactions.find(t => t.Tx_ID === oldHistItem.txId) : null;
+            let nextAccounts = prev.accounts;
+            let nextTxs = prev.transactions;
+            let nextHistArr = updatedHistory;
+
+            if (oldLinkedTx) {
+              nextAccounts = reverseTxOnAccounts(nextAccounts, oldLinkedTx);
+              if (updateWallet) {
+                const updatedTx = {
+                  ...oldLinkedTx,
+                  Date: entryDate || oldLinkedTx.Date,
+                  Tx_Type: newTxType,
+                  Amount: numAmt,
+                  Account_ID: selectedAccId || oldLinkedTx.Account_ID,
+                  Category: newCat,
+                  Sub_Category: newSubCat,
+                  Title: `${selectedPerson.Person_Name} — ${newSubCat}`,
+                  Notes: note.trim() || oldLinkedTx.Notes
+                };
+                nextAccounts = applyTxOnAccounts(nextAccounts, updatedTx);
+                nextTxs = prev.transactions.map(t => t.Tx_ID === oldLinkedTx.Tx_ID ? updatedTx : t);
+              } else {
+                nextTxs = prev.transactions.filter(t => t.Tx_ID !== oldLinkedTx.Tx_ID);
+                nextHistArr = updatedHistory.map((h, i) => i === editingHistIdx ? { ...h, txId: '' } : h);
+              }
+            } else if (updateWallet) {
+              const newTxId = 'tx_udh_' + Date.now();
+              const createdTx = {
+                Tx_ID: newTxId,
+                Date: entryDate || TODAY,
+                Tx_Type: newTxType,
+                Amount: numAmt,
+                Account_ID: selectedAccId || prev.accounts[0]?.Account_ID,
+                Member_Name: 'Self',
+                Payee_Name: selectedPerson.Person_Name,
+                Category: newCat,
+                Sub_Category: newSubCat,
+                Title: `${selectedPerson.Person_Name} — ${newSubCat}`,
+                Notes: note.trim() || 'Udhar entry',
+                Tags: '#Udhar'
+              };
+              nextAccounts = applyTxOnAccounts(nextAccounts, createdTx);
+              nextTxs = [createdTx, ...prev.transactions];
+              nextHistArr = updatedHistory.map((h, i) => i === editingHistIdx ? { ...h, txId: newTxId } : h);
+            }
+
+            return {
+              ...prev,
+              accounts: nextAccounts,
+              transactions: nextTxs,
+              udhar: prev.udhar.map(u => u.Person_ID === selectedPerson.Person_ID
+                ? { ...u, History: nextHistArr, Direction: newDir, Net_Balance: newBal, Due_Date: dueDate || u.Due_Date, Status: newBal === 0 ? 'Settled' : 'Pending' }
+                : u
+              )
+            };
+          });
           setEditingHistIdx(null);
-          showToast('Entry updated');
+          showToast('Udhar entry & wallet updated');
         } else if (selectedPerson && modalMode === 'addMore') {
           if (numAmt <= 0) return;
           const delta = selectedPerson.Direction === 'Lena Hai' ? -numAmt : numAmt;
@@ -3126,6 +3840,7 @@
             Member_Name: 'Self',
             Payee_Name: selectedPerson.Person_Name,
             Category: selectedPerson.Direction === 'Lena Hai' ? 'Udhar / Lending' : 'Udhar / Borrowing',
+            Sub_Category: selectedPerson.Direction === 'Lena Hai' ? 'Udhar Diya (Lent)' : 'Udhar Liya (Borrowed)',
             Title: `${selectedPerson.Person_Name} — ${selectedPerson.Direction === 'Lena Hai' ? 'Udhar Given' : 'Udhar Taken'}`,
             Notes: note || 'Additional amount',
             Tags: '#Udhar'
@@ -3178,6 +3893,7 @@
               Member_Name: 'Self',
               Payee_Name: selectedPerson.Person_Name,
               Category: selectedPerson.Direction === 'Lena Hai' ? 'Udhar / Borrowing' : 'Udhar / Lending',
+              Sub_Category: selectedPerson.Direction === 'Lena Hai' ? 'Udhar Wapas Mila (Recovered)' : 'Udhar Wapas Chukaya (Repaid)',
               Title: `${selectedPerson.Person_Name} — ${selectedPerson.Direction === 'Lena Hai' ? 'Ledger Received' : 'Ledger Paid'}`,
               Notes: txNote,
               Tags: '#Udhar'
@@ -3374,6 +4090,7 @@
                               setHeaderMenuOpen(false);
                               setPName(selectedPerson.Person_Name);
                               setPMobile(selectedPerson.Mobile || '');
+                              setDirection(selectedPerson.Direction || 'Lena Hai');
                               setDueDate(selectedPerson.Due_Date || addDays(7));
                               setModalMode('editProfile');
                             }}
@@ -3384,10 +4101,22 @@
                           <button
                             onClick={() => {
                               setHeaderMenuOpen(false);
-                              const id = selectedPerson.Person_ID;
-                              setSelectedPersonId(null);
-                              setAppData(prev => ({ ...prev, udhar: prev.udhar.filter(u => u.Person_ID !== id) }));
-                              showToast('Ledger deleted');
+                              const targetPerson = selectedPerson;
+                              askDeleteConfirm({
+                                title: 'Delete Full Ledger?',
+                                itemLabel: `${targetPerson.Person_Name} • ${formatINR(targetPerson.Net_Balance)} (${targetPerson.Direction === 'Lena Hai' ? 'I Lent' : 'I Borrowed'})`,
+                                impacts: [
+                                  `Is contact ka poora Udhar hisab (${(targetPerson.History || []).length} entries) permanently delete ho jayega.`,
+                                  'Ledger summary (I Lent / I Borrowed) se yeh amount hat jayega.',
+                                  'Jo transactions pehle wallet me save ho chuke hain, wo safe rahenge (unhe alag se delete karna padega).'
+                                ],
+                                confirmLabel: 'Delete Ledger',
+                                onConfirm: () => {
+                                  setSelectedPersonId(null);
+                                  setAppData(prev => ({ ...prev, udhar: prev.udhar.filter(u => u.Person_ID !== targetPerson.Person_ID) }));
+                                  showToast('Ledger deleted');
+                                }
+                              });
                             }}
                             className="w-full px-3.5 py-2.5 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2 border-t border-slate-100"
                           >
@@ -3418,11 +4147,15 @@
                           <div
                             key={idx}
                             onClick={() => {
+                              const linkedTx = h.txId ? appData.transactions.find(t => t.Tx_ID === h.txId) : null;
                               setEditingHistIdx(idx);
+                              setEditEntryType(h.type || (selectedPerson.Direction === 'Lena Hai' ? 'Gave' : 'Took'));
                               setAmt(String(h.amount || ''));
                               setEntryDate(h.date || TODAY);
                               setDueDate(selectedPerson.Due_Date || addDays(7));
                               setNote(h.note || '');
+                              setUpdateWallet(Boolean(linkedTx));
+                              setSelectedAccId(linkedTx?.Account_ID || appData.accounts[0]?.Account_ID || '');
                               setExtraHandling('interest');
                               setModalMode('editHistory');
                             }}
@@ -3487,12 +4220,10 @@
                 <form onSubmit={handleAction} className="space-y-3.5">
                   {(modalMode === 'new' || modalMode === 'editProfile') && (
                     <>
-                      {modalMode === 'new' && (
-                        <div className="grid grid-cols-2 gap-2">
-                          <button type="button" onClick={() => setDirection('Lena Hai')} className={`py-2.5 rounded-2xl text-xs font-semibold border ${direction === 'Lena Hai' ? 'bg-emerald-600 text-white' : 'bg-slate-50'}`}>I Lent (To Receive)</button>
-                          <button type="button" onClick={() => setDirection('Dena Hai')} className={`py-2.5 rounded-2xl text-xs font-semibold border ${direction === 'Dena Hai' ? 'bg-rose-600 text-white' : 'bg-slate-50'}`}>I Borrowed (To Pay)</button>
-                        </div>
-                      )}
+                      <div className="grid grid-cols-2 gap-2">
+                        <button type="button" onClick={() => setDirection('Lena Hai')} className={`py-2.5 rounded-2xl text-xs font-semibold border ${direction === 'Lena Hai' ? 'bg-emerald-600 text-white' : 'bg-slate-50'}`}>I Lent (To Receive)</button>
+                        <button type="button" onClick={() => setDirection('Dena Hai')} className={`py-2.5 rounded-2xl text-xs font-semibold border ${direction === 'Dena Hai' ? 'bg-rose-600 text-white' : 'bg-slate-50'}`}>I Borrowed (To Pay)</button>
+                      </div>
                       <input type="text" required value={pName} onChange={(e) => setPName(e.target.value)} placeholder="Person / Shop Name" className="w-full bg-slate-50 border rounded-2xl px-3.5 py-2.5 text-sm" />
                       <input type="tel" value={pMobile} onChange={(e) => setPMobile(e.target.value)} placeholder="Mobile Number" className="w-full bg-slate-50 border rounded-2xl px-3.5 py-2.5 text-sm" />
                       {modalMode === 'editProfile' && (
@@ -3505,6 +4236,30 @@
                   )}
                   {(modalMode === 'new' || modalMode === 'addMore' || modalMode === 'settle' || modalMode === 'editHistory') && (
                     <>
+                      {modalMode === 'editHistory' && (
+                        <div>
+                          <label className="text-[10px] font-bold uppercase text-slate-400 block mb-1.5">Entry Type</label>
+                          <div className="grid grid-cols-2 gap-1.5">
+                            {[
+                              { id: 'Gave', label: 'Gave (Udhar Diya)', cls: 'bg-rose-600 text-white border-rose-600' },
+                              { id: 'Received', label: 'Received (Wapas Mila)', cls: 'bg-emerald-600 text-white border-emerald-600' },
+                              { id: 'Took', label: 'Took (Udhar Liya)', cls: 'bg-amber-600 text-white border-amber-600' },
+                              { id: 'Paid', label: 'Paid (Wapas Chukaya)', cls: 'bg-indigo-600 text-white border-indigo-600' },
+                            ].map(opt => (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() => setEditEntryType(opt.id)}
+                                className={`py-2 px-2 rounded-xl text-[11px] font-bold border transition ${
+                                  editEntryType === opt.id ? opt.cls : 'bg-slate-50 text-slate-700 border-slate-200'
+                                }`}
+                              >
+                                {opt.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                       <input type="number" required autoFocus value={amt} onChange={(e) => setAmt(e.target.value)} placeholder="Amount (₹)" className="w-full text-2xl font-bold bg-slate-50 border rounded-2xl px-4 py-2.5" />
                       <div className="grid grid-cols-2 gap-2.5">
                         <div>
@@ -3540,19 +4295,19 @@
                         </div>
                       )}
 
-                      {modalMode !== 'editHistory' && (
-                        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
-                          <label className="flex items-center justify-between cursor-pointer">
-                            <span className="text-xs font-bold text-slate-800">Update Wallet Balance</span>
-                            <input type="checkbox" checked={updateWallet} onChange={(e) => setUpdateWallet(e.target.checked)} className="w-4 h-4 accent-indigo-600" />
-                          </label>
-                          {updateWallet && (
-                            <select value={selectedAccId} onChange={(e) => setSelectedAccId(e.target.value)} className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
-                              {appData.accounts.map(a => <option key={a.Account_ID} value={a.Account_ID}>{a.Account_Name} ({formatINRDecimal(a.Balance)})</option>)}
-                            </select>
-                          )}
-                        </div>
-                      )}
+                      <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+                        <label className="flex items-center justify-between cursor-pointer">
+                          <span className="text-xs font-bold text-slate-800">
+                            {modalMode === 'editHistory' ? 'Sync with Wallet & Transactions' : 'Update Wallet Balance'}
+                          </span>
+                          <input type="checkbox" checked={updateWallet} onChange={(e) => setUpdateWallet(e.target.checked)} className="w-4 h-4 accent-indigo-600" />
+                        </label>
+                        {updateWallet && (
+                          <select value={selectedAccId} onChange={(e) => setSelectedAccId(e.target.value)} className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+                            {appData.accounts.map(a => <option key={a.Account_ID} value={a.Account_ID}>{a.Account_Name} ({formatINRDecimal(a.Balance)})</option>)}
+                          </select>
+                        )}
+                      </div>
                     </>
                   )}
                   <button type="submit" className="w-full py-3.5 bg-indigo-600 text-white font-semibold rounded-2xl text-sm">Save</button>
@@ -3573,11 +4328,11 @@
       );
     }
 
-    function BillActionModal({ modal, appData, setAppData, onClose, showToast }) {
+    function BillActionModal({ modal, appData, setAppData, onClose, showToast, askDeleteConfirm }) {
       const [viewMode, setViewMode] = useState(modal.mode);
       const bill = modal.bill;
       const [billName, setBillName] = useState(bill?.Bill_Name || '');
-      const [category, setCategory] = useState(bill?.Category || 'Utilities & Bills');
+      const [category, setCategory] = useState(bill?.Category || 'Bills & Utilities');
       const [amount, setAmount] = useState(bill ? String(bill.Amount) : '');
       const [dueDate, setDueDate] = useState(bill?.Due_Date || addDays(5));
       const [frequency, setFrequency] = useState(bill?.Frequency || 'Monthly');
@@ -3626,7 +4381,7 @@
           Amount: paidAmt,
           Account_ID: payAccount,
           Member_Name: 'Common',
-          Category: bill.Category || 'Utilities & Bills',
+          Category: bill.Category || 'Bills & Utilities',
           Title: bill.Bill_Name
         };
         setAppData(prev => ({
@@ -3677,9 +4432,20 @@
                   <button
                     type="button"
                     onClick={() => {
-                      setAppData(prev => ({ ...prev, bills: prev.bills.filter(b => b.Bill_ID !== bill.Bill_ID) }));
-                      showToast('Bill deleted');
-                      onClose();
+                      askDeleteConfirm({
+                        title: 'Delete Scheduled Bill?',
+                        itemLabel: `${bill.Bill_Name} • ${formatINR(bill.Amount)}`,
+                        impacts: [
+                          'Yeh bill/EMI upcoming list se hat jayega aur Pending Bills / Safe to Spend me count nahi hoga.',
+                          'Is bill ki purani paid transactions aur account balance bilkul safe rahenge.'
+                        ],
+                        confirmLabel: 'Delete Bill',
+                        onConfirm: () => {
+                          setAppData(prev => ({ ...prev, bills: prev.bills.filter(b => b.Bill_ID !== bill.Bill_ID) }));
+                          showToast('Bill deleted');
+                          onClose();
+                        }
+                      });
                     }}
                     className="py-2.5 bg-rose-50 text-rose-600 font-bold text-xs rounded-2xl"
                   >
@@ -3730,9 +4496,20 @@
                   <button
                     type="button"
                     onClick={() => {
-                      setAppData(prev => ({ ...prev, bills: prev.bills.filter(b => b.Bill_ID !== bill.Bill_ID) }));
-                      showToast('Bill deleted');
-                      onClose();
+                      askDeleteConfirm({
+                        title: 'Delete Scheduled Bill?',
+                        itemLabel: `${bill.Bill_Name} • ${formatINR(bill.Amount)}`,
+                        impacts: [
+                          'Yeh bill/EMI upcoming list se hat jayega aur Pending Bills / Safe to Spend me count nahi hoga.',
+                          'Is bill ki purani paid transactions aur account balance bilkul safe rahenge.'
+                        ],
+                        confirmLabel: 'Delete Bill',
+                        onConfirm: () => {
+                          setAppData(prev => ({ ...prev, bills: prev.bills.filter(b => b.Bill_ID !== bill.Bill_ID) }));
+                          showToast('Bill deleted');
+                          onClose();
+                        }
+                      });
                     }}
                     className="w-full py-2.5 bg-rose-50 text-rose-600 border border-rose-200 font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5"
                   >
@@ -3746,7 +4523,7 @@
       );
     }
 
-    function ShoppingListView({ appData, setAppData, shopModal, setShopModal, showToast }) {
+    function ShoppingListView({ appData, setAppData, shopModal, setShopModal, showToast, askDeleteConfirm }) {
       const [groceryTab, setGroceryTab] = useState('list');
       const [searchQ, setSearchQ] = useState('');
       const [newName, setNewName] = useState('');
@@ -4087,7 +4864,8 @@
                         Amount: amt,
                         Account_ID: checkoutAcc,
                         Member_Name: 'Common',
-                        Category: 'Groceries & Ration',
+                        Category: 'Food & Dining',
+                        Sub_Category: 'Groceries / Ration',
                         Title: `Shopping List (${checkedItems.length} items)`
                       };
                       setAppData(prev => ({
@@ -4191,14 +4969,25 @@
                       <button
                         type="button"
                         onClick={() => {
-                          const targetId = shopModal.item.Item_ID;
-                          setAppData(prev => ({
-                            ...prev,
-                            shoppingMaster: prev.shoppingMaster.filter(m => m.Item_ID !== targetId),
-                            shoppingActive: prev.shoppingActive.filter(i => i.Item_ID !== targetId)
-                          }));
-                          setShopModal(null);
-                          showToast('Saved item deleted');
+                          const targetItem = shopModal.item;
+                          askDeleteConfirm({
+                            title: 'Delete Saved Item?',
+                            itemLabel: targetItem.Item_Name,
+                            impacts: [
+                              'Yeh item Saved Items aur active Shopping List dono se hat jayega (rate history bhi delete hogi).',
+                              'Purane checkout expenses bilkul safe rahenge.'
+                            ],
+                            confirmLabel: 'Delete Item',
+                            onConfirm: () => {
+                              setAppData(prev => ({
+                                ...prev,
+                                shoppingMaster: prev.shoppingMaster.filter(m => m.Item_ID !== targetItem.Item_ID),
+                                shoppingActive: prev.shoppingActive.filter(i => i.Item_ID !== targetItem.Item_ID)
+                              }));
+                              setShopModal(null);
+                              showToast('Saved item deleted');
+                            }
+                          });
                         }}
                         className="w-full py-2.5 bg-rose-50 text-rose-600 border border-rose-200 font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5"
                       >
@@ -4209,13 +4998,23 @@
                       <button
                         type="button"
                         onClick={() => {
-                          const targetListId = shopModal.item.List_ID;
-                          setAppData(prev => ({
-                            ...prev,
-                            shoppingActive: prev.shoppingActive.filter(i => i.List_ID !== targetListId)
-                          }));
-                          setShopModal(null);
-                          showToast('Item removed from list');
+                          const targetItem = shopModal.item;
+                          askDeleteConfirm({
+                            title: 'Remove from Shopping List?',
+                            itemLabel: `${targetItem.Item_Name} (${targetItem.Qty} ${targetItem.Unit})`,
+                            impacts: [
+                              'Yeh item sirf active Shopping List se hatega — Saved Items me safe rahega.'
+                            ],
+                            confirmLabel: 'Remove Item',
+                            onConfirm: () => {
+                              setAppData(prev => ({
+                                ...prev,
+                                shoppingActive: prev.shoppingActive.filter(i => i.List_ID !== targetItem.List_ID)
+                              }));
+                              setShopModal(null);
+                              showToast('Item removed from list');
+                            }
+                          });
                         }}
                         className="w-full py-2.5 bg-rose-50 text-rose-600 border border-rose-200 font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5"
                       >
@@ -4231,7 +5030,7 @@
       );
     }
 
-    function WarrantyTrackerView({ appData, setAppData, warrantyModal, setWarrantyModal, showToast }) {
+    function WarrantyTrackerView({ appData, setAppData, warrantyModal, setWarrantyModal, showToast, askDeleteConfirm }) {
       const [editingWarranty, setEditingWarranty] = useState(null);
       const [prodName, setProdName] = useState('');
       const [brand, setBrand] = useState('');
@@ -4462,10 +5261,22 @@
                     <button
                       type="button"
                       onClick={() => {
-                        setAppData(prev => ({ ...prev, warranties: prev.warranties.filter(x => x.Warranty_ID !== editingWarranty.Warranty_ID) }));
-                        setEditingWarranty(null);
-                        setWarrantyModal(false);
-                        showToast('Warranty deleted');
+                        const targetW = editingWarranty;
+                        askDeleteConfirm({
+                          title: 'Delete Warranty?',
+                          itemLabel: `${targetW.Product_Name} (${targetW.Brand})`,
+                          impacts: [
+                            'Product ki warranty expiry countdown, service reminder aur attached invoice photo permanently delete ho jayegi.',
+                            'Is product ka linked expense transaction safe rahega.'
+                          ],
+                          confirmLabel: 'Delete Warranty',
+                          onConfirm: () => {
+                            setAppData(prev => ({ ...prev, warranties: prev.warranties.filter(x => x.Warranty_ID !== targetW.Warranty_ID) }));
+                            setEditingWarranty(null);
+                            setWarrantyModal(false);
+                            showToast('Warranty deleted');
+                          }
+                        });
                       }}
                       className="w-full py-2.5 bg-rose-50 text-rose-600 border border-rose-200 font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5"
                     >
@@ -4495,7 +5306,9 @@
       showToast,
       cloudStatus,
       lastSyncedAt,
-      onSyncNow
+      onSyncNow,
+      onOpenCloudReset,
+      askDeleteConfirm
     }) {
       const [newMemberName, setNewMemberName] = useState('');
       const [newMemberColor, setNewMemberColor] = useState('#0284C7');
@@ -4547,11 +5360,11 @@
           </button>
 
           {subView === 'grocery' && (
-            <ShoppingListView appData={appData} setAppData={setAppData} shopModal={shopModal} setShopModal={setShopModal} showToast={showToast} />
+            <ShoppingListView appData={appData} setAppData={setAppData} shopModal={shopModal} setShopModal={setShopModal} showToast={showToast} askDeleteConfirm={askDeleteConfirm} />
           )}
 
           {subView === 'warranties' && (
-            <WarrantyTrackerView appData={appData} setAppData={setAppData} warrantyModal={warrantyModal} setWarrantyModal={setWarrantyModal} showToast={showToast} />
+            <WarrantyTrackerView appData={appData} setAppData={setAppData} warrantyModal={warrantyModal} setWarrantyModal={setWarrantyModal} showToast={showToast} askDeleteConfirm={askDeleteConfirm} />
           )}
 
           {subView === 'members' && (
@@ -4642,9 +5455,24 @@
                         <button
                           type="button"
                           onClick={() => {
-                            setAppData(prev => ({ ...prev, settings: { ...prev.settings, members: prev.settings.members.filter(x => x !== editingMember) } }));
-                            setEditingMember(null);
-                            showToast('Member removed');
+                            const targetM = editingMember;
+                            const txCount = appData.transactions.filter(t => t.Member_Name === targetM).length;
+                            askDeleteConfirm({
+                              title: 'Delete Family Member?',
+                              itemLabel: targetM,
+                              impacts: [
+                                'Yeh member nayi entries ke Member selector se hat jayega.',
+                                txCount > 0
+                                  ? `Is member ke naam par ${txCount} purani entries hain — wo safe rahengi aur delete nahi hongi.`
+                                  : 'Is member ke naam par abhi koi purani entry nahi hai.'
+                              ],
+                              confirmLabel: 'Delete Member',
+                              onConfirm: () => {
+                                setAppData(prev => ({ ...prev, settings: { ...prev.settings, members: prev.settings.members.filter(x => x !== targetM) } }));
+                                setEditingMember(null);
+                                showToast('Member removed');
+                              }
+                            });
                           }}
                           className="w-full py-2.5 bg-rose-50 text-rose-600 border border-rose-200 font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5"
                         >
@@ -4674,11 +5502,11 @@
                   <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${
                     cloudStatus === 'synced'
                       ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
-                      : cloudStatus === 'syncing' || cloudStatus === 'connecting'
+                      : cloudStatus === 'syncing' || cloudStatus === 'connecting' || cloudStatus === 'cache'
                       ? 'bg-amber-500/20 text-amber-300 border border-amber-400/30'
                       : 'bg-rose-500/20 text-rose-300 border border-rose-400/30'
                   }`}>
-                    {cloudStatus === 'synced' ? 'Live Synced' : cloudStatus === 'syncing' ? 'Syncing...' : cloudStatus === 'connecting' ? 'Connecting...' : 'Offline'}
+                    {cloudStatus === 'synced' ? 'Live Synced' : cloudStatus === 'cache' ? 'Local Cache' : cloudStatus === 'syncing' ? 'Syncing...' : cloudStatus === 'connecting' ? 'Connecting...' : 'Offline'}
                   </span>
                 </div>
                 <div className="flex items-center justify-between pt-2 border-t border-white/10 text-[11px]">
@@ -4741,7 +5569,7 @@
               </div>
 
               <div className="bg-white p-4 rounded-3xl border border-slate-200/80 space-y-2.5">
-                <p className="text-xs font-bold">Data Backup & Start Fresh</p>
+                <p className="text-xs font-bold">Data Backup & Cloud Reset</p>
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
                     onClick={() => {
@@ -4784,16 +5612,11 @@
                   </label>
                 </div>
                 <button
-                  onClick={() => { setAppData(EMPTY_DATA); showToast('Cleared sample data — Start Fresh!'); }}
-                  className="w-full py-2.5 bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold rounded-2xl"
+                  type="button"
+                  onClick={onOpenCloudReset}
+                  className="w-full py-3 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-2xl shadow-xs flex items-center justify-center gap-1.5 active:scale-[0.99] transition"
                 >
-                  Start Fresh (Clear Sample Data to 0.00)
-                </button>
-                <button
-                  onClick={() => { setAppData(INITIAL_DATA); showToast('Sample data loaded'); }}
-                  className="w-full py-2.5 bg-rose-50 text-rose-600 text-xs font-semibold rounded-2xl"
-                >
-                  Load Demo Sample Data
+                  <Trash2 className="w-3.5 h-3.5" /> Reset All Data (Local + Cloud)
                 </button>
               </div>
             </div>
@@ -4802,20 +5625,45 @@
       );
     }
 
-    function CategoryManagerModal({ initialType = 'Expense', appData, setAppData, onClose, showToast }) {
+    function CategoryManagerModal({ initialType = 'Expense', initialCategory = null, appData, setAppData, onClose, showToast, askDeleteConfirm }) {
       const [catType, setCatType] = useState(initialType);
       const [nameInput, setNameInput] = useState('');
-      const [editingCat, setEditingCat] = useState(null);
-      const [renameInput, setRenameInput] = useState('');
+      const [editingCat, setEditingCat] = useState(initialCategory);
+
+      // Main Category inline rename + icon/color sheet
+      const [isEditingCatName, setIsEditingCatName] = useState(false);
+      const [renameInput, setRenameInput] = useState(initialCategory || '');
+      const [showMainIconColorSheet, setShowMainIconColorSheet] = useState(false);
+
+      // Sub-Category inline rename + icon-only sheet (NO color selector for sub-category)
+      const [editingSubName, setEditingSubName] = useState(null);
+      const [editSubNameVal, setEditSubNameVal] = useState('');
+      const [iconPickerSub, setIconPickerSub] = useState(null);
+
+      // Add new sub-category
       const [newSubInput, setNewSubInput] = useState('');
-      const [editingSub, setEditingSub] = useState(null);
-      const [editSubValue, setEditSubValue] = useState('');
+      const [newSubIcon, setNewSubIcon] = useState('');
+      const [showNewSubIconSheet, setShowNewSubIconSheet] = useState(false);
+
       const listKey = catType === 'Expense' ? 'expenseCategories' : 'incomeCategories';
       const categories = appData.settings[listKey] || [];
 
+      const openCategoryForEdit = (c) => {
+        setEditingCat(c);
+        setRenameInput(c);
+        setIsEditingCatName(false);
+        setShowMainIconColorSheet(false);
+        setEditingSubName(null);
+        setEditSubNameVal('');
+        setIconPickerSub(null);
+        setNewSubInput('');
+        setNewSubIcon('');
+        setShowNewSubIconSheet(false);
+      };
+
       const updateCatMeta = (catName, patch) => {
         setAppData(prev => {
-          const current = prev.settings.categoryMeta?.[catName] || { icon: 'tag', color: 'slate', subs: [] };
+          const current = prev.settings.categoryMeta?.[catName] || { icon: 'tag', color: 'slate', subs: [], subIcons: {} };
           return {
             ...prev,
             settings: {
@@ -4831,8 +5679,15 @@
 
       const handleRenameCategory = (oldName) => {
         const newName = renameInput.trim();
-        if (!newName || newName === oldName) return;
-        if (categories.includes(newName)) return showToast('Category name already exists', 'error');
+        if (!newName || newName === oldName) {
+          setIsEditingCatName(false);
+          setRenameInput(oldName);
+          return;
+        }
+        if (categories.includes(newName)) {
+          showToast('Category name already exists', 'error');
+          return;
+        }
         setAppData(prev => {
           const nextList = prev.settings[listKey].map(c => c === oldName ? newName : c);
           const nextMeta = { ...(prev.settings.categoryMeta || {}) };
@@ -4841,9 +5696,13 @@
             delete nextMeta[oldName];
           }
           const nextTxs = prev.transactions.map(t => t.Category === oldName ? { ...t, Category: newName } : t);
+          const nextBudgets = prev.budgets.map(b => b.Category === oldName ? { ...b, Category: newName } : b);
+          const nextBills = prev.bills.map(b => b.Category === oldName ? { ...b, Category: newName } : b);
           return {
             ...prev,
             transactions: nextTxs,
+            budgets: nextBudgets,
+            bills: nextBills,
             settings: {
               ...prev.settings,
               [listKey]: nextList,
@@ -4852,227 +5711,595 @@
           };
         });
         setEditingCat(newName);
+        setRenameInput(newName);
+        setIsEditingCatName(false);
         showToast(`Renamed to "${newName}"`);
       };
 
+      const handleRenameSubCategory = (catName, oldSub) => {
+        const clean = editSubNameVal.trim();
+        if (!clean || clean === oldSub) {
+          setEditingSubName(null);
+          setEditSubNameVal('');
+          return;
+        }
+        setAppData(prev => {
+          const curCatMeta = prev.settings.categoryMeta?.[catName] || { icon: 'tag', color: 'slate', subs: [], subIcons: {} };
+          const currentSubs = curCatMeta.subs || [];
+          const nextSubs = [...new Set(currentSubs.map(x => x === oldSub ? clean : x))];
+          const nextSubIcons = { ...(curCatMeta.subIcons || {}) };
+          if (nextSubIcons[oldSub] !== undefined) {
+            nextSubIcons[clean] = nextSubIcons[oldSub];
+            delete nextSubIcons[oldSub];
+          }
+          const nextTxs = prev.transactions.map(t =>
+            (t.Category === catName && t.Sub_Category === oldSub) ? { ...t, Sub_Category: clean } : t
+          );
+          return {
+            ...prev,
+            transactions: nextTxs,
+            settings: {
+              ...prev.settings,
+              categoryMeta: {
+                ...(prev.settings.categoryMeta || {}),
+                [catName]: { ...curCatMeta, subs: nextSubs, subIcons: nextSubIcons }
+              }
+            }
+          };
+        });
+        setEditingSubName(null);
+        setEditSubNameVal('');
+        showToast(`Updated "${clean}"`);
+      };
+
+      const handleUpdateSubIcon = (catName, subName, newIconVal) => {
+        setAppData(prev => {
+          const curCatMeta = prev.settings.categoryMeta?.[catName] || { icon: 'tag', color: 'slate', subs: [], subIcons: {} };
+          const nextSubIcons = { ...(curCatMeta.subIcons || {}) };
+          if (newIconVal) {
+            nextSubIcons[subName] = newIconVal;
+          } else {
+            delete nextSubIcons[subName];
+          }
+          return {
+            ...prev,
+            settings: {
+              ...prev.settings,
+              categoryMeta: {
+                ...(prev.settings.categoryMeta || {}),
+                [catName]: { ...curCatMeta, subIcons: nextSubIcons }
+              }
+            }
+          };
+        });
+      };
+
+      const handleAddMainCategory = () => {
+        const trimmed = nameInput.trim();
+        if (!trimmed || categories.includes(trimmed)) return;
+        setAppData(prev => ({
+          ...prev,
+          settings: {
+            ...prev.settings,
+            [listKey]: [...prev.settings[listKey], trimmed],
+            categoryMeta: {
+              ...(prev.settings.categoryMeta || {}),
+              [trimmed]: { icon: 'tag', color: 'blue', subs: [], subIcons: {} }
+            }
+          }
+        }));
+        setNameInput('');
+        openCategoryForEdit(trimmed);
+        showToast('Category added');
+      };
+
+      const activeEditMeta = editingCat ? getCategoryMeta(editingCat, appData.settings.categoryMeta) : null;
+      const ActiveEditIcon = activeEditMeta ? activeEditMeta.IconComp : Tag;
+
       return (
-        <div className="fixed inset-0 bg-slate-900/50 z-50 flex items-end sm:items-center justify-center">
-          <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[88vh] overflow-y-auto">
-            <div className="flex justify-between items-center">
-              <h3 className="font-bold text-base">Manage Categories</h3>
-              <button onClick={onClose} className="p-1.5 bg-slate-100 rounded-full"><X className="w-4 h-4" /></button>
-            </div>
-            <div className="flex gap-2">
-              {['Expense', 'Income'].map(t => (
-                <button key={t} onClick={() => { setCatType(t); setEditingCat(null); }} className={`px-3.5 py-1.5 rounded-xl text-xs font-bold ${catType === t ? 'bg-slate-900 text-white' : 'bg-slate-100'}`}>{t}</button>
-              ))}
-            </div>
-            <div className="flex gap-2">
-              <input type="text" value={nameInput} onChange={(e) => setNameInput(e.target.value)} placeholder="New category name" className="flex-1 bg-slate-50 border rounded-xl px-3 py-2 text-xs" />
-              <button
-                onClick={() => {
-                  const trimmed = nameInput.trim();
-                  if (!trimmed || categories.includes(trimmed)) return;
-                  setAppData(prev => ({
-                    ...prev,
-                    settings: {
-                      ...prev.settings,
-                      [listKey]: [...prev.settings[listKey], trimmed],
-                      categoryMeta: {
-                        ...(prev.settings.categoryMeta || {}),
-                        [trimmed]: { icon: 'tag', color: 'blue', subs: [] }
-                      }
+        <div className="fixed inset-0 bg-[#F2F2F7] z-[60] flex justify-center h-[100dvh]">
+          <div className="w-full max-w-md bg-[#F2F2F7] h-full flex flex-col overflow-hidden relative">
+            {/* STICKY FULL-PAGE HEADER */}
+            <div className="bg-white px-4 pb-3.5 safe-pt border-b border-slate-200/80 flex items-center justify-between gap-2 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (editingCat) {
+                      setEditingCat(null);
+                      setIsEditingCatName(false);
+                      setEditingSubName(null);
+                      setShowMainIconColorSheet(false);
+                      setIconPickerSub(null);
+                      return;
                     }
-                  }));
-                  setNameInput('');
-                  setEditingCat(trimmed);
-                  showToast('Category added');
-                }}
-                className="bg-indigo-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl"
+                    onClose();
+                  }}
+                  className="p-2 bg-slate-100 hover:bg-slate-200 rounded-full text-slate-700 shrink-0"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+                <div className="min-w-0">
+                  <h3 className="font-extrabold text-base text-slate-900 truncate">
+                    {editingCat ? 'Edit Category' : 'Manage Categories'}
+                  </h3>
+                  <p className="text-[11px] text-slate-400 truncate">
+                    {editingCat
+                      ? `${catType} • Tap icon or name to edit`
+                      : `${categories.length} ${catType.toLowerCase()} categories`}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                className="p-2 bg-slate-100 hover:bg-slate-200 rounded-full text-slate-600 shrink-0"
               >
-                + Add
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="divide-y border rounded-2xl overflow-hidden">
-              {categories.map(c => {
-                const meta = getCategoryMeta(c, appData.settings.categoryMeta);
-                const CatIcon = meta.IconComp;
-                const isOpen = editingCat === c;
-                return (
-                  <div key={c} className="bg-white">
-                    <div className="px-3.5 py-2.5 flex items-center justify-between text-xs font-semibold">
+
+            {/* BODY */}
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-10">
+              {!editingCat ? (
+                <>
+                  {/* Expense / Income Switcher */}
+                  <div className="grid grid-cols-2 gap-1.5 bg-slate-200/80 p-1 rounded-2xl">
+                    {['Expense', 'Income'].map(t => (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => { setCatType(t); setEditingCat(null); }}
+                        className={`py-2 rounded-xl text-xs font-bold transition ${
+                          catType === t ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600'
+                        }`}
+                      >
+                        {t} Categories
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Quick Add Category Card */}
+                  <div className="bg-white rounded-3xl p-3.5 border border-slate-200/80 shadow-2xs space-y-2">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Add New {catType} Category</p>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={nameInput}
+                        onChange={(e) => setNameInput(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddMainCategory(); } }}
+                        placeholder="Category name (e.g. Subscriptions)..."
+                        className="flex-1 bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-medium focus:outline-none focus:bg-white focus:border-indigo-500"
+                      />
                       <button
                         type="button"
-                        onClick={() => { setEditingCat(isOpen ? null : c); setRenameInput(c); setNewSubInput(''); setEditingSub(null); }}
-                        className="flex items-center gap-2.5 text-left flex-1 min-w-0"
+                        onClick={handleAddMainCategory}
+                        className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-2xl shrink-0"
                       >
-                        <div className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${meta.colorObj.bg} ${meta.colorObj.text}`}>
-                          <CatIcon className="w-3.5 h-3.5" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-bold text-slate-900 truncate">{c}</p>
-                          <p className="text-[10px] text-slate-400 font-normal">
-                            {(meta.subs || []).length > 0 ? `${meta.subs.length} sub-categories` : 'Tap to edit / add sub-categories'}
-                          </p>
-                        </div>
+                        + Add
                       </button>
-                      <ChevronRight className={`w-4 h-4 text-slate-400 transition-transform ${isOpen ? 'rotate-90 text-indigo-600' : ''}`} />
                     </div>
-
-                    {isOpen && (
-                      <div className="px-3.5 pb-3.5 pt-2 bg-slate-50 border-t border-slate-100 space-y-3">
-                        <div>
-                          <p className="text-[10px] font-bold uppercase text-slate-400 mb-1.5">Rename Category</p>
-                          <div className="flex gap-1.5">
-                            <input
-                              type="text"
-                              value={renameInput}
-                              onChange={(e) => setRenameInput(e.target.value)}
-                              className="flex-1 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => handleRenameCategory(c)}
-                              className="px-3 py-1.5 bg-indigo-600 text-white text-xs font-bold rounded-xl"
-                            >
-                              Save
-                            </button>
-                          </div>
-                        </div>
-
-                        <div>
-                          <p className="text-[10px] font-bold uppercase text-slate-400 mb-1.5">Color Theme</p>
-                          <div className="flex flex-wrap gap-1.5">
-                            {CATEGORY_COLOR_PRESETS.map(col => (
-                              <button
-                                key={col.key}
-                                type="button"
-                                onClick={() => updateCatMeta(c, { color: col.key })}
-                                className={`w-6 h-6 rounded-full flex items-center justify-center ${meta.color === col.key ? 'ring-2 ring-slate-900 ring-offset-1' : ''}`}
-                                style={{ backgroundColor: col.hex }}
-                              >
-                                {meta.color === col.key && <Check className="w-3 h-3 text-white" />}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div>
-                          <p className="text-[10px] font-bold uppercase text-slate-400 mb-1.5">Icon</p>
-                          <div className="grid grid-cols-7 gap-1.5">
-                            {Object.entries(CATEGORY_ICONS).map(([key, obj]) => {
-                              const Ic = obj.icon;
-                              return (
-                                <button
-                                  key={key}
-                                  type="button"
-                                  onClick={() => updateCatMeta(c, { icon: key })}
-                                  className={`p-2 rounded-xl flex items-center justify-center border ${
-                                    meta.icon === key ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'
-                                  }`}
-                                >
-                                  <Ic className="w-3.5 h-3.5" />
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        <div>
-                          <p className="text-[10px] font-bold uppercase text-slate-400 mb-1.5">Sub-Categories</p>
-                          <div className="flex gap-1.5 mb-2">
-                            <input
-                              type="text"
-                              value={newSubInput}
-                              onChange={(e) => setNewSubInput(e.target.value)}
-                              placeholder="Add sub-category..."
-                              className="flex-1 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const s = newSubInput.trim();
-                                if (!s) return;
-                                const existingSubs = meta.subs || [];
-                                if (!existingSubs.includes(s)) {
-                                  updateCatMeta(c, { subs: [...existingSubs, s] });
-                                }
-                                setNewSubInput('');
-                              }}
-                              className="px-3 py-1.5 bg-slate-900 text-white text-xs font-bold rounded-xl"
-                            >
-                              + Add
-                            </button>
-                          </div>
-                          <div className="flex flex-wrap gap-1.5">
-                            {(meta.subs || []).map(sub => (
-                              <button
-                                key={sub}
-                                type="button"
-                                onClick={() => { setEditingSub({ cat: c, oldSub: sub }); setEditSubValue(sub); }}
-                                className="inline-flex items-center gap-1 bg-white border border-slate-200 hover:border-indigo-300 text-slate-700 text-[11px] font-semibold px-2.5 py-1 rounded-full"
-                              >
-                                {sub}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        {categories.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setAppData(prev => ({ ...prev, settings: { ...prev.settings, [listKey]: prev.settings[listKey].filter(x => x !== c) } }));
-                              setEditingCat(null);
-                              showToast(`Deleted "${c}"`);
-                            }}
-                            className="w-full py-2.5 bg-rose-50 text-rose-600 border border-rose-200 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" /> Delete Category
-                          </button>
-                        )}
-                      </div>
-                    )}
                   </div>
-                );
-              })}
-            </div>
 
-            {editingSub && (
-              <div className="fixed inset-0 bg-slate-900/50 z-50 flex items-end sm:items-center justify-center">
-                <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
-                  <div className="flex justify-between items-center">
-                    <h3 className="font-bold text-base">Edit Sub-Category</h3>
-                    <button type="button" onClick={() => setEditingSub(null)} className="p-1.5 bg-slate-100 rounded-full"><X className="w-4 h-4" /></button>
+                  {/* Categories List */}
+                  <div className="bg-white rounded-3xl border border-slate-200/80 shadow-2xs divide-y divide-slate-100 overflow-hidden">
+                    {categories.map(c => {
+                      const meta = getCategoryMeta(c, appData.settings.categoryMeta);
+                      const CatIcon = meta.IconComp;
+                      const subs = meta.subs || [];
+                      return (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() => openCategoryForEdit(c)}
+                          className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 active:bg-slate-100 transition text-left"
+                        >
+                          <div className="flex items-center gap-3 min-w-0 flex-1">
+                            <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${meta.colorObj.bg} ${meta.colorObj.text}`}>
+                              <CatIcon className="w-5 h-5" />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm font-bold text-slate-900 truncate">{c}</p>
+                              <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                                {subs.length > 0 ? `${subs.length} sub-categories • ${subs.slice(0, 2).join(', ')}${subs.length > 2 ? '...' : ''}` : 'No sub-categories yet'}
+                              </p>
+                            </div>
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                        </button>
+                      );
+                    })}
                   </div>
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      const clean = editSubValue.trim();
-                      if (!clean) return;
-                      const currentSubs = appData.settings.categoryMeta?.[editingSub.cat]?.subs || [];
-                      const nextSubs = [...new Set(currentSubs.map(x => x === editingSub.oldSub ? clean : x))];
-                      updateCatMeta(editingSub.cat, { subs: nextSubs });
-                      setEditingSub(null);
-                      showToast('Sub-category updated');
-                    }}
-                    className="space-y-3"
-                  >
-                    <input type="text" required autoFocus value={editSubValue} onChange={(e) => setEditSubValue(e.target.value)} className="w-full bg-slate-50 border rounded-2xl px-3.5 py-2.5 text-sm font-semibold" />
-                    <button type="submit" className="w-full py-3.5 bg-indigo-600 text-white font-semibold rounded-2xl text-sm">Update Sub-Category</button>
+                </>
+              ) : (
+                /* FULL-PAGE TAP-TO-EDIT CATEGORY & SUB-CATEGORIES SCREEN */
+                <div className="space-y-4">
+                  {/* BIG MAIN CATEGORY HERO CARD (Tap Icon -> Icon & Color | Tap Name -> Rename) */}
+                  <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-2xs flex flex-col items-center text-center space-y-3">
                     <button
                       type="button"
                       onClick={() => {
-                        const currentSubs = appData.settings.categoryMeta?.[editingSub.cat]?.subs || [];
-                        updateCatMeta(editingSub.cat, { subs: currentSubs.filter(x => x !== editingSub.oldSub) });
-                        setEditingSub(null);
-                        showToast('Sub-category deleted');
+                        setIsEditingCatName(false);
+                        setShowMainIconColorSheet(true);
                       }}
-                      className="w-full py-2.5 bg-rose-50 text-rose-600 border border-rose-200 font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5"
+                      className="relative group active:scale-95 transition"
+                      title="Tap to edit icon & color"
                     >
-                      <Trash2 className="w-3.5 h-3.5" /> Delete Sub-Category
+                      <div className={`w-20 h-20 rounded-3xl flex items-center justify-center shadow-sm ${activeEditMeta.colorObj.bg} ${activeEditMeta.colorObj.text}`}>
+                        <ActiveEditIcon className="w-9 h-9" />
+                      </div>
                     </button>
-                  </form>
+
+                    {isEditingCatName ? (
+                      <div className="w-full space-y-2 pt-1">
+                        <input
+                          type="text"
+                          autoFocus
+                          value={renameInput}
+                          onChange={(e) => setRenameInput(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') { e.preventDefault(); handleRenameCategory(editingCat); }
+                            if (e.key === 'Escape') { setIsEditingCatName(false); setRenameInput(editingCat); }
+                          }}
+                          className="w-full text-center text-lg font-extrabold text-slate-900 bg-slate-50 border border-indigo-400 rounded-2xl px-3.5 py-2 focus:outline-none focus:bg-white"
+                        />
+                        <div className="flex items-center justify-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleRenameCategory(editingCat)}
+                            className="px-4 py-1.5 bg-indigo-600 text-white text-xs font-bold rounded-xl"
+                          >
+                            Save Name
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => { setIsEditingCatName(false); setRenameInput(editingCat); }}
+                            className="px-4 py-1.5 bg-slate-100 text-slate-600 text-xs font-bold rounded-xl"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => { setRenameInput(editingCat); setIsEditingCatName(true); }}
+                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl hover:bg-slate-50 active:bg-slate-100 transition max-w-full"
+                        title="Tap to rename category"
+                      >
+                        <span className="text-xl font-extrabold text-slate-900 truncate">{editingCat}</span>
+                      </button>
+                    )}
+
+                    <p className="text-[11px] text-slate-400 font-medium">
+                      Icon par tap karein (Icon & Color) • Naam par tap karein (Rename)
+                    </p>
+                  </div>
+
+                  {/* SUB-CATEGORIES SECTION RIGHT BELOW */}
+                  <div className="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs space-y-3">
+                    <div className="flex items-center justify-between">
+                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                        Sub-Categories ({(activeEditMeta.subs || []).length})
+                      </p>
+                      <span className="text-[10px] text-slate-400">Icon ya Naam par tap karein</span>
+                    </div>
+
+                    {(activeEditMeta.subs || []).length === 0 ? (
+                      <p className="text-xs text-slate-400 text-center py-4 bg-slate-50 rounded-2xl">
+                        Abhi koi sub-category nahi hai. Niche se add karein.
+                      </p>
+                    ) : (
+                      <div className="divide-y divide-slate-100 border border-slate-200/80 rounded-2xl overflow-hidden">
+                        {(activeEditMeta.subs || []).map(sub => {
+                          const SubIc = getSubCategoryIcon(sub, editingCat, appData.settings.categoryMeta);
+                          const isRenamingThisSub = editingSubName === sub;
+                          return (
+                            <div key={sub} className="px-3 py-2.5 bg-white flex items-center justify-between gap-2.5">
+                              {/* Tap Sub-Category Icon -> Icon Picker ONLY (No Color) */}
+                              <button
+                                type="button"
+                                onClick={() => setIconPickerSub(sub)}
+                                title="Tap to change sub-category icon"
+                                className="relative shrink-0 active:scale-95 transition"
+                              >
+                                <span className={`w-10 h-10 rounded-2xl flex items-center justify-center ${activeEditMeta.colorObj.bg} ${activeEditMeta.colorObj.text}`}>
+                                  <SubIc className="w-4 h-4" />
+                                </span>
+                              </button>
+
+                              {/* Tap Sub-Category Name -> Inline Rename */}
+                              {isRenamingThisSub ? (
+                                <div className="flex-1 flex items-center gap-1.5 min-w-0">
+                                  <input
+                                    type="text"
+                                    autoFocus
+                                    value={editSubNameVal}
+                                    onChange={(e) => setEditSubNameVal(e.target.value)}
+                                    onKeyDown={(e) => {
+                                      if (e.key === 'Enter') { e.preventDefault(); handleRenameSubCategory(editingCat, sub); }
+                                      if (e.key === 'Escape') { setEditingSubName(null); setEditSubNameVal(''); }
+                                    }}
+                                    className="flex-1 min-w-0 bg-slate-50 border border-indigo-400 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:bg-white"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRenameSubCategory(editingCat, sub)}
+                                    className="px-2.5 py-1.5 bg-indigo-600 text-white text-[11px] font-bold rounded-xl shrink-0"
+                                  >
+                                    Save
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => { setEditingSubName(null); setEditSubNameVal(''); }}
+                                    className="p-1.5 bg-slate-100 text-slate-600 rounded-xl shrink-0"
+                                  >
+                                    <X className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              ) : (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => { setEditingSubName(sub); setEditSubNameVal(sub); }}
+                                    className="flex-1 min-w-0 text-left py-1 px-1.5 rounded-xl hover:bg-slate-50 transition flex items-center gap-1.5"
+                                    title="Tap to rename sub-category"
+                                  >
+                                    <span className="text-xs font-bold text-slate-800 truncate">{sub}</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    title={`Delete ${sub}`}
+                                    onClick={() => {
+                                      const txCount = appData.transactions.filter(t => t.Category === editingCat && t.Sub_Category === sub).length;
+                                      askDeleteConfirm({
+                                        title: 'Delete Sub-Category?',
+                                        itemLabel: `${sub} (in ${editingCat})`,
+                                        impacts: [
+                                          'Yeh sub-category nayi entries ke dropdown se hat jayegi.',
+                                          txCount > 0
+                                            ? `Is sub-category me ${txCount} purani entries hain — wo safe rahengi aur delete nahi hongi.`
+                                            : 'Is sub-category me abhi koi purani entry nahi hai.'
+                                        ],
+                                        confirmLabel: 'Delete Sub-Category',
+                                        onConfirm: () => {
+                                          const curCatMeta = appData.settings.categoryMeta?.[editingCat] || { subs: [], subIcons: {} };
+                                          const nextSubIcons = { ...(curCatMeta.subIcons || {}) };
+                                          delete nextSubIcons[sub];
+                                          updateCatMeta(editingCat, {
+                                            subs: (curCatMeta.subs || []).filter(x => x !== sub),
+                                            subIcons: nextSubIcons
+                                          });
+                                          showToast('Sub-category deleted');
+                                        }
+                                      });
+                                    }}
+                                    className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 shrink-0 transition"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* ADD NEW SUB-CATEGORY ROW */}
+                    <div className="pt-2 border-t border-slate-100 flex gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setShowNewSubIconSheet(true)}
+                        title="Pick icon for new sub-category"
+                        className={`w-10 h-10 rounded-2xl border flex items-center justify-center shrink-0 transition ${activeEditMeta.colorObj.bg} ${activeEditMeta.colorObj.text} border-slate-200`}
+                      >
+                        {newSubIcon ? (() => {
+                          const Ic = resolveIconComp(newSubIcon, Tag);
+                          return <Ic className="w-4 h-4" />;
+                        })() : <Plus className="w-4 h-4" />}
+                      </button>
+                      <input
+                        type="text"
+                        value={newSubInput}
+                        onChange={(e) => setNewSubInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            const s = newSubInput.trim();
+                            if (!s) return;
+                            const existingSubs = activeEditMeta.subs || [];
+                            const existingSubIcons = { ...(activeEditMeta.subIcons || {}) };
+                            if (newSubIcon) existingSubIcons[s] = newSubIcon;
+                            updateCatMeta(editingCat, {
+                              subs: existingSubs.includes(s) ? existingSubs : [...existingSubs, s],
+                              subIcons: existingSubIcons
+                            });
+                            setNewSubInput('');
+                            setNewSubIcon('');
+                            showToast(`Added "${s}"`);
+                          }
+                        }}
+                        placeholder="Add new sub-category..."
+                        className="flex-1 bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2 text-xs font-medium focus:outline-none focus:bg-white focus:border-indigo-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const s = newSubInput.trim();
+                          if (!s) return;
+                          const existingSubs = activeEditMeta.subs || [];
+                          const existingSubIcons = { ...(activeEditMeta.subIcons || {}) };
+                          if (newSubIcon) existingSubIcons[s] = newSubIcon;
+                          updateCatMeta(editingCat, {
+                            subs: existingSubs.includes(s) ? existingSubs : [...existingSubs, s],
+                            subIcons: existingSubIcons
+                          });
+                          setNewSubInput('');
+                          setNewSubIcon('');
+                          showToast(`Added "${s}"`);
+                        }}
+                        className="px-4 py-2 bg-slate-900 text-white text-xs font-bold rounded-2xl shrink-0"
+                      >
+                        + Add
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* DELETE MAIN CATEGORY BUTTON */}
+                  {categories.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const targetCat = editingCat;
+                        const txCount = appData.transactions.filter(t => t.Category === targetCat).length;
+                        const budCount = appData.budgets.filter(b => b.Category === targetCat).length;
+                        askDeleteConfirm({
+                          title: 'Delete Category?',
+                          itemLabel: `${targetCat} (${(activeEditMeta.subs || []).length} sub-categories)`,
+                          impacts: [
+                            'Yeh category aur iski saari sub-categories nayi entries ke dropdown se hat jayengi.',
+                            txCount > 0
+                              ? `Is category me ${txCount} purani entries hain — wo delete nahi hongi, par unpar default icon dikhega.`
+                              : 'Is category me abhi koi purani entry nahi hai.',
+                            ...(budCount > 0 ? ['Is category par bana hua monthly budget bhi check kar lein.'] : [])
+                          ],
+                          confirmLabel: 'Delete Category',
+                          onConfirm: () => {
+                            setAppData(prev => ({
+                              ...prev,
+                              settings: {
+                                ...prev.settings,
+                                [listKey]: prev.settings[listKey].filter(x => x !== targetCat)
+                              }
+                            }));
+                            setEditingCat(null);
+                            showToast(`Deleted "${targetCat}"`);
+                          }
+                        });
+                      }}
+                      className="w-full py-3 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5 transition"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" /> Delete Category
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* SHEET 1: MAIN CATEGORY ICON + COLOR PICKER */}
+            {showMainIconColorSheet && editingCat && activeEditMeta && (
+              <div onClick={() => setShowMainIconColorSheet(false)} className="fixed inset-0 bg-slate-900/55 z-[65] flex items-end sm:items-center justify-center">
+                <div onClick={(e) => e.stopPropagation()} className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[85vh] overflow-y-auto shadow-2xl">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${activeEditMeta.colorObj.bg} ${activeEditMeta.colorObj.text}`}>
+                        <ActiveEditIcon className="w-5 h-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className="font-extrabold text-sm text-slate-900 truncate">Icon & Color</h4>
+                        <p className="text-[11px] text-slate-400 truncate">{editingCat}</p>
+                      </div>
+                    </div>
+                    <button type="button" onClick={() => setShowMainIconColorSheet(false)} className="p-1.5 bg-slate-100 rounded-full"><X className="w-4 h-4" /></button>
+                  </div>
+
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Color Theme</p>
+                    <div className="flex flex-wrap gap-2.5">
+                      {CATEGORY_COLOR_PRESETS.map(col => (
+                        <button
+                          key={col.key}
+                          type="button"
+                          onClick={() => updateCatMeta(editingCat, { color: col.key })}
+                          title={col.label}
+                          className={`w-8 h-8 rounded-full flex items-center justify-center transition ${
+                            activeEditMeta.color === col.key ? 'ring-2 ring-slate-900 ring-offset-2 scale-105' : ''
+                          }`}
+                          style={{ backgroundColor: col.hex }}
+                        >
+                          {activeEditMeta.color === col.key && <Check className="w-4 h-4 text-white" />}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Icon</p>
+                    <KeyboardIconPicker
+                      value={activeEditMeta.icon}
+                      onChange={(val) => updateCatMeta(editingCat, { icon: val || 'tag' })}
+                    />
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowMainIconColorSheet(false)}
+                    className="w-full py-3 bg-slate-900 text-white font-bold text-xs rounded-2xl"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* SHEET 2: SUB-CATEGORY ICON PICKER ONLY (NO COLOR OPTION) */}
+            {iconPickerSub && editingCat && activeEditMeta && (
+              <div onClick={() => setIconPickerSub(null)} className="fixed inset-0 bg-slate-900/55 z-[65] flex items-end sm:items-center justify-center">
+                <div onClick={(e) => e.stopPropagation()} className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[85vh] overflow-y-auto shadow-2xl">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${activeEditMeta.colorObj.bg} ${activeEditMeta.colorObj.text}`}>
+                        {(() => {
+                          const CurSubIc = getSubCategoryIcon(iconPickerSub, editingCat, appData.settings.categoryMeta);
+                          return <CurSubIc className="w-5 h-5" />;
+                        })()}
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className="font-extrabold text-sm text-slate-900 truncate">Edit Sub-Category Icon</h4>
+                        <p className="text-[11px] text-slate-400 truncate">{iconPickerSub}</p>
+                      </div>
+                    </div>
+                    <button type="button" onClick={() => setIconPickerSub(null)} className="p-1.5 bg-slate-100 rounded-full"><X className="w-4 h-4" /></button>
+                  </div>
+
+                  <KeyboardIconPicker
+                    value={activeEditMeta.subIcons?.[iconPickerSub] || ''}
+                    onChange={(val) => handleUpdateSubIcon(editingCat, iconPickerSub, val)}
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setIconPickerSub(null)}
+                    className="w-full py-3 bg-slate-900 text-white font-bold text-xs rounded-2xl"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* SHEET 3: NEW SUB-CATEGORY ICON PICKER ONLY (NO COLOR OPTION) */}
+            {showNewSubIconSheet && editingCat && activeEditMeta && (
+              <div onClick={() => setShowNewSubIconSheet(false)} className="fixed inset-0 bg-slate-900/55 z-[65] flex items-end sm:items-center justify-center">
+                <div onClick={(e) => e.stopPropagation()} className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[85vh] overflow-y-auto shadow-2xl">
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-extrabold text-sm text-slate-900">Pick New Sub-Category Icon</h4>
+                    <button type="button" onClick={() => setShowNewSubIconSheet(false)} className="p-1.5 bg-slate-100 rounded-full"><X className="w-4 h-4" /></button>
+                  </div>
+
+                  <KeyboardIconPicker
+                    value={newSubIcon}
+                    onChange={setNewSubIcon}
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setShowNewSubIconSheet(false)}
+                    className="w-full py-3 bg-slate-900 text-white font-bold text-xs rounded-2xl"
+                  >
+                    Done
+                  </button>
                 </div>
               </div>
             )}
@@ -5080,8 +6307,7 @@
         </div>
       );
     }
-
-    function AddTransactionModal({ appData, setAppData, initialTab, editTx, onDeleteTx, onClose, onOpenCategoryManager, showToast, syncToGoogleSheet }) {
+    function AddTransactionModal({ appData, setAppData, initialTab, editTx, onDeleteTx, onClose, onOpenCategoryManager, showToast, syncToGoogleSheet, askDeleteConfirm }) {
       const [entryMode, setEntryMode] = useState(editTx ? editTx.Tx_Type : initialTab === 'transfer' ? 'Transfer' : 'Expense');
       const getCurrentTimeStr = () => {
         const now = new Date();
@@ -5223,7 +6449,7 @@
 
       const categoriesList = entryMode === 'Income' ? appData.settings.incomeCategories : appData.settings.expenseCategories;
       const activeCatMeta = getCategoryMeta(category, appData.settings.categoryMeta);
-      const ActiveCatIcon = activeCatMeta.IconComp;
+      const ActiveCatIcon = subCategory ? getSubCategoryIcon(subCategory, category, appData.settings.categoryMeta) : activeCatMeta.IconComp;
       const selectedAccObj = appData.accounts.find(a => a.Account_ID === accountId);
       const selectedToAccObj = appData.accounts.find(a => a.Account_ID === toAccountId);
 
@@ -5620,19 +6846,30 @@
                       const isExpanded = expandedCatInList === catName;
                       return (
                         <div key={catName} className="py-1.5">
-                          <button type="button" onClick={() => { setCategory(catName); if (subs.length > 0) setExpandedCatInList(isExpanded ? '' : catName); else { setSubCategory(''); setActivePicker(null); } }} className="w-full p-2.5 rounded-2xl flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                              <div className={`w-9 h-9 rounded-2xl flex items-center justify-center ${meta.colorObj.bg} ${meta.colorObj.text}`}><CatIcon className="w-4 h-4" /></div>
-                              <p className="text-sm font-bold text-slate-900">{catName}</p>
+                          <button
+                            type="button"
+                            onClick={() => { setCategory(catName); if (subs.length > 0) setExpandedCatInList(isExpanded ? '' : catName); else { setSubCategory(''); setActivePicker(null); } }}
+                            className="w-full p-2.5 rounded-2xl flex items-center justify-between gap-2 text-left"
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${meta.colorObj.bg} ${meta.colorObj.text}`}><CatIcon className="w-4 h-4" /></div>
+                              <p className="text-sm font-bold text-slate-900 truncate">{catName}</p>
                             </div>
-                            {subs.length > 0 && <ChevronRight className={`w-4 h-4 text-slate-400 ${isExpanded ? 'rotate-90' : ''}`} />}
+                            {subs.length > 0 && <ChevronRight className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${isExpanded ? 'rotate-90 text-indigo-600' : ''}`} />}
                           </button>
                           {isExpanded && subs.length > 0 && (
                             <div className="ml-6 pl-4 border-l-2 border-indigo-100 mt-1 space-y-1">
-                              <button type="button" onClick={() => { setCategory(catName); setSubCategory(''); setActivePicker(null); }} className="w-full py-2 px-3 rounded-xl text-left text-xs font-semibold bg-slate-50">General ({catName})</button>
-                              {subs.map(sub => (
-                                <button key={sub} type="button" onClick={() => { setCategory(catName); setSubCategory(sub); setActivePicker(null); }} className="w-full py-2 px-3 rounded-xl text-left text-xs font-bold bg-slate-50">{sub}</button>
-                              ))}
+                              {subs.map(sub => {
+                                const SubIcon = getSubCategoryIcon(sub, catName, appData.settings.categoryMeta);
+                                return (
+                                  <button key={sub} type="button" onClick={() => { setCategory(catName); setSubCategory(sub); setActivePicker(null); }} className="w-full py-2 px-3 rounded-xl text-left text-xs font-bold bg-slate-50 hover:bg-indigo-50 flex items-center gap-2">
+                                    <span className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${meta.colorObj.bg} ${meta.colorObj.text}`}>
+                                      <SubIcon className="w-3.5 h-3.5" />
+                                    </span>
+                                    <span className="truncate">{sub}</span>
+                                  </button>
+                                );
+                              })}
                             </div>
                           )}
                         </div>
@@ -5721,7 +6958,16 @@
                                   <span className="text-xs font-bold text-slate-800 truncate">{tag}</span>
                                   <div className="flex items-center gap-1 shrink-0">
                                     <button type="button" onClick={() => { setEditingDefaultTag(tag); setEditingDefaultTagValue(tag.replace(/^#/, '')); }} className="px-2 py-0.5 bg-slate-50 border border-slate-200 text-indigo-600 rounded text-[10px] font-bold inline-flex items-center gap-1"><Edit3 className="w-3 h-3" /> Edit</button>
-                                    <button type="button" onClick={() => deleteDefaultTag(tag)} className="px-2 py-0.5 bg-rose-50 border border-rose-200 text-rose-600 rounded text-[10px] font-bold inline-flex items-center gap-1"><Trash2 className="w-3 h-3" /> Delete</button>
+                                    <button type="button" onClick={() => askDeleteConfirm({
+                                      title: 'Delete Saved Tag?',
+                                      itemLabel: tag,
+                                      impacts: [
+                                        'Yeh tag quick-select suggestions se hat jayega.',
+                                        'Purane transactions me laga hua tag safe rahega.'
+                                      ],
+                                      confirmLabel: 'Delete Tag',
+                                      onConfirm: () => deleteDefaultTag(tag)
+                                    })} className="px-2 py-0.5 bg-rose-50 border border-rose-200 text-rose-600 rounded text-[10px] font-bold inline-flex items-center gap-1"><Trash2 className="w-3 h-3" /> Delete</button>
                                   </div>
                                 </div>
                               )
