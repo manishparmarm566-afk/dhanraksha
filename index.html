@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#F2F2F7" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -442,7 +442,7 @@
       if (!dialog) return null;
       return (
         <div onClick={onClose} className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div onClick={(e) => e.stopPropagation()} className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+          <div onClick={(e) => e.stopPropagation()} className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
@@ -589,6 +589,53 @@
     const formatINRDecimal = (num) => {
       const n = Number(num) || 0;
       return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+
+    function HighlightText({ text, query, className = '' }) {
+      const raw = text === null || text === undefined ? '' : String(text);
+      const q = (query || '').trim();
+      if (!q || !raw) return <span className={className}>{raw}</span>;
+      const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`(${escaped})`, 'gi');
+      const parts = raw.split(regex);
+      return (
+        <span className={className}>
+          {parts.map((part, i) =>
+            part.toLowerCase() === q.toLowerCase() ? (
+              <mark key={i} className="bg-amber-200 text-slate-900 rounded px-0.5 font-extrabold">
+                {part}
+              </mark>
+            ) : (
+              part
+            )
+          )}
+        </span>
+      );
+    }
+
+    const recalcUdharState = (dir, historyArr) => {
+      let bal = 0;
+      (historyArr || []).forEach(h => {
+        const val = Number(h.amount) || 0;
+        if (dir === 'Lena Hai') {
+          if (h.type === 'Gave') bal += val;
+          else bal -= val;
+        } else {
+          if (h.type === 'Took') bal += val;
+          else bal -= val;
+        }
+      });
+      bal = Math.round(bal * 100) / 100;
+      let nextDir = dir;
+      if (bal < 0) {
+        bal = Math.abs(bal);
+        nextDir = dir === 'Lena Hai' ? 'Dena Hai' : 'Lena Hai';
+      }
+      return {
+        Direction: nextDir,
+        Net_Balance: bal,
+        Status: bal === 0 ? 'Settled' : 'Pending'
+      };
     };
 
     const daysBetween = (dateStr) => {
@@ -948,6 +995,24 @@
       const appDataRef = useRef(appData);
       useEffect(() => { appDataRef.current = appData; }, [appData]);
 
+      // Auto-scroll focused inputs above the mobile keyboard
+      useEffect(() => {
+        const handleFocusIn = (e) => {
+          const el = e.target;
+          if (!el || !el.tagName) return;
+          const tag = el.tagName.toUpperCase();
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+            setTimeout(() => {
+              try {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+              } catch (err) {}
+            }, 300);
+          }
+        };
+        document.addEventListener('focusin', handleFocusIn);
+        return () => document.removeEventListener('focusin', handleFocusIn);
+      }, []);
+
       // Real-time browser online/offline + visibility listeners (fixes green dot staying online when Wi-Fi/Data is off)
       useEffect(() => {
         const handleOnline = () => {
@@ -1141,7 +1206,11 @@
 
       const monthlyExpense = useMemo(() => {
         return appData.transactions
-          .filter(t => t.Tx_Type === 'Expense' && t.Date.startsWith(thisMonthPrefix))
+          .filter(t =>
+            t.Tx_Type === 'Expense' &&
+            t.Category !== 'Udhar / Lending' &&
+            t.Date.startsWith(thisMonthPrefix)
+          )
           .reduce((sum, t) => sum + Number(t.Amount || 0), 0);
       }, [appData.transactions, thisMonthPrefix]);
 
@@ -1164,10 +1233,18 @@
             }
             return acc;
           });
+          const updatedUdhar = prev.udhar.map(u => {
+            const hist = u.History || [];
+            if (!hist.some(h => h.txId === tx.Tx_ID)) return u;
+            const nextHist = hist.filter(h => h.txId !== tx.Tx_ID);
+            const nextState = recalcUdharState(u.Direction, nextHist);
+            return { ...u, History: nextHist, ...nextState };
+          });
           return {
             ...prev,
             accounts: updatedAccounts,
-            transactions: prev.transactions.filter(t => t.Tx_ID !== tx.Tx_ID)
+            transactions: prev.transactions.filter(t => t.Tx_ID !== tx.Tx_ID),
+            udhar: updatedUdhar
           };
         });
         setEditingTx(null);
@@ -1199,8 +1276,8 @@
           );
           impacts.push('Monthly Expense, Budget progress aur Spending Analytics se yeh entry hat jayegi.');
         }
-        if (String(tx.Tx_ID || '').startsWith('tx_udh_') || (tx.Tags || '').includes('#Udhar')) {
-          impacts.push('Dhyan dein: Yeh entry Udhar Ledger se judi hai — sirf yahan se delete karne par Ledger ka balance auto-change nahi hoga (Ledger tab se delete karna behtar hai).');
+        if (appData.udhar.some(u => (u.History || []).some(h => h.txId === tx.Tx_ID))) {
+          impacts.push('Isse juda Ledger (Udhar) ka entry bhi auto-delete hoga aur us vyakti ka Net Balance dubara calculate hoga.');
         }
         askDeleteConfirm({
           title: 'Delete Transaction?',
@@ -1730,6 +1807,7 @@
                   {(() => {
                     const periodExpenses = appData.transactions.filter(t => {
                       if (t.Tx_Type !== 'Expense') return false;
+                      if (t.Category === 'Udhar / Lending') return false;
                       if (homeAnalyticsPeriod === 'This Week') {
                         const d = daysBetween(t.Date);
                         return d <= 0 && d >= -6;
@@ -1766,69 +1844,94 @@
                     });
                     const allCatList = Object.entries(allCatTotals).sort((a, b) => b[1] - a[1]);
 
-                    const matchingTransactions = appData.transactions
-                      .filter(t => {
-                        if (drilledMember || drilledCategory) {
-                          if (t.Tx_Type !== 'Expense') return false;
-                          if (homeAnalyticsPeriod === 'This Week') {
-                            const d = daysBetween(t.Date);
-                            if (!(d <= 0 && d >= -6)) return false;
-                          } else if (homeAnalyticsPeriod === 'Last 30 Days') {
-                            const d = daysBetween(t.Date);
-                            if (!(d <= 0 && d >= -30)) return false;
-                          } else if (homeAnalyticsPeriod === 'Last 90 Days') {
-                            const d = daysBetween(t.Date);
-                            if (!(d <= 0 && d >= -90)) return false;
-                          } else if (homeAnalyticsPeriod === 'This Month' && !t.Date.startsWith(TODAY.slice(0, 7))) {
-                            return false;
-                          } else if (homeAnalyticsPeriod === 'This Year' && !t.Date.startsWith(TODAY.slice(0, 4))) {
-                            return false;
-                          }
-                        }
-                        if (drilledMember && (t.Member_Name || 'Common') !== drilledMember) return false;
-                        if (drilledCategory && (t.Category || 'Miscellaneous') !== drilledCategory) return false;
-                        if (drilledCategory && drilledSubCategory && (t.Sub_Category || '') !== drilledSubCategory) return false;
-                        return true;
-                      })
-                      .sort((a, b) => b.Date.localeCompare(a.Date));
+                    const recentTransactions = [...appData.transactions]
+                      .sort((a, b) => b.Date.localeCompare(a.Date))
+                      .slice(0, 6);
 
-                    const displayedTransactions = (drilledMember || drilledCategory)
-                      ? matchingTransactions
-                      : matchingTransactions.slice(0, 6);
+                    const renderInlineTransactions = (txList, catName) => {
+                      const activeMeta = getCategoryMeta(catName, appData.settings.categoryMeta);
+                      const subList = activeMeta.subs || [];
+                      const filteredInline = drilledSubCategory
+                        ? txList.filter(t => (t.Sub_Category || '') === drilledSubCategory)
+                        : txList;
+                      const sortedInline = [...filteredInline].sort((a, b) => (Number(b.Amount || 0) - Number(a.Amount || 0)) || b.Date.localeCompare(a.Date));
 
-                    const matchedSum = matchingTransactions
-                      .filter(t => t.Tx_Type === 'Expense')
-                      .reduce((s, t) => s + Number(t.Amount || 0), 0);
+                      return (
+                        <div className="ml-2.5 pl-2.5 border-l-2 border-indigo-200/80 pt-1 pb-1.5 space-y-1.5">
+                          {subList.length > 0 && (
+                            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
+                              <button
+                                type="button"
+                                onClick={(e) => { e.stopPropagation(); setDrilledSubCategory(null); }}
+                                className={`px-2 py-0.5 rounded-full text-[9px] font-bold shrink-0 border transition ${
+                                  !drilledSubCategory
+                                    ? 'bg-slate-900 text-white border-slate-900'
+                                    : 'bg-white text-slate-600 border-slate-200'
+                                }`}
+                              >
+                                All ({txList.length})
+                              </button>
+                              {subList.map(sub => {
+                                const subCount = txList.filter(t => (t.Sub_Category || '') === sub).length;
+                                if (subCount === 0 && drilledSubCategory !== sub) return null;
+                                const isActiveSub = drilledSubCategory === sub;
+                                return (
+                                  <button
+                                    key={sub}
+                                    type="button"
+                                    onClick={(e) => { e.stopPropagation(); setDrilledSubCategory(isActiveSub ? null : sub); }}
+                                    className={`px-2 py-0.5 rounded-full text-[9px] font-bold shrink-0 border transition ${
+                                      isActiveSub
+                                        ? 'bg-indigo-600 text-white border-indigo-600'
+                                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                                    }`}
+                                  >
+                                    {sub} ({subCount})
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+
+                          {sortedInline.length === 0 ? (
+                            <p className="text-[10px] text-slate-400 italic py-1.5 px-1">No transactions found.</p>
+                          ) : (
+                            <div className="divide-y divide-slate-100">
+                              {sortedInline.map(tx => {
+                                const acc = appData.accounts.find(a => a.Account_ID === tx.Account_ID);
+                                const primaryLabel = tx.Sub_Category || tx.Category || tx.Title;
+                                const noteLabel = tx.Notes || (tx.Title && tx.Title !== primaryLabel ? tx.Title : '');
+                                return (
+                                  <div
+                                    key={tx.Tx_ID}
+                                    onClick={(e) => { e.stopPropagation(); setEditingTx(tx); }}
+                                    className="py-1.5 px-1 flex items-center justify-between gap-2 hover:bg-indigo-50/40 rounded-lg cursor-pointer transition"
+                                  >
+                                    <div className="min-w-0 flex-1">
+                                      <p className="text-[11px] font-semibold text-slate-800 truncate leading-tight">{primaryLabel}</p>
+                                      <p className="text-[9.5px] text-slate-500 truncate mt-0.5">
+                                        {acc?.Account_Name || ''}{tx.Payee_Name ? ` • ${tx.Payee_Name}` : ''}{noteLabel ? ` — ${noteLabel}` : ''}
+                                      </p>
+                                    </div>
+                                    <div className="text-right shrink-0">
+                                      <p className="text-[11px] font-bold text-rose-600 leading-tight">-{formatINR(tx.Amount)}</p>
+                                      <p className="text-[9px] text-slate-400 font-medium leading-tight">{formatDateDDMMYY(tx.Date)}</p>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    };
 
                     return (
                       <div className="bg-white rounded-3xl p-3.5 border border-slate-200/80 shadow-2xs space-y-3">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              {(drilledMember || drilledCategory) && (
-                                <button
-                                  type="button"
-                                  onClick={() => { setDrilledMember(null); setDrilledCategory(null); setDrilledSubCategory(null); }}
-                                  className="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-lg"
-                                >
-                                  ← All
-                                </button>
-                              )}
-                              <h3 className="text-xs font-bold text-slate-900 truncate">
-                                {drilledMember && drilledCategory
-                                  ? `${drilledMember} • ${drilledCategory}`
-                                  : drilledMember
-                                  ? `${drilledMember}'s Spending`
-                                  : drilledCategory
-                                  ? `${drilledCategory} Spending`
-                                  : 'Spending & Transactions'}
-                              </h3>
-                            </div>
-                            <p className="text-[10px] text-slate-400 mt-0.5">
-                              {drilledMember || drilledCategory
-                                ? `${matchingTransactions.length} entries • ${formatINR(matchedSum)}`
-                                : `Total • ${formatINR(totalPeriodExpense)}`}
-                            </p>
+                            <h3 className="text-xs font-bold text-slate-900 truncate">Spending & Transactions</h3>
+                            <p className="text-[10px] text-slate-400 mt-0.5">Total • {formatINR(totalPeriodExpense)}</p>
                           </div>
 
                           <select
@@ -1836,7 +1939,8 @@
                             onChange={(e) => {
                               setHomeAnalyticsPeriod(e.target.value);
                               setDrilledMember(null);
-                              setDrilledCategory(null); setDrilledSubCategory(null);
+                              setDrilledCategory(null);
+                              setDrilledSubCategory(null);
                             }}
                             className="bg-slate-100 border border-slate-200/80 text-slate-800 text-[10px] font-bold rounded-xl px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 shrink-0"
                           >
@@ -1871,10 +1975,7 @@
                           <p className="text-xs text-slate-400 text-center py-3">No expenses recorded for {homeAnalyticsPeriod.toLowerCase()}.</p>
                         ) : analyticsViewBy === 'member' ? (
                           <div className="space-y-2">
-                            {(drilledMember
-                              ? memberList.filter(([mName]) => mName === drilledMember)
-                              : memberList
-                            ).map(([mName, amt], idx) => {
+                            {memberList.map(([mName, amt], idx) => {
                               const pct = totalPeriodExpense > 0 ? Math.round((amt / totalPeriodExpense) * 100) : 0;
                               const barColor = getMemberColor(mName, idx, appData.settings.memberColors);
                               const isMemberExpanded = drilledMember === mName;
@@ -1898,10 +1999,12 @@
                                     onClick={() => {
                                       if (isMemberExpanded) {
                                         setDrilledMember(null);
-                                        setDrilledCategory(null); setDrilledSubCategory(null);
+                                        setDrilledCategory(null);
+                                        setDrilledSubCategory(null);
                                       } else {
                                         setDrilledMember(mName);
-                                        setDrilledCategory(null); setDrilledSubCategory(null);
+                                        setDrilledCategory(null);
+                                        setDrilledSubCategory(null);
                                       }
                                     }}
                                     className="w-full text-left p-2.5 hover:bg-slate-100/90 transition space-y-1.5"
@@ -1923,46 +2026,48 @@
                                   </button>
 
                                   {isMemberExpanded && thisCatList.length > 0 && (
-                                    <div className="px-2.5 pb-2.5 pt-1.5 border-t border-slate-200/70 bg-white/60 space-y-1.5">
-                                      {(drilledCategory
-                                        ? thisCatList.filter(([catName]) => catName === drilledCategory)
-                                        : thisCatList
-                                      ).map(([catName, catAmt]) => {
-                                        const catPct = amt > 0 ? Math.round((catAmt / amt) * 100) : 0;
-                                        const meta = getCategoryMeta(catName, appData.settings.categoryMeta);
-                                        const CatIcon = meta.IconComp;
-                                        const isCatExpanded = drilledCategory === catName;
+                                    <div className="px-2.5 pb-2.5 pt-1 bg-white/80 border-t border-slate-200/60">
+                                      <div className="pl-2.5 ml-1.5 border-l-2 border-indigo-200/80 space-y-1">
+                                        {thisCatList.map(([catName, catAmt]) => {
+                                          const catPct = amt > 0 ? Math.round((catAmt / amt) * 100) : 0;
+                                          const meta = getCategoryMeta(catName, appData.settings.categoryMeta);
+                                          const CatIcon = meta.IconComp;
+                                          const isCatExpanded = drilledCategory === catName;
+                                          const catTxs = isCatExpanded
+                                            ? thisMemberExpenses.filter(t => (t.Category || 'Miscellaneous') === catName)
+                                            : [];
 
-                                        return (
-                                          <button
-                                            key={catName}
-                                            type="button"
-                                            onClick={() => { setDrilledCategory(isCatExpanded ? null : catName); setDrilledSubCategory(null); }}
-                                            className={`w-full text-left p-2 rounded-xl border transition space-y-1 ${
-                                              isCatExpanded
-                                                ? 'bg-indigo-50/90 border-indigo-300/80 shadow-2xs'
-                                                : 'bg-white border-slate-200/60 hover:bg-slate-50'
-                                            }`}
-                                          >
-                                            <div className="flex items-center justify-between gap-2">
-                                              <div className="flex items-center gap-2 min-w-0">
-                                                <div className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${meta.colorObj.bg} ${meta.colorObj.text}`}>
-                                                  <CatIcon className="w-3.5 h-3.5" />
+                                          return (
+                                            <div key={catName} className="space-y-0.5">
+                                              <button
+                                                type="button"
+                                                onClick={() => { setDrilledCategory(isCatExpanded ? null : catName); setDrilledSubCategory(null); }}
+                                                className={`w-full text-left px-2 py-1.5 rounded-xl transition space-y-1 ${
+                                                  isCatExpanded ? 'bg-indigo-50/75' : 'hover:bg-slate-50'
+                                                }`}
+                                              >
+                                                <div className="flex items-center justify-between gap-2">
+                                                  <div className="flex items-center gap-1.5 min-w-0">
+                                                    <div className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${meta.colorObj.bg} ${meta.colorObj.text}`}>
+                                                      <CatIcon className="w-3 h-3" />
+                                                    </div>
+                                                    <span className={`text-[11px] truncate ${isCatExpanded ? 'font-bold text-indigo-950' : 'font-semibold text-slate-700'}`}>{catName}</span>
+                                                  </div>
+                                                  <div className="flex items-center gap-1 shrink-0">
+                                                    <span className="text-[11px] font-bold text-slate-800">{formatINR(catAmt)}</span>
+                                                    <span className="text-[9px] font-semibold text-slate-400">{catPct}%</span>
+                                                    <ChevronRight className={`w-3 h-3 text-slate-400 transition-transform duration-200 ${isCatExpanded ? 'rotate-90 text-indigo-600' : ''}`} />
+                                                  </div>
                                                 </div>
-                                                <span className="text-xs font-bold text-slate-900 truncate">{catName}</span>
-                                              </div>
-                                              <div className="flex items-center gap-1.5 shrink-0">
-                                                <span className="text-xs font-extrabold text-slate-900">{formatINR(catAmt)}</span>
-                                                <span className="text-[10px] font-bold text-slate-500 bg-slate-50 px-1.5 py-0.5 rounded-md border border-slate-200/70">{catPct}%</span>
-                                                <ChevronRight className={`w-3 h-3 text-slate-400 transition-transform duration-200 ${isCatExpanded ? 'rotate-90 text-indigo-600' : ''}`} />
-                                              </div>
+                                                <div className="w-full h-1 bg-slate-200/70 rounded-full overflow-hidden">
+                                                  <div className="h-full rounded-full transition-all duration-300" style={{ width: `${Math.max(4, catPct)}%`, backgroundColor: meta.colorObj.hex }} />
+                                                </div>
+                                              </button>
+                                              {isCatExpanded && renderInlineTransactions(catTxs, catName)}
                                             </div>
-                                            <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                                              <div className="h-full rounded-full transition-all duration-300" style={{ width: `${Math.max(4, catPct)}%`, backgroundColor: meta.colorObj.hex }} />
-                                            </div>
-                                          </button>
-                                        );
-                                      })}
+                                          );
+                                        })}
+                                      </div>
                                     </div>
                                   )}
                                 </div>
@@ -1971,10 +2076,7 @@
                           </div>
                         ) : (
                           <div className="space-y-2">
-                            {(drilledCategory
-                              ? allCatList.filter(([catName]) => catName === drilledCategory)
-                              : allCatList
-                            ).map(([catName, catAmt]) => {
+                            {allCatList.map(([catName, catAmt]) => {
                               const catPct = totalPeriodExpense > 0 ? Math.round((catAmt / totalPeriodExpense) * 100) : 0;
                               const meta = getCategoryMeta(catName, appData.settings.categoryMeta);
                               const CatIcon = meta.IconComp;
@@ -1998,10 +2100,12 @@
                                     type="button"
                                     onClick={() => {
                                       if (isCatExpanded) {
-                                        setDrilledCategory(null); setDrilledSubCategory(null);
+                                        setDrilledCategory(null);
+                                        setDrilledSubCategory(null);
                                         setDrilledMember(null);
                                       } else {
-                                        setDrilledCategory(catName); setDrilledSubCategory(null);
+                                        setDrilledCategory(catName);
+                                        setDrilledSubCategory(null);
                                         setDrilledMember(null);
                                       }
                                     }}
@@ -2026,43 +2130,45 @@
                                   </button>
 
                                   {isCatExpanded && thisMemberList.length > 0 && (
-                                    <div className="px-2.5 pb-2.5 pt-1.5 border-t border-slate-200/70 bg-white/60 space-y-1.5">
-                                      {(drilledMember
-                                        ? thisMemberList.filter(([mName]) => mName === drilledMember)
-                                        : thisMemberList
-                                      ).map(([mName, mAmt], idx) => {
-                                        const mPct = catAmt > 0 ? Math.round((mAmt / catAmt) * 100) : 0;
-                                        const barColor = getMemberColor(mName, idx, appData.settings.memberColors);
-                                        const isMemExpanded = drilledMember === mName;
+                                    <div className="px-2.5 pb-2.5 pt-1 bg-white/80 border-t border-slate-200/60">
+                                      <div className="pl-2.5 ml-1.5 border-l-2 border-indigo-200/80 space-y-1">
+                                        {thisMemberList.map(([mName, mAmt], idx) => {
+                                          const mPct = catAmt > 0 ? Math.round((mAmt / catAmt) * 100) : 0;
+                                          const barColor = getMemberColor(mName, idx, appData.settings.memberColors);
+                                          const isMemExpanded = drilledMember === mName;
+                                          const memTxs = isMemExpanded
+                                            ? thisCatExpenses.filter(t => (t.Member_Name || 'Common') === mName)
+                                            : [];
 
-                                        return (
-                                          <button
-                                            key={mName}
-                                            type="button"
-                                            onClick={() => setDrilledMember(isMemExpanded ? null : mName)}
-                                            className={`w-full text-left p-2 rounded-xl border transition space-y-1 ${
-                                              isMemExpanded
-                                                ? 'bg-indigo-50/90 border-indigo-300/80 shadow-2xs'
-                                                : 'bg-white border-slate-200/60 hover:bg-slate-50'
-                                            }`}
-                                          >
-                                            <div className="flex items-center justify-between gap-2">
-                                              <div className="flex items-center gap-2 min-w-0">
-                                                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: barColor }} />
-                                                <span className="text-xs font-bold text-slate-900 truncate">{mName}</span>
-                                              </div>
-                                              <div className="flex items-center gap-1.5 shrink-0">
-                                                <span className="text-xs font-extrabold text-slate-900">{formatINR(mAmt)}</span>
-                                                <span className="text-[10px] font-bold text-slate-500 bg-slate-50 px-1.5 py-0.5 rounded-md border border-slate-200/70">{mPct}%</span>
-                                                <ChevronRight className={`w-3 h-3 text-slate-400 transition-transform duration-200 ${isMemExpanded ? 'rotate-90 text-indigo-600' : ''}`} />
-                                              </div>
+                                          return (
+                                            <div key={mName} className="space-y-0.5">
+                                              <button
+                                                type="button"
+                                                onClick={() => { setDrilledMember(isMemExpanded ? null : mName); setDrilledSubCategory(null); }}
+                                                className={`w-full text-left px-2 py-1.5 rounded-xl transition space-y-1 ${
+                                                  isMemExpanded ? 'bg-indigo-50/75' : 'hover:bg-slate-50'
+                                                }`}
+                                              >
+                                                <div className="flex items-center justify-between gap-2">
+                                                  <div className="flex items-center gap-1.5 min-w-0">
+                                                    <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: barColor }} />
+                                                    <span className={`text-[11px] truncate ${isMemExpanded ? 'font-bold text-indigo-950' : 'font-semibold text-slate-700'}`}>{mName}</span>
+                                                  </div>
+                                                  <div className="flex items-center gap-1 shrink-0">
+                                                    <span className="text-[11px] font-bold text-slate-800">{formatINR(mAmt)}</span>
+                                                    <span className="text-[9px] font-semibold text-slate-400">{mPct}%</span>
+                                                    <ChevronRight className={`w-3 h-3 text-slate-400 transition-transform duration-200 ${isMemExpanded ? 'rotate-90 text-indigo-600' : ''}`} />
+                                                  </div>
+                                                </div>
+                                                <div className="w-full h-1 bg-slate-200/70 rounded-full overflow-hidden">
+                                                  <div className="h-full rounded-full transition-all duration-300" style={{ width: `${Math.max(4, mPct)}%`, backgroundColor: barColor }} />
+                                                </div>
+                                              </button>
+                                              {isMemExpanded && renderInlineTransactions(memTxs, catName)}
                                             </div>
-                                            <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                                              <div className="h-full rounded-full transition-all duration-300" style={{ width: `${Math.max(4, mPct)}%`, backgroundColor: barColor }} />
-                                            </div>
-                                          </button>
-                                        );
-                                      })}
+                                          );
+                                        })}
+                                      </div>
                                     </div>
                                   )}
                                 </div>
@@ -2071,63 +2177,19 @@
                           </div>
                         )}
 
-                        {drilledCategory && (() => {
-                          const activeMeta = getCategoryMeta(drilledCategory, appData.settings.categoryMeta);
-                          const subList = activeMeta.subs || [];
-                          if (subList.length === 0) return null;
-                          return (
-                            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
-                              <button
-                                type="button"
-                                onClick={() => setDrilledSubCategory(null)}
-                                className={`px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 border transition ${
-                                  !drilledSubCategory
-                                    ? 'bg-slate-900 text-white border-slate-900'
-                                    : 'bg-slate-50 text-slate-600 border-slate-200'
-                                }`}
-                              >
-                                All
-                              </button>
-                              {subList.map(sub => {
-                                const SubIcon = getSubCategoryIcon(sub, drilledCategory, appData.settings.categoryMeta);
-                                const isActiveSub = drilledSubCategory === sub;
-                                return (
-                                  <button
-                                    key={sub}
-                                    type="button"
-                                    onClick={() => setDrilledSubCategory(isActiveSub ? null : sub)}
-                                    className={`px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 border flex items-center gap-1 transition ${
-                                      isActiveSub
-                                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
-                                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                                    }`}
-                                  >
-                                    <SubIcon className="w-3 h-3" />
-                                    <span>{sub}</span>
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          );
-                        })()}
-
                         <div className="pt-3 border-t border-slate-100 space-y-2">
                           <div className="flex items-center justify-between">
                             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                              {drilledCategory
-                                ? `${drilledMember ? `${drilledMember} • ` : ''}${drilledCategory}${drilledSubCategory ? ` • ${drilledSubCategory}` : ''} (${matchingTransactions.length})`
-                                : drilledMember
-                                ? `${drilledMember}'s Entries (${matchingTransactions.length})`
-                                : 'Recent Transactions'}
+                              Recent Transactions
                             </p>
                             <button
                               type="button"
                               onClick={() => {
                                 setTxSearchQuery('');
                                 setTxFilterType('All');
-                                setTxFilterMember(drilledMember || 'All');
-                                setTxFilterCategory(drilledCategory || 'All');
-                                setTxFilterSubCategory(drilledSubCategory || 'All');
+                                setTxFilterMember('All');
+                                setTxFilterCategory('All');
+                                setTxFilterSubCategory('All');
                                 setShowAllTransactions(true);
                               }}
                               className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700"
@@ -2137,10 +2199,10 @@
                           </div>
 
                           <div className="divide-y divide-slate-100 -mx-1">
-                            {displayedTransactions.length === 0 ? (
-                              <p className="text-xs text-slate-400 text-center py-5">No transactions match the selected filter.</p>
+                            {recentTransactions.length === 0 ? (
+                              <p className="text-xs text-slate-400 text-center py-5">No transactions recorded yet.</p>
                             ) : (
-                              displayedTransactions.map(tx => {
+                              recentTransactions.map(tx => {
                                 const acc = appData.accounts.find(a => a.Account_ID === tx.Account_ID);
                                 const isExpense = tx.Tx_Type === 'Expense';
                                 const isTransfer = tx.Tx_Type === 'Transfer';
@@ -2329,7 +2391,7 @@
 
             {showCloudResetModal && (
               <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-                <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+                <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto">
                   <div className="flex items-center justify-between">
                     <h3 className="font-extrabold text-base text-rose-600 flex items-center gap-2">
                       <Trash2 className="w-4 h-4" /> Reset All Data (Local + Cloud)
@@ -2403,7 +2465,7 @@
 
             {goalModal && (
               <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center">
-                <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+                <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto">
                   <div className="flex items-center justify-between">
                     <h3 className="font-bold text-base text-slate-900">
                       {goalModal.mode === 'new'
@@ -2792,7 +2854,7 @@
                                 </div>
                                 <div className="min-w-0 flex-1">
                                   <div className="flex items-center gap-1.5 min-w-0">
-                                    <p className="text-xs font-bold text-slate-900 truncate">{primaryLabel}</p>
+                                    <p className="text-xs font-bold text-slate-900 truncate"><HighlightText text={primaryLabel} query={txSearchQuery} /></p>
                                     {tx.Member_Name && (
                                       <span
                                         className="text-[9px] font-semibold px-1.5 py-0.5 rounded-md border shrink-0 leading-none"
@@ -2802,12 +2864,12 @@
                                           borderColor: `${getMemberColor(tx.Member_Name, 0, appData.settings.memberColors)}30`
                                         }}
                                       >
-                                        {tx.Member_Name}
+                                        <HighlightText text={tx.Member_Name} query={txSearchQuery} />
                                       </span>
                                     )}
                                   </div>
-                                  <p className="text-[11px] font-medium text-slate-600 truncate mt-0.5">{accountLabel}</p>
-                                  {noteLabel && <p className="text-[10px] italic text-slate-400 truncate mt-0.5">{noteLabel}</p>}
+                                  <p className="text-[11px] font-medium text-slate-600 truncate mt-0.5"><HighlightText text={accountLabel} query={txSearchQuery} /></p>
+                                  {noteLabel && <p className="text-[10px] italic text-slate-400 truncate mt-0.5"><HighlightText text={noteLabel} query={txSearchQuery} /></p>}
                                 </div>
                               </div>
                               <div className="text-right shrink-0">
@@ -3315,7 +3377,7 @@
 
           {budgetModal && (
             <div className="fixed inset-0 bg-slate-900/50 z-50 flex items-end sm:items-center justify-center">
-              <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+              <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90dvh] overflow-y-auto">
                 <div className="flex justify-between items-center">
                   <h3 className="font-bold text-base">{editingBudgetId ? 'Edit Monthly Budget' : 'Set Monthly Category Budget'}</h3>
                   <button onClick={() => setBudgetModal(false)} className="p-1.5 bg-slate-100 rounded-full"><X className="w-4 h-4" /></button>
@@ -3996,7 +4058,10 @@
                       {person.Person_Name.charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <h4 className="font-semibold text-sm text-slate-900 truncate">{person.Person_Name}</h4>
+                      <h4 className="font-semibold text-sm text-slate-900 truncate"><HighlightText text={person.Person_Name} query={searchQuery} /></h4>
+                      {searchQuery.trim() && person.Mobile && person.Mobile.toLowerCase().includes(searchQuery.trim().toLowerCase()) && (
+                        <p className="text-[10px] text-slate-500 mt-0.5"><HighlightText text={person.Mobile} query={searchQuery} /></p>
+                      )}
                       <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
                         {isOverdue ? (
                           <span className="text-[10px] font-bold bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded-md">
@@ -4206,7 +4271,7 @@
 
           {modalMode && (
             <div className="fixed inset-0 bg-slate-900/50 z-50 flex items-end sm:items-center justify-center">
-              <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+              <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto">
                 <div className="flex justify-between items-center">
                   <h3 className="font-bold text-base">
                     {modalMode === 'new' ? 'New Ledger Entry'
@@ -4408,7 +4473,7 @@
 
       return (
         <div className="fixed inset-0 bg-slate-900/50 z-50 flex items-end sm:items-center justify-center">
-          <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+          <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto">
             <div className="flex justify-between items-center">
               <h3 className="font-bold text-base">
                 {viewMode === 'pay' ? `Pay: ${bill?.Bill_Name}` : viewMode === 'detail' ? bill?.Bill_Name : viewMode === 'edit' ? 'Edit Bill' : 'New Scheduled Bill'}
@@ -4684,7 +4749,7 @@
                         <div key={catName} className="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-2xs">
                           <div className="px-4 py-2 bg-slate-50 border-b border-slate-100 flex items-center gap-2">
                             <span className={`w-2 h-2 rounded-full ${style.dot}`} />
-                            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">{catName}</span>
+                            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-700"><HighlightText text={catName} query={searchQ} /></span>
                           </div>
                           <div className="divide-y divide-slate-100">
                             {items.map(item => (
@@ -4698,7 +4763,7 @@
                                 >
                                   <span className="w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0" />
                                   <div className="min-w-0">
-                                    <p className="text-xs font-bold truncate text-slate-900">{item.Item_Name}</p>
+                                    <p className="text-xs font-bold truncate text-slate-900"><HighlightText text={item.Item_Name} query={searchQ} /></p>
                                     <p className="text-[11px] text-slate-500 mt-0.5">{item.Qty} {item.Unit} × ₹{item.Rate}</p>
                                   </div>
                                 </div>
@@ -4748,7 +4813,7 @@
                               <Check className="w-3 h-3" />
                             </span>
                             <div className="min-w-0">
-                              <p className="text-xs font-bold truncate text-slate-600">{item.Item_Name}</p>
+                              <p className="text-xs font-bold truncate text-slate-600"><HighlightText text={item.Item_Name} query={searchQ} /></p>
                               <p className="text-[10px] text-slate-400 mt-0.5">{item.Qty} {item.Unit} × ₹{item.Rate}</p>
                             </div>
                           </div>
@@ -4805,7 +4870,7 @@
                         className="flex-1 min-w-0 cursor-pointer flex items-center justify-between gap-2"
                       >
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-slate-900 truncate">{m.Item_Name}</p>
+                          <p className="text-xs font-bold text-slate-900 truncate"><HighlightText text={m.Item_Name} query={searchQ} /></p>
                           <p className="text-[11px] text-slate-500 mt-0.5">
                             {m.Default_Qty} {m.Unit} × ₹{m.Last_Rate}
                           </p>
@@ -4839,7 +4904,7 @@
 
           {shopModal && (
             <div className="fixed inset-0 bg-slate-900/50 z-50 flex items-end sm:items-center justify-center">
-              <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+              <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90dvh] overflow-y-auto">
                 <div className="flex justify-between items-center">
                   <h3 className="font-bold text-base">
                     {shopModal.mode === 'checkout'
@@ -5180,7 +5245,7 @@
 
           {warrantyModal && (
             <div className="fixed inset-0 bg-slate-900/50 z-50 flex items-end sm:items-center justify-center">
-              <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-3.5">
+              <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-3.5 max-h-[90dvh] overflow-y-auto">
                 <div className="flex justify-between items-center">
                   <h3 className="font-bold text-base">{editingWarranty ? 'Edit Warranty' : 'Add Product Warranty'}</h3>
                   <button onClick={() => { setWarrantyModal(false); setEditingWarranty(null); }} className="p-1.5 bg-slate-100 rounded-full"><X className="w-4 h-4" /></button>
@@ -5421,7 +5486,7 @@
 
               {editingMember && (
                 <div className="fixed inset-0 bg-slate-900/50 z-50 flex items-end sm:items-center justify-center">
-                  <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+                  <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90dvh] overflow-y-auto">
                     <div className="flex justify-between items-center">
                       <h3 className="font-bold text-base">Edit Family Member</h3>
                       <button type="button" onClick={() => setEditingMember(null)} className="p-1.5 bg-slate-100 rounded-full"><X className="w-4 h-4" /></button>
@@ -6352,6 +6417,54 @@
       const [warrantyServiceDate, setWarrantyServiceDate] = useState(editTx?.Warranty_Service_Date || addDays(90));
       const [warrantyServiceNotes, setWarrantyServiceNotes] = useState(editTx?.Warranty_Service_Notes || '');
       const [invoicePhoto, setInvoicePhoto] = useState(editTx?.Invoice_Photo || '');
+      const [showNoteSuggest, setShowNoteSuggest] = useState(false);
+      const [showPayeeSuggest, setShowPayeeSuggest] = useState(false);
+
+      const pastPayeesList = useMemo(() => {
+        const seen = new Set();
+        const out = [];
+        const addVal = (v) => {
+          const clean = (v || '').trim();
+          if (!clean) return;
+          const k = clean.toLowerCase();
+          if (!seen.has(k)) { seen.add(k); out.push(clean); }
+        };
+        (appData.transactions || []).forEach(t => addVal(t.Payee_Name));
+        (appData.udhar || []).forEach(u => addVal(u.Person_Name));
+        return out;
+      }, [appData.transactions, appData.udhar]);
+
+      const pastNotesList = useMemo(() => {
+        const seen = new Set();
+        const out = [];
+        const addVal = (v) => {
+          const clean = (v || '').trim();
+          if (!clean) return;
+          const k = clean.toLowerCase();
+          if (!seen.has(k)) { seen.add(k); out.push(clean); }
+        };
+        (appData.transactions || []).forEach(t => {
+          addVal(t.Notes);
+          if (t.Title && t.Title !== t.Sub_Category && t.Title !== t.Category) addVal(t.Title);
+        });
+        return out;
+      }, [appData.transactions]);
+
+      const filteredNoteSuggestions = useMemo(() => {
+        const q = notes.trim().toLowerCase();
+        const matches = q
+          ? pastNotesList.filter(n => n.toLowerCase().includes(q) && n.toLowerCase() !== q)
+          : pastNotesList;
+        return matches.slice(0, 6);
+      }, [notes, pastNotesList]);
+
+      const filteredPayeeSuggestions = useMemo(() => {
+        const q = payeeName.trim().toLowerCase();
+        const matches = q
+          ? pastPayeesList.filter(p => p.toLowerCase().includes(q) && p.toLowerCase() !== q)
+          : pastPayeesList;
+        return matches.slice(0, 6);
+      }, [payeeName, pastPayeesList]);
 
       const tagsArray = useMemo(() => tagsInput.split(/\s+/).map(t => t.trim()).filter(Boolean), [tagsInput]);
       const defaultTagsList = appData.settings.tags || ['#Trip', '#Office', '#Medical', '#Festival', '#Urgent', '#Personal', '#Home', '#Bill'];
@@ -6583,22 +6696,57 @@
           return;
         }
 
+        const isSplitNewExpense = !isActualEdit && entryMode === 'Expense' && splitEnabled && splitFriendsList.length > 0;
+        const perPersonEqual = isSplitNewExpense
+          ? Math.round((numAmt / (splitFriendsList.length + 1)) * 100) / 100
+          : 0;
+
+        // 1. Har dost ka share aur alag Tx_ID taiyar karein
+        const splitEntries = isSplitNewExpense
+          ? splitFriendsList
+              .map((friend, idx) => {
+                const shareAmt = splitMode === 'custom'
+                  ? (Number(friend.amount) || 0)
+                  : perPersonEqual;
+                if (shareAmt <= 0) return null;
+                return {
+                  name: friend.name,
+                  amount: shareAmt,
+                  txId: `tx_udh_${Date.now()}_${idx}`
+                };
+              })
+              .filter(Boolean)
+          : [];
+
+        const totalFriendsShare = splitEntries.reduce((sum, f) => sum + f.amount, 0);
+
+        // 2. Sirf aapka apna kharcha (yourShare)
+        const yourShare = isSplitNewExpense
+          ? (splitMode === 'custom' && splitYourCustomAmt !== ''
+              ? Number(splitYourCustomAmt) || 0
+              : Math.max(0, Math.round((numAmt - totalFriendsShare) * 100) / 100))
+          : numAmt;
+
+        const baseTitle = notes.trim() || payeeName.trim() || subCategory || category;
+
         const newTx = {
           Tx_ID: isActualEdit ? editTx.Tx_ID : 'tx_' + Date.now(),
           Date: date,
           Time: time,
           Tx_Type: entryMode,
-          Amount: numAmt,
+          Amount: isSplitNewExpense ? yourShare : numAmt,
           Account_ID: accountId,
           To_Account_ID: '',
           Member_Name: memberName,
           Category: category,
           Sub_Category: subCategory,
           Payee_Name: payeeName.trim(),
-          Title: notes.trim() || payeeName.trim() || subCategory || category,
+          Title: isSplitNewExpense ? `${baseTitle} (My Share of ${formatINR(numAmt)})` : baseTitle,
           Expecting_Refund: entryMode === 'Expense' ? expectingRefund : false,
           Refund_Status: (entryMode === 'Expense' && expectingRefund) ? 'Pending' : 'None',
-          Notes: notes.trim(),
+          Notes: isSplitNewExpense
+            ? `${notes.trim() ? notes.trim() + ' | ' : ''}Split bill total: ${formatINR(numAmt)}`
+            : notes.trim(),
           Tags: tagsInput.trim(),
           Split_Enabled: entryMode === 'Expense' ? splitEnabled : false,
           Split_Mode: entryMode === 'Expense' && splitEnabled ? splitMode : 'equal',
@@ -6613,6 +6761,28 @@
           Warranty_Service_Notes: entryMode === 'Expense' && addToWarranty ? warrantyServiceNotes.trim() : '',
           Invoice_Photo: invoicePhoto
         };
+
+        // 3. Har dost ke naam se alag Udhar transaction banayein
+        const friendSplitTxs = splitEntries.map(f => ({
+          Tx_ID: f.txId,
+          Date: date,
+          Time: time,
+          Tx_Type: 'Expense',
+          Amount: f.amount,
+          Account_ID: accountId,
+          To_Account_ID: '',
+          Member_Name: f.name,
+          Category: 'Udhar / Lending',
+          Sub_Category: 'Udhar Diya (Lent)',
+          Payee_Name: f.name,
+          Title: `${f.name} — Split: ${baseTitle}`,
+          Expecting_Refund: false,
+          Refund_Status: 'None',
+          Notes: `Split bill (${formatINR(numAmt)}): ${baseTitle}`,
+          Tags: `${tagsInput.trim()} #Udhar`.trim()
+        }));
+
+        // Account balance se poora paid bill amount (numAmt) hi katega
         const updatedAccounts = workingAccounts.map(acc => {
           if (acc.Account_ID === accountId) {
             const delta = entryMode === 'Income' ? numAmt : (acc.Account_Type === 'Credit Card' ? numAmt : -numAmt);
@@ -6638,35 +6808,90 @@
           };
         }
 
+        const txsToInsert = [
+          ...(yourShare > 0 || !isSplitNewExpense ? [newTx] : []),
+          ...friendSplitTxs
+        ];
+
         setAppData(prev => ({
           ...prev,
           accounts: updatedAccounts,
-          transactions: isActualEdit ? prev.transactions.map(t => t.Tx_ID === editTx.Tx_ID ? newTx : t) : [newTx, ...prev.transactions],
+          transactions: isActualEdit
+            ? prev.transactions.map(t => t.Tx_ID === editTx.Tx_ID ? newTx : t)
+            : [...txsToInsert, ...prev.transactions],
           warranties: newWarrantyRecord ? [newWarrantyRecord, ...prev.warranties] : prev.warranties,
           udhar: (() => {
-            if (isActualEdit || entryMode !== 'Expense' || !splitEnabled || splitFriendsList.length === 0) return prev.udhar;
+            if (isActualEdit) {
+              const targetTxId = editTx.Tx_ID;
+              return prev.udhar.map(u => {
+                const hist = u.History || [];
+                if (!hist.some(h => h.txId === targetTxId)) return u;
+                const nextHist = hist.map(h => {
+                  if (h.txId !== targetTxId) return h;
+                  const nextType = entryMode === 'Expense'
+                    ? (subCategory === 'Udhar Wapas Chukaya (Repaid)' ? 'Paid' : 'Gave')
+                    : (subCategory === 'Udhar Wapas Mila (Recovered)' ? 'Received' : 'Took');
+                  return {
+                    ...h,
+                    date,
+                    amount: numAmt,
+                    type: h.txId === targetTxId && (category === 'Udhar / Lending' || category === 'Udhar / Borrowing') ? nextType : h.type,
+                    note: notes.trim() || h.note
+                  };
+                });
+                const nextState = recalcUdharState(u.Direction, nextHist);
+                return { ...u, History: nextHist, ...nextState };
+              });
+            }
+            if (!isSplitNewExpense || splitEntries.length === 0) return prev.udhar;
             const nextUdhar = [...prev.udhar];
-            const perPersonEqual = Math.round((numAmt / (splitFriendsList.length + 1)) * 100) / 100;
-            splitFriendsList.forEach(friend => {
-              const shareAmt = splitMode === 'custom' ? (Number(friend.amount) || 0) : perPersonEqual;
-              if (shareAmt <= 0) return;
+            splitEntries.forEach(friend => {
               const existingIdx = nextUdhar.findIndex(u => u.Person_Name.toLowerCase() === friend.name.toLowerCase());
-              const histItem = { date, type: 'Gave', amount: shareAmt, note: `Split bill: ${notes.trim() || subCategory || category}` };
+              const histItem = {
+                date,
+                type: 'Gave',
+                amount: friend.amount,
+                note: `Split bill: ${baseTitle}`,
+                txId: friend.txId
+              };
               if (existingIdx >= 0) {
                 const existing = nextUdhar[existingIdx];
                 const updatedBal = existing.Direction === 'Lena Hai'
-                  ? Number(existing.Net_Balance) + shareAmt
-                  : Math.max(0, Number(existing.Net_Balance) - shareAmt);
-                nextUdhar[existingIdx] = { ...existing, Net_Balance: updatedBal, Status: updatedBal === 0 ? 'Settled' : 'Pending', History: [histItem, ...(existing.History || [])] };
+                  ? Number(existing.Net_Balance) + friend.amount
+                  : Math.max(0, Number(existing.Net_Balance) - friend.amount);
+                nextUdhar[existingIdx] = {
+                  ...existing,
+                  Net_Balance: updatedBal,
+                  Status: updatedBal === 0 ? 'Settled' : 'Pending',
+                  History: [histItem, ...(existing.History || [])]
+                };
               } else {
-                nextUdhar.unshift({ Person_ID: 'udh_' + Date.now() + '_' + Math.floor(Math.random() * 1000), Person_Name: friend.name, Mobile: '', Direction: 'Lena Hai', Net_Balance: shareAmt, Due_Date: addDays(7), Status: 'Pending', History: [histItem] });
+                nextUdhar.unshift({
+                  Person_ID: 'udh_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                  Person_Name: friend.name,
+                  Mobile: '',
+                  Direction: 'Lena Hai',
+                  Net_Balance: friend.amount,
+                  Due_Date: addDays(7),
+                  Status: 'Pending',
+                  History: [histItem]
+                });
               }
             });
             return nextUdhar;
           })()
         }));
-        syncToGoogleSheet({ action: 'upsertTx', data: newTx });
-        showToast(isActualEdit ? 'Entry updated' : newWarrantyRecord ? `${entryMode} & Warranty saved` : `${entryMode} of ${formatINR(numAmt)} saved`);
+
+        txsToInsert.forEach(tx => syncToGoogleSheet({ action: 'upsertTx', data: tx }));
+        showToast(
+          isActualEdit
+            ? 'Entry updated'
+            : isSplitNewExpense
+            ? `Split saved: Your share ${formatINR(yourShare)} + ${friendSplitTxs.length} ledger entries`
+            : newWarrantyRecord
+            ? `${entryMode} & Warranty saved`
+            : `${entryMode} of ${formatINR(numAmt)} saved`
+        );
         onClose();
       };
 
@@ -6725,8 +6950,31 @@
                     <span className="text-[9px] font-bold text-slate-500">More</span>
                   </button>
                 </div>
-                <div className="mt-3">
-                  <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={`Add note${subCategory || category ? ` for ${subCategory || category}` : ''} (optional)...`} className="w-full bg-white border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs font-medium focus:outline-none focus:border-indigo-500" />
+                <div className="mt-3 relative">
+                  <input
+                    type="text"
+                    value={notes}
+                    onFocus={() => setShowNoteSuggest(true)}
+                    onBlur={() => setTimeout(() => setShowNoteSuggest(false), 160)}
+                    onChange={(e) => { setNotes(e.target.value); setShowNoteSuggest(true); }}
+                    placeholder={`Add note${subCategory || category ? ` for ${subCategory || category}` : ''} (optional)...`}
+                    className="w-full bg-white border border-slate-200/80 rounded-xl px-3.5 py-2 text-xs font-medium focus:outline-none focus:border-indigo-500"
+                  />
+                  {showNoteSuggest && filteredNoteSuggestions.length > 0 && (
+                    <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-2xl shadow-xl z-40 max-h-44 overflow-y-auto divide-y divide-slate-100">
+                      {filteredNoteSuggestions.map((item, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => { setNotes(item); setShowNoteSuggest(false); }}
+                          className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-indigo-50 truncate block"
+                        >
+                          <HighlightText text={item} query={notes} />
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -6811,7 +7059,7 @@
 
             {activePicker === 'member' && (
               <div onClick={() => setActivePicker(null)} className="fixed inset-0 bg-slate-900/50 z-50 flex items-end justify-center">
-                <div onClick={e => e.stopPropagation()} className="bg-white w-full max-w-md rounded-t-3xl p-5 space-y-3">
+                <div onClick={e => e.stopPropagation()} className="bg-white w-full max-w-md rounded-t-3xl p-5 space-y-3 max-h-[90dvh] overflow-y-auto">
                   <div className="flex items-center justify-between">
                     <h3 className="font-bold text-base">Select Member</h3>
                     <button type="button" onClick={() => setActivePicker(null)} className="p-1.5 bg-slate-100 rounded-full"><X className="w-4 h-4" /></button>
@@ -6904,9 +7152,32 @@
                           <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold mt-1" />
                         </div>
                       </div>
-                      <div>
+                      <div className="relative">
                         <label className="text-[10px] font-semibold text-slate-500 uppercase">Payee / Merchant Name</label>
-                        <input type="text" value={payeeName} onChange={(e) => setPayeeName(e.target.value)} placeholder="Shopkeeper, store or person..." className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs mt-1" />
+                        <input
+                          type="text"
+                          value={payeeName}
+                          onFocus={() => setShowPayeeSuggest(true)}
+                          onBlur={() => setTimeout(() => setShowPayeeSuggest(false), 160)}
+                          onChange={(e) => { setPayeeName(e.target.value); setShowPayeeSuggest(true); }}
+                          placeholder="Shopkeeper, store or person..."
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs mt-1 focus:outline-none focus:bg-white focus:border-indigo-500"
+                        />
+                        {showPayeeSuggest && filteredPayeeSuggestions.length > 0 && (
+                          <div className="absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-2xl shadow-xl z-40 max-h-44 overflow-y-auto divide-y divide-slate-100">
+                            {filteredPayeeSuggestions.map((item, idx) => (
+                              <button
+                                key={idx}
+                                type="button"
+                                onMouseDown={(e) => e.preventDefault()}
+                                onClick={() => { setPayeeName(item); setShowPayeeSuggest(false); }}
+                                className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-indigo-50 truncate block"
+                              >
+                                <HighlightText text={item} query={payeeName} />
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
 
