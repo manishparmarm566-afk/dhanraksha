@@ -38,7 +38,7 @@
     }
     .safe-pt { padding-top: max(0.625rem, env(safe-area-inset-top)); }
     .safe-pb { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
-    .safe-main-pb { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+    .safe-main-pb { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @keyframes dr-spin {
@@ -47,6 +47,256 @@
     @keyframes dr-pulse {
       0%, 100% { transform: scale(1); opacity: 1; }
       50% { transform: scale(1.06); opacity: 0.92; }
+    }
+    /* Light Mode Tactile Depth & Raised Cards/Buttons */
+    html:not(.dark-mode) .bg-white.rounded-3xl,
+    html:not(.dark-mode) .bg-white.rounded-2xl {
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 5px 16px -4px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+    }
+    html:not(.dark-mode) .bg-white.rounded-xl {
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 3px 10px -2px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+    }
+    html:not(.dark-mode) button.bg-indigo-600,
+    html:not(.dark-mode) button.bg-emerald-600,
+    html:not(.dark-mode) button.bg-rose-600,
+    html:not(.dark-mode) button.bg-slate-900,
+    html:not(.dark-mode) button.bg-blue-600 {
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 5px 12px -2px rgba(15, 23, 42, 0.22), 0 1px 2px rgba(15, 23, 42, 0.14);
+    }
+    html:not(.dark-mode) button.bg-white.rounded-full,
+    html:not(.dark-mode) button.bg-white.rounded-xl,
+    html:not(.dark-mode) button.bg-white.rounded-2xl {
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 1) inset, 0 3px 8px -1px rgba(15, 23, 42, 0.09), 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+    html:not(.dark-mode) button:active {
+      transform: translateY(0.5px) scale(0.97);
+    }
+
+    /* Floating Bottom Dock Bar */
+    .dr-floating-nav {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 12px 32px -6px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+    html.dark-mode .dr-floating-nav {
+      background: rgba(14, 14, 18, 0.92) !important;
+      border-color: #272730 !important;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 14px 36px rgba(0, 0, 0, 0.85) !important;
+    }
+    .dr-nav-pill-active {
+      background: rgba(79, 70, 229, 0.11);
+      color: #4F46E5;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 2px 6px rgba(79, 70, 229, 0.12);
+    }
+    html.dark-mode .dr-nav-pill-active {
+      background: rgba(99, 102, 241, 0.22) !important;
+      color: #A5B4FC !important;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 2px 10px rgba(79, 70, 229, 0.28) !important;
+    }
+
+    /* Ringing Bell Animation for Payments Due Alert */
+    @keyframes dr-bell-ring {
+      0%, 100% { transform: rotate(0deg); }
+      10% { transform: rotate(18deg); }
+      20% { transform: rotate(-16deg); }
+      30% { transform: rotate(12deg); }
+      40% { transform: rotate(-10deg); }
+      50% { transform: rotate(6deg); }
+      60% { transform: rotate(0deg); }
+    }
+    .dr-bell-ring {
+      transform-origin: top center;
+      animation: dr-bell-ring 1.9s ease-in-out infinite;
+    }
+
+    /* Global True Deep Black (AMOLED) Dark Mode + Depth Polish */
+    html.dark-mode { color-scheme: dark; }
+    html.dark-mode, html.dark-mode body, html.dark-mode #root {
+      background-color: #000000 !important;
+      color: #FAFAFA !important;
+    }
+    html.dark-mode .bg-\[\#F2F2F7\],
+    html.dark-mode .bg-\[\#F2F2F7\]\/90,
+    html.dark-mode .bg-\[\#F2F2F7\]\/95,
+    html.dark-mode .bg-\[\#F8FAFC\] {
+      background-color: #000000 !important;
+    }
+    html.dark-mode .ring-\[\#F2F2F7\] {
+      --tw-ring-color: #000000 !important;
+    }
+    html.dark-mode .bg-white,
+    html.dark-mode .bg-white\/95,
+    html.dark-mode .bg-white\/80,
+    html.dark-mode .focus\:bg-white:focus {
+      background-color: #0E0E11 !important;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+    html.dark-mode .bg-slate-900,
+    html.dark-mode .from-slate-900 {
+      background-color: #0B0B0D !important;
+      background-image: linear-gradient(155deg, #121216 0%, #09090B 100%) !important;
+      border: 1px solid #24242B;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 12px 28px rgba(0, 0, 0, 0.7);
+    }
+    html.dark-mode .bg-slate-50,
+    html.dark-mode .bg-slate-50\/90,
+    html.dark-mode .bg-slate-50\/80,
+    html.dark-mode .bg-slate-50\/50,
+    html.dark-mode .bg-slate-100,
+    html.dark-mode .bg-slate-100\/90 {
+      background-color: #16161A !important;
+    }
+    html.dark-mode .bg-slate-200,
+    html.dark-mode .bg-slate-200\/80,
+    html.dark-mode .bg-slate-200\/75,
+    html.dark-mode .bg-slate-200\/70 {
+      background-color: #242429 !important;
+    }
+    html.dark-mode .text-slate-950,
+    html.dark-mode .text-slate-900,
+    html.dark-mode .text-slate-800 {
+      color: #FAFAFA !important;
+    }
+    html.dark-mode .text-slate-700 {
+      color: #E4E4E7 !important;
+    }
+    html.dark-mode .text-slate-600 {
+      color: #D4D4D8 !important;
+    }
+    html.dark-mode .text-slate-500 {
+      color: #A1A1AA !important;
+    }
+    html.dark-mode .text-slate-400 {
+      color: #8E8E96 !important;
+    }
+    html.dark-mode .border-slate-300,
+    html.dark-mode .border-slate-200,
+    html.dark-mode .border-slate-200\/90,
+    html.dark-mode .border-slate-200\/85,
+    html.dark-mode .border-slate-200\/80,
+    html.dark-mode .border-slate-200\/70,
+    html.dark-mode .border-slate-200\/60,
+    html.dark-mode .border-slate-100 {
+      border-color: #23232A !important;
+    }
+    html.dark-mode .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #1D1D23 !important;
+    }
+    html.dark-mode .hover\:bg-slate-50:hover,
+    html.dark-mode .hover\:bg-slate-50\/80:hover,
+    html.dark-mode .hover\:bg-slate-100:hover,
+    html.dark-mode .hover\:bg-slate-100\/90:hover,
+    html.dark-mode .hover\:bg-slate-200\/60:hover,
+    html.dark-mode .hover\:bg-white\/70:hover {
+      background-color: #1C1C22 !important;
+    }
+    html.dark-mode .bg-indigo-50,
+    html.dark-mode .bg-indigo-50\/75,
+    html.dark-mode .bg-indigo-50\/40,
+    html.dark-mode .hover\:bg-indigo-50:hover,
+    html.dark-mode .hover\:bg-indigo-50\/40:hover,
+    html.dark-mode .hover\:bg-indigo-50\/80:hover {
+      background-color: rgba(99, 102, 241, 0.14) !important;
+    }
+    html.dark-mode .border-indigo-200,
+    html.dark-mode .border-indigo-200\/80,
+    html.dark-mode .border-indigo-200\/70,
+    html.dark-mode .border-indigo-200\/60,
+    html.dark-mode .border-indigo-100 {
+      border-color: rgba(99, 102, 241, 0.32) !important;
+    }
+    html.dark-mode .text-indigo-950,
+    html.dark-mode .text-indigo-900,
+    html.dark-mode .text-indigo-800,
+    html.dark-mode .text-indigo-700,
+    html.dark-mode .text-indigo-600 {
+      color: #A5B4FC !important;
+    }
+    html.dark-mode .bg-blue-50,
+    html.dark-mode .bg-blue-50\/70,
+    html.dark-mode .hover\:bg-blue-50\/70:hover {
+      background-color: rgba(59, 130, 246, 0.14) !important;
+    }
+    html.dark-mode .border-blue-200,
+    html.dark-mode .border-blue-200\/80,
+    html.dark-mode .border-blue-200\/70,
+    html.dark-mode .border-blue-200\/60 {
+      border-color: rgba(59, 130, 246, 0.32) !important;
+    }
+    html.dark-mode .text-blue-900,
+    html.dark-mode .text-blue-800,
+    html.dark-mode .text-blue-700 {
+      color: #93C5FD !important;
+    }
+    html.dark-mode .bg-emerald-50,
+    html.dark-mode .bg-emerald-50\/70,
+    html.dark-mode .bg-emerald-50\/50,
+    html.dark-mode .hover\:bg-emerald-50:hover,
+    html.dark-mode .hover\:bg-emerald-50\/80:hover {
+      background-color: rgba(16, 185, 129, 0.14) !important;
+    }
+    html.dark-mode .border-emerald-200,
+    html.dark-mode .border-emerald-200\/80,
+    html.dark-mode .border-emerald-200\/70,
+    html.dark-mode .border-emerald-200\/60,
+    html.dark-mode .border-emerald-200\/50,
+    html.dark-mode .border-emerald-100 {
+      border-color: rgba(16, 185, 129, 0.3) !important;
+    }
+    html.dark-mode .text-emerald-900,
+    html.dark-mode .text-emerald-800,
+    html.dark-mode .text-emerald-700 {
+      color: #6EE7B7 !important;
+    }
+    html.dark-mode .bg-amber-50,
+    html.dark-mode .bg-amber-50\/90,
+    html.dark-mode .bg-amber-50\/70 {
+      background-color: rgba(245, 158, 11, 0.14) !important;
+    }
+    html.dark-mode .border-amber-200,
+    html.dark-mode .border-amber-200\/80,
+    html.dark-mode .border-amber-200\/70 {
+      border-color: rgba(245, 158, 11, 0.32) !important;
+    }
+    html.dark-mode .text-amber-950,
+    html.dark-mode .text-amber-900,
+    html.dark-mode .text-amber-800 {
+      color: #FDE68A !important;
+    }
+    html.dark-mode .bg-rose-50,
+    html.dark-mode .bg-rose-50\/70,
+    html.dark-mode .hover\:bg-rose-50:hover {
+      background-color: rgba(244, 63, 94, 0.15) !important;
+    }
+    html.dark-mode .border-rose-200,
+    html.dark-mode .border-rose-200\/60 {
+      border-color: rgba(244, 63, 94, 0.35) !important;
+    }
+    html.dark-mode .text-rose-900,
+    html.dark-mode .text-rose-800,
+    html.dark-mode .text-rose-700 {
+      color: #FDA4AF !important;
+    }
+    html.dark-mode .bg-purple-50,
+    html.dark-mode .bg-pink-50,
+    html.dark-mode .bg-teal-50,
+    html.dark-mode .bg-sky-50,
+    html.dark-mode .bg-orange-50 {
+      background-color: #1A1A20 !important;
+    }
+    html.dark-mode input,
+    html.dark-mode select,
+    html.dark-mode textarea {
+      color: #FAFAFA !important;
+    }
+    html.dark-mode input::placeholder,
+    html.dark-mode textarea::placeholder {
+      color: #71717A !important;
+    }
+    html.dark-mode option {
+      background-color: #0E0E11;
+      color: #FAFAFA;
     }
   </style>
 </head>
@@ -311,6 +561,8 @@
     const TrendingUp = createLucideIcon('TrendingUp');
     const Percent = createLucideIcon('Percent');
     const RotateCcw = createLucideIcon('RotateCcw');
+    const Moon = createLucideIcon('Moon');
+    const Sun = createLucideIcon('Sun');
 
     const CATEGORY_ICONS = {
       cart: { label: 'Grocery', icon: ShoppingCart },
@@ -896,7 +1148,10 @@
         tags: ['#Trip', '#Office', '#Medical', '#Festival', '#Urgent', '#Personal', '#Home', '#Bill'],
         sheetUrl: '',
         pinEnabled: false,
-        pinCode: '1234'
+        pinCode: '1234',
+        darkMode: 'light',
+        darkScheduleStart: '19:00',
+        darkScheduleEnd: '06:00'
       }
     };
 
@@ -991,6 +1246,48 @@
           return INITIAL_DATA;
         }
       });
+
+      // Dark Mode (Light / Manual Dark / Auto Schedule)
+      const [darkClockTick, setDarkClockTick] = useState(0);
+      const darkModeSetting = appData.settings?.darkMode || 'light';
+      const darkScheduleStart = appData.settings?.darkScheduleStart || '19:00';
+      const darkScheduleEnd = appData.settings?.darkScheduleEnd || '06:00';
+
+      const isDarkActive = useMemo(() => {
+        if (darkModeSetting === 'dark') return true;
+        if (darkModeSetting === 'schedule') {
+          const parseMin = (t, fallback) => {
+            const parts = String(t || '').split(':').map(Number);
+            if (parts.length !== 2 || isNaN(parts[0]) || isNaN(parts[1])) return fallback;
+            return parts[0] * 60 + parts[1];
+          };
+          const startMin = parseMin(darkScheduleStart, 19 * 60);
+          const endMin = parseMin(darkScheduleEnd, 6 * 60);
+          const now = new Date();
+          const curMin = now.getHours() * 60 + now.getMinutes();
+          if (startMin === endMin) return false;
+          if (startMin < endMin) return curMin >= startMin && curMin < endMin;
+          return curMin >= startMin || curMin < endMin;
+        }
+        return false;
+      }, [darkModeSetting, darkScheduleStart, darkScheduleEnd, darkClockTick]);
+
+      useEffect(() => {
+        document.documentElement.classList.toggle('dark-mode', isDarkActive);
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', isDarkActive ? '#000000' : '#F2F2F7');
+      }, [isDarkActive]);
+
+      useEffect(() => {
+        if (darkModeSetting !== 'schedule') return;
+        const timer = setInterval(() => setDarkClockTick(t => t + 1), 30000);
+        const onVis = () => { if (document.visibilityState === 'visible') setDarkClockTick(t => t + 1); };
+        document.addEventListener('visibilitychange', onVis);
+        return () => {
+          clearInterval(timer);
+          document.removeEventListener('visibilitychange', onVis);
+        };
+      }, [darkModeSetting]);
 
       // Firebase Cloud Sync States + Conflict-Safe Merge & Offline Queue
       const initialSyncMeta = useMemo(() => readSyncMeta(), []);
@@ -1669,14 +1966,35 @@
                   {activeTab === 'more' && 'Tools & Settings'}
                 </span>
               </div>
-              <button
-                onClick={() => { setActiveTab('more'); setMoreSubView('menu'); }}
-                className={`text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-2xs border flex items-center gap-1.5 transition ${
-                  activeTab === 'more' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200/80'
-                }`}
-              >
-                <Menu className="w-3.5 h-3.5" /> More
-              </button>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  title={darkModeSetting === 'schedule' ? `Auto Dark (${darkScheduleStart}–${darkScheduleEnd})` : isDarkActive ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                  onClick={() => {
+                    const nextMode = isDarkActive ? 'light' : 'dark';
+                    setAppData(prev => ({
+                      ...prev,
+                      settings: { ...prev.settings, darkMode: nextMode }
+                    }));
+                    showToast(nextMode === 'dark' ? 'Dark Mode ON (Manual)' : 'Light Mode ON');
+                  }}
+                  className={`p-1.5 rounded-full shadow-2xs border flex items-center justify-center transition ${
+                    isDarkActive
+                      ? 'bg-indigo-600 text-white border-indigo-500'
+                      : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200/80'
+                  }`}
+                >
+                  {isDarkActive ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+                </button>
+                <button
+                  onClick={() => { setActiveTab('more'); setMoreSubView('menu'); }}
+                  className={`text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-2xs border flex items-center gap-1.5 transition ${
+                    activeTab === 'more' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200/80'
+                  }`}
+                >
+                  <Menu className="w-3.5 h-3.5" /> More
+                </button>
+              </div>
             </header>
 
             {(!isBrowserOnline || pendingSyncCount > 0) && (
@@ -1993,7 +2311,7 @@
                       <div className="bg-gradient-to-r from-rose-600 to-red-600 text-white rounded-2xl p-3 shadow-md space-y-2">
                         <div className="flex items-center justify-between">
                           <p className="text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1.5 text-rose-100">
-                            <Bell className="w-3.5 h-3.5" /> Payments Due This Week ({totalUrgentCount})
+                            <Bell className="w-3.5 h-3.5 dr-bell-ring" /> Payments Due This Week ({totalUrgentCount})
                           </p>
                           <button type="button" onClick={() => setActiveTab('bills')} className="text-[10px] font-bold underline text-white/90">
                             View Bills →
@@ -2096,13 +2414,31 @@
                       .sort((a, b) => b.Date.localeCompare(a.Date))
                       .slice(0, 6);
 
-                    const renderInlineTransactions = (txList, catName) => {
+                    const renderInlineTransactions = (txList, catName, memName = null) => {
                       const activeMeta = getCategoryMeta(catName, appData.settings.categoryMeta);
                       const subList = activeMeta.subs || [];
                       const filteredInline = drilledSubCategory
                         ? txList.filter(t => (t.Sub_Category || '') === drilledSubCategory)
                         : txList;
                       const sortedInline = [...filteredInline].sort((a, b) => (Number(b.Amount || 0) - Number(a.Amount || 0)) || b.Date.localeCompare(a.Date));
+                      const topInline = sortedInline.slice(0, 5);
+                      const openViewAllForDrill = (e) => {
+                        e.stopPropagation();
+                        setTxSearchQuery('');
+                        setTxFilterType('Expense');
+                        setTxFilterMember(memName || 'All');
+                        setTxFilterCategory(catName || 'All');
+                        setTxFilterSubCategory(drilledSubCategory || 'All');
+                        setTxFilterAccount('All');
+                        setTxFilterTag('All');
+                        setTxDateRange(
+                          homeAnalyticsPeriod === 'This Week' ? 'Week'
+                          : homeAnalyticsPeriod === 'This Month' ? 'Month'
+                          : 'All'
+                        );
+                        setTxSortBy('High');
+                        setShowAllTransactions(true);
+                      };
 
                       return (
                         <div className="ml-2.5 pl-2.5 border-l-2 border-indigo-200/80 pt-1 pb-1.5 space-y-1.5">
@@ -2144,30 +2480,56 @@
                           {sortedInline.length === 0 ? (
                             <p className="text-[10px] text-slate-400 italic py-1.5 px-1">No transactions found.</p>
                           ) : (
-                            <div className="divide-y divide-slate-100">
-                              {sortedInline.map(tx => {
-                                const acc = appData.accounts.find(a => a.Account_ID === tx.Account_ID);
-                                const primaryLabel = tx.Sub_Category || tx.Category || tx.Title;
-                                const noteLabel = tx.Notes || (tx.Title && tx.Title !== primaryLabel ? tx.Title : '');
-                                return (
-                                  <div
-                                    key={tx.Tx_ID}
-                                    onClick={(e) => { e.stopPropagation(); setEditingTx(tx); }}
-                                    className="py-1.5 px-1 flex items-center justify-between gap-2 hover:bg-indigo-50/40 rounded-lg cursor-pointer transition"
-                                  >
-                                    <div className="min-w-0 flex-1">
-                                      <p className="text-[11px] font-semibold text-slate-800 truncate leading-tight">{primaryLabel}</p>
-                                      <p className="text-[9.5px] text-slate-500 truncate mt-0.5">
-                                        {acc?.Account_Name || ''}{tx.Payee_Name ? ` • ${tx.Payee_Name}` : ''}{noteLabel ? ` — ${noteLabel}` : ''}
-                                      </p>
+                            <div className="space-y-1.5">
+                              <div className="flex items-center justify-between px-1">
+                                <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                                  Top {topInline.length} Highest Spend
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={openViewAllForDrill}
+                                  className="text-[10px] font-bold text-indigo-600 hover:text-indigo-700"
+                                >
+                                  View All ({sortedInline.length}) →
+                                </button>
+                              </div>
+                              <div className="divide-y divide-slate-100">
+                                {topInline.map((tx, txIdx) => {
+                                  const acc = appData.accounts.find(a => a.Account_ID === tx.Account_ID);
+                                  const primaryLabel = tx.Sub_Category || tx.Category || tx.Title;
+                                  const noteLabel = tx.Notes || (tx.Title && tx.Title !== primaryLabel ? tx.Title : '');
+                                  return (
+                                    <div
+                                      key={tx.Tx_ID}
+                                      onClick={(e) => { e.stopPropagation(); setEditingTx(tx); }}
+                                      className="py-1.5 px-1 flex items-center justify-between gap-2 hover:bg-indigo-50/40 rounded-lg cursor-pointer transition"
+                                    >
+                                      <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                                        <span className="text-[9px] font-extrabold text-slate-400 w-3.5 shrink-0">#{txIdx + 1}</span>
+                                        <div className="min-w-0 flex-1">
+                                          <p className="text-[11px] font-semibold text-slate-800 truncate leading-tight">{primaryLabel}</p>
+                                          <p className="text-[9.5px] text-slate-500 truncate mt-0.5">
+                                            {acc?.Account_Name || ''}{tx.Payee_Name ? ` • ${tx.Payee_Name}` : ''}{noteLabel ? ` — ${noteLabel}` : ''}
+                                          </p>
+                                        </div>
+                                      </div>
+                                      <div className="text-right shrink-0">
+                                        <p className="text-[11px] font-bold text-rose-600 leading-tight">-{formatINR(tx.Amount)}</p>
+                                        <p className="text-[9px] text-slate-400 font-medium leading-tight">{formatDateDDMMYY(tx.Date)}</p>
+                                      </div>
                                     </div>
-                                    <div className="text-right shrink-0">
-                                      <p className="text-[11px] font-bold text-rose-600 leading-tight">-{formatINR(tx.Amount)}</p>
-                                      <p className="text-[9px] text-slate-400 font-medium leading-tight">{formatDateDDMMYY(tx.Date)}</p>
-                                    </div>
-                                  </div>
-                                );
-                              })}
+                                  );
+                                })}
+                              </div>
+                              {sortedInline.length > 5 && (
+                                <button
+                                  type="button"
+                                  onClick={openViewAllForDrill}
+                                  className="w-full py-1.5 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-indigo-700 rounded-xl text-[10px] font-bold transition"
+                                >
+                                  View All {sortedInline.length} Transactions (Highest First) →
+                                </button>
+                              )}
                             </div>
                           )}
                         </div>
@@ -2311,7 +2673,7 @@
                                                   <div className="h-full rounded-full transition-all duration-300" style={{ width: `${Math.max(4, catPct)}%`, backgroundColor: meta.colorObj.hex }} />
                                                 </div>
                                               </button>
-                                              {isCatExpanded && renderInlineTransactions(catTxs, catName)}
+                                              {isCatExpanded && renderInlineTransactions(catTxs, catName, mName)}
                                             </div>
                                           );
                                         })}
@@ -2412,7 +2774,7 @@
                                                   <div className="h-full rounded-full transition-all duration-300" style={{ width: `${Math.max(4, mPct)}%`, backgroundColor: barColor }} />
                                                 </div>
                                               </button>
-                                              {isMemExpanded && renderInlineTransactions(memTxs, catName)}
+                                              {isMemExpanded && renderInlineTransactions(memTxs, catName, mName)}
                                             </div>
                                           );
                                         })}
@@ -2577,6 +2939,7 @@
                   lastSyncedAt={lastSyncedAt}
                   pendingSyncCount={pendingSyncCount}
                   offlineReady={offlineReady}
+                  isDarkActive={isDarkActive}
                   onSyncNow={() => {
                     if (!navigator.onLine) {
                       setCloudStatus('offline');
@@ -2595,21 +2958,23 @@
               )}
             </main>
 
-            {/* BOTTOM NAVIGATION BAR */}
-            <nav className="fixed bottom-0 left-0 right-0 mx-auto w-full max-w-md bg-white/95 backdrop-blur-xl border-t border-slate-200/80 px-2 pt-2 safe-pb grid grid-cols-5 items-center z-30">
-              <NavBtn icon={Wallet} label="Home" active={activeTab === 'home' || activeTab === 'ccHub' || activeTab === 'accountsHub'} onClick={() => setActiveTab('home')} />
-              <NavBtn icon={Users} label="Ledger" active={activeTab === 'udhar'} onClick={() => setActiveTab('udhar')} />
-              <div className="flex justify-center">
-                <button
-                  onClick={() => { setEditingTx(null); setAddModalTab('tx'); setShowAddModal(true); }}
-                  className="w-14 h-14 -mt-7 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-600/35 flex items-center justify-center transition transform active:scale-90 ring-4 ring-[#F2F2F7]"
-                >
-                  <Plus className="w-6 h-6" />
-                </button>
-              </div>
-              <NavBtn icon={CalendarClock} label="Bills" active={activeTab === 'bills'} onClick={() => setActiveTab('bills')} badge={appData.bills.filter(b => b.Status === 'Unpaid' && daysBetween(b.Due_Date) <= 3).length} />
-              <NavBtn icon={Target} label="Goals & Budget" active={activeTab === 'goals'} onClick={() => setActiveTab('goals')} />
-            </nav>
+            {/* FLOATING BOTTOM NAVIGATION DOCK */}
+            <div className="fixed bottom-0 left-0 right-0 mx-auto w-full max-w-md px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pointer-events-none z-30">
+              <nav className="dr-floating-nav pointer-events-auto border border-slate-200/90 rounded-[26px] px-1.5 py-1.5 grid grid-cols-5 items-center gap-0.5">
+                <NavBtn icon={Wallet} label="Home" active={activeTab === 'home' || activeTab === 'ccHub' || activeTab === 'accountsHub'} onClick={() => setActiveTab('home')} />
+                <NavBtn icon={Users} label="Ledger" active={activeTab === 'udhar'} onClick={() => setActiveTab('udhar')} />
+                <div className="flex justify-center">
+                  <button
+                    onClick={() => { setEditingTx(null); setAddModalTab('tx'); setShowAddModal(true); }}
+                    className="w-13 h-13 -mt-6 p-3.5 rounded-full bg-gradient-to-br from-indigo-500 to-indigo-700 hover:from-indigo-600 hover:to-indigo-800 text-white shadow-[0_8px_20px_rgba(79,70,229,0.45)] flex items-center justify-center transition transform active:scale-90 ring-4 ring-[#F2F2F7]"
+                  >
+                    <Plus className="w-6 h-6" />
+                  </button>
+                </div>
+                <NavBtn icon={CalendarClock} label="Bills" active={activeTab === 'bills'} onClick={() => setActiveTab('bills')} badge={appData.bills.filter(b => b.Status === 'Unpaid' && daysBetween(b.Due_Date) <= 3).length} />
+                <NavBtn icon={Target} label="Goals & Budget" active={activeTab === 'goals'} onClick={() => setActiveTab('goals')} />
+              </nav>
+            </div>
 
             {/* MODALS */}
             {(showAddModal || editingTx) && (
@@ -3377,14 +3742,14 @@
       return (
         <button
           onClick={onClick}
-          className={`flex flex-col items-center justify-center py-1 px-1 rounded-2xl relative transition ${
-            active ? 'text-indigo-600 font-semibold' : 'text-slate-400 hover:text-slate-700'
+          className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl relative transition-all duration-200 ${
+            active ? 'dr-nav-pill-active font-bold scale-[1.02]' : 'text-slate-400 hover:text-slate-700'
           }`}
         >
-          <Icon className="w-5 h-5" />
+          <Icon className={`w-4 h-4 transition-transform ${active ? 'scale-110' : ''}`} />
           <span className="text-[9px] mt-0.5 tracking-tight truncate max-w-full">{label}</span>
           {badge > 0 && (
-            <span className="absolute top-0.5 right-1 w-4 h-4 bg-rose-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
+            <span className="absolute top-0.5 right-1.5 w-4 h-4 bg-rose-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center shadow-xs">
               {badge}
             </span>
           )}
@@ -4854,6 +5219,10 @@
       const [newUnit, setNewUnit] = useState('kg');
       const [newRate, setNewRate] = useState('');
       const [checkoutAcc, setCheckoutAcc] = useState(appData.accounts[0]?.Account_ID || '');
+      const [showShopCatMgr, setShowShopCatMgr] = useState(false);
+      const [newShopCatName, setNewShopCatName] = useState('');
+      const [editingShopCat, setEditingShopCat] = useState(null);
+      const [editShopCatVal, setEditShopCatVal] = useState('');
 
       const checkedItems = appData.shoppingActive.filter(i => i.Is_Checked);
       const pendingItems = appData.shoppingActive.filter(i => !i.Is_Checked);
@@ -4863,6 +5232,67 @@
       const boughtPct = grandTotal > 0 ? Math.min(100, Math.round((purchasedTotal / grandTotal) * 100)) : 0;
 
       const qLower = searchQ.trim().toLowerCase();
+
+      const appendPriceHistory = (prevHist = [], newRateVal) => {
+        const rateN = Number(newRateVal) || 0;
+        if (rateN <= 0) return prevHist || [];
+        const hist = Array.isArray(prevHist) ? [...prevHist] : [];
+        const last = hist[hist.length - 1];
+        if (last && Number(last.rate) === rateN) return hist;
+        if (last && last.date === TODAY) {
+          hist[hist.length - 1] = { date: TODAY, rate: rateN };
+          return hist;
+        }
+        return [...hist, { date: TODAY, rate: rateN }].slice(-24);
+      };
+
+      const getPriceTrend = (itemObj, currentRate) => {
+        const master = appData.shoppingMaster.find(
+          m => (itemObj.Item_ID && m.Item_ID === itemObj.Item_ID) ||
+               (m.Item_Name || '').toLowerCase() === (itemObj.Item_Name || '').toLowerCase()
+        );
+        const hist = (master?.Price_History || []).filter(h => Number(h?.rate) > 0);
+        const curR = Number(currentRate) || 0;
+        if (curR <= 0 || hist.length === 0) return { prevRate: null, diff: 0, pct: 0, dir: 'same', history: hist };
+
+        // Find the most recent historical rate that is different from curR, or the second-to-last entry
+        let prevEntry = null;
+        if (hist.length >= 2 && Number(hist[hist.length - 1].rate) === curR) {
+          prevEntry = hist[hist.length - 2];
+        } else if (Number(hist[hist.length - 1].rate) !== curR) {
+          prevEntry = hist[hist.length - 1];
+        }
+        if (!prevEntry) return { prevRate: null, diff: 0, pct: 0, dir: 'same', history: hist };
+
+        const prevR = Number(prevEntry.rate) || 0;
+        if (prevR <= 0 || prevR === curR) return { prevRate: prevR, diff: 0, pct: 0, dir: 'same', history: hist };
+        const diff = Math.round((curR - prevR) * 100) / 100;
+        const pct = Math.round(((curR - prevR) / prevR) * 100);
+        return {
+          prevRate: prevR,
+          prevDate: prevEntry.date || '',
+          diff,
+          pct,
+          dir: diff > 0 ? 'up' : 'down',
+          history: hist
+        };
+      };
+
+      const renderTrendBadge = (trend, curRate) => {
+        if (!trend || trend.dir === 'same' || !trend.prevRate) return null;
+        const isUp = trend.dir === 'up';
+        return (
+          <span
+            className={`inline-flex items-center gap-0.5 text-[9.5px] font-bold px-1.5 py-0.5 rounded-md border leading-none ${
+              isUp
+                ? 'bg-rose-50 text-rose-700 border-rose-200'
+                : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            }`}
+          >
+            {isUp ? '↑' : '↓'} ₹{trend.prevRate}→₹{curRate} ({isUp ? '+' : ''}{trend.pct}%)
+          </span>
+        );
+      };
 
       const groupedPending = useMemo(() => {
         const groups = {};
@@ -4928,7 +5358,14 @@
 
       return (
         <div className="space-y-3 pb-16">
-          <div className="flex items-center justify-end -mt-10 mb-2 pointer-events-none">
+          <div className="flex items-center justify-end gap-1.5 -mt-10 mb-2 pointer-events-none">
+            <button
+              type="button"
+              onClick={() => { setShowShopCatMgr(true); setEditingShopCat(null); setNewShopCatName(''); }}
+              className="pointer-events-auto bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/80 text-[11px] font-bold px-3 py-1.5 rounded-full flex items-center gap-1 shadow-xs"
+            >
+              <FolderTree className="w-3.5 h-3.5 text-indigo-600" /> Categories
+            </button>
             <button
               type="button"
               onClick={shareListWhatsApp}
@@ -5021,7 +5458,10 @@
                                   <span className="w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0" />
                                   <div className="min-w-0">
                                     <p className="text-xs font-bold truncate text-slate-900"><HighlightText text={item.Item_Name} query={searchQ} /></p>
-                                    <p className="text-[11px] text-slate-500 mt-0.5">{item.Qty} {item.Unit} × ₹{item.Rate}</p>
+                                    <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+                                      <p className="text-[11px] text-slate-500">{item.Qty} {item.Unit} × ₹{item.Rate}</p>
+                                      {renderTrendBadge(getPriceTrend(item, item.Rate), item.Rate)}
+                                    </div>
                                   </div>
                                 </div>
                                 <button
@@ -5071,7 +5511,10 @@
                             </span>
                             <div className="min-w-0">
                               <p className="text-xs font-bold truncate text-slate-600"><HighlightText text={item.Item_Name} query={searchQ} /></p>
-                              <p className="text-[10px] text-slate-400 mt-0.5">{item.Qty} {item.Unit} × ₹{item.Rate}</p>
+                              <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+                                <p className="text-[10px] text-slate-400">{item.Qty} {item.Unit} × ₹{item.Rate}</p>
+                                {renderTrendBadge(getPriceTrend(item, item.Rate), item.Rate)}
+                              </div>
                             </div>
                           </div>
                           <button
@@ -5128,9 +5571,12 @@
                       >
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-slate-900 truncate"><HighlightText text={m.Item_Name} query={searchQ} /></p>
-                          <p className="text-[11px] text-slate-500 mt-0.5">
-                            {m.Default_Qty} {m.Unit} × ₹{m.Last_Rate}
-                          </p>
+                          <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+                            <p className="text-[11px] text-slate-500">
+                              {m.Default_Qty} {m.Unit} × ₹{m.Last_Rate}
+                            </p>
+                            {renderTrendBadge(getPriceTrend(m, m.Last_Rate), m.Last_Rate)}
+                          </div>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
                           <span className="text-xs font-extrabold text-slate-800">{formatINR(m.Default_Qty * m.Last_Rate)}</span>
@@ -5235,7 +5681,15 @@
                           ...prev,
                           shoppingMaster: prev.shoppingMaster.map(m =>
                             m.Item_ID === targetId
-                              ? { ...m, Item_Name: newName.trim(), Category: newCat, Default_Qty: qtyNum, Unit: newUnit, Last_Rate: rateNum }
+                              ? {
+                                  ...m,
+                                  Item_Name: newName.trim(),
+                                  Category: newCat,
+                                  Default_Qty: qtyNum,
+                                  Unit: newUnit,
+                                  Last_Rate: rateNum,
+                                  Price_History: appendPriceHistory(m.Price_History, rateNum)
+                                }
                               : m
                           ),
                           shoppingActive: prev.shoppingActive.map(i =>
@@ -5245,19 +5699,29 @@
                           )
                         }));
                         setShopModal(null);
-                        showToast('Saved item updated');
+                        showToast('Saved item & price history updated');
                       } else if (shopModal.mode === 'editActive' && shopModal.item) {
                         const targetListId = shopModal.item.List_ID;
+                        const targetItemId = shopModal.item.Item_ID;
                         setAppData(prev => ({
                           ...prev,
                           shoppingActive: prev.shoppingActive.map(i =>
                             i.List_ID === targetListId
                               ? { ...i, Item_Name: newName.trim(), Category: newCat, Qty: qtyNum, Unit: newUnit, Rate: rateNum }
                               : i
+                          ),
+                          shoppingMaster: prev.shoppingMaster.map(m =>
+                            (targetItemId && m.Item_ID === targetItemId)
+                              ? {
+                                  ...m,
+                                  Last_Rate: rateNum,
+                                  Price_History: appendPriceHistory(m.Price_History, rateNum)
+                                }
+                              : m
                           )
                         }));
                         setShopModal(null);
-                        showToast('List item updated');
+                        showToast('List item & rate trend updated');
                       } else {
                         const id = 'itm_' + Date.now();
                         setAppData(prev => ({
@@ -5284,6 +5748,26 @@
                       </select>
                       <input type="number" step="0.5" value={newRate} onChange={(e) => setNewRate(e.target.value)} placeholder="Rate ₹" className="bg-slate-50 border rounded-2xl px-3 py-2.5 text-xs font-bold" />
                     </div>
+                    {(shopModal.mode === 'editMaster' || shopModal.mode === 'editActive') && shopModal.item && (() => {
+                      const trendInfo = getPriceTrend(shopModal.item, Number(newRate) || shopModal.item.Rate || shopModal.item.Last_Rate);
+                      const hist = (trendInfo.history || []).slice(-6).reverse();
+                      if (hist.length === 0) return null;
+                      return (
+                        <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Price History (Recent)</p>
+                            {renderTrendBadge(trendInfo, Number(newRate) || shopModal.item.Rate || shopModal.item.Last_Rate)}
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {hist.map((h, i) => (
+                              <span key={i} className="text-[10px] font-semibold bg-white border border-slate-200 px-2 py-1 rounded-lg text-slate-700">
+                                {formatDateDDMMYY(h.date)}: <b>₹{h.rate}</b>
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })()}
                     <button type="submit" className="w-full py-3.5 bg-indigo-600 text-white font-semibold rounded-2xl text-sm">
                       {shopModal.mode === 'editMaster' || shopModal.mode === 'editActive' ? 'Update Item' : 'Add Item'}
                     </button>
@@ -5348,6 +5832,167 @@
               </div>
             </div>
           )}
+
+          {showShopCatMgr && (() => {
+            const shopCats = appData.settings.shopCategories || ['Others'];
+            const handleAddShopCat = () => {
+              const clean = newShopCatName.trim();
+              if (!clean) return;
+              if (shopCats.some(c => c.toLowerCase() === clean.toLowerCase())) {
+                showToast('Category already exists', 'error');
+                return;
+              }
+              setAppData(prev => ({
+                ...prev,
+                settings: {
+                  ...prev.settings,
+                  shopCategories: [...(prev.settings.shopCategories || ['Others']), clean]
+                }
+              }));
+              setNewShopCatName('');
+              showToast(`Added "${clean}"`);
+            };
+
+            const handleRenameShopCat = (oldCat) => {
+              const clean = editShopCatVal.trim();
+              if (!clean || clean === oldCat) {
+                setEditingShopCat(null);
+                setEditShopCatVal('');
+                return;
+              }
+              if (shopCats.some(c => c.toLowerCase() === clean.toLowerCase())) {
+                showToast('Category name already exists', 'error');
+                return;
+              }
+              setAppData(prev => ({
+                ...prev,
+                shoppingMaster: prev.shoppingMaster.map(m => m.Category === oldCat ? { ...m, Category: clean } : m),
+                shoppingActive: prev.shoppingActive.map(i => i.Category === oldCat ? { ...i, Category: clean } : i),
+                settings: {
+                  ...prev.settings,
+                  shopCategories: (prev.settings.shopCategories || []).map(c => c === oldCat ? clean : c)
+                }
+              }));
+              setEditingShopCat(null);
+              setEditShopCatVal('');
+              showToast(`Renamed to "${clean}"`);
+            };
+
+            return (
+              <div onClick={() => setShowShopCatMgr(false)} className="fixed inset-0 bg-slate-900/55 z-50 flex items-end sm:items-center justify-center">
+                <div onClick={(e) => e.stopPropagation()} className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
+                  <div className="flex items-center justify-between shrink-0">
+                    <div>
+                      <h3 className="font-extrabold text-base text-slate-900">Shopping Categories</h3>
+                      <p className="text-[11px] text-slate-400">Add, rename or delete grocery categories</p>
+                    </div>
+                    <button type="button" onClick={() => setShowShopCatMgr(false)} className="p-1.5 bg-slate-100 rounded-full"><X className="w-4 h-4" /></button>
+                  </div>
+
+                  <div className="flex gap-2 shrink-0">
+                    <input
+                      type="text"
+                      value={newShopCatName}
+                      onChange={(e) => setNewShopCatName(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddShopCat(); } }}
+                      placeholder="New category (e.g. Bakery, Snacks)..."
+                      className="flex-1 bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-medium focus:outline-none focus:border-indigo-500"
+                    />
+                    <button type="button" onClick={handleAddShopCat} className="px-4 py-2.5 bg-indigo-600 text-white text-xs font-bold rounded-2xl shrink-0">
+                      + Add
+                    </button>
+                  </div>
+
+                  <div className="flex-1 overflow-y-auto divide-y divide-slate-100 border border-slate-200/80 rounded-2xl">
+                    {shopCats.map(cat => {
+                      const style = getShopCatStyle(cat);
+                      const isEditingThis = editingShopCat === cat;
+                      const itemCount = appData.shoppingMaster.filter(m => m.Category === cat).length;
+                      return (
+                        <div key={cat} className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                          {isEditingThis ? (
+                            <div className="flex-1 flex items-center gap-1.5 min-w-0">
+                              <input
+                                type="text"
+                                autoFocus
+                                value={editShopCatVal}
+                                onChange={(e) => setEditShopCatVal(e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') { e.preventDefault(); handleRenameShopCat(cat); }
+                                  if (e.key === 'Escape') { setEditingShopCat(null); setEditShopCatVal(''); }
+                                }}
+                                className="flex-1 min-w-0 bg-slate-50 border border-indigo-400 rounded-xl px-2.5 py-1.5 text-xs font-bold focus:outline-none"
+                              />
+                              <button type="button" onClick={() => handleRenameShopCat(cat)} className="px-2.5 py-1.5 bg-indigo-600 text-white text-[11px] font-bold rounded-xl shrink-0">Save</button>
+                              <button type="button" onClick={() => { setEditingShopCat(null); setEditShopCatVal(''); }} className="p-1.5 bg-slate-100 text-slate-600 rounded-xl shrink-0"><X className="w-3.5 h-3.5" /></button>
+                            </div>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => { setEditingShopCat(cat); setEditShopCatVal(cat); }}
+                                className="flex-1 min-w-0 flex items-center gap-2.5 text-left py-0.5"
+                                title="Tap to rename"
+                              >
+                                <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${style.dot}`} />
+                                <div className="min-w-0">
+                                  <p className="text-xs font-bold text-slate-900 truncate">{cat}</p>
+                                  <p className="text-[10px] text-slate-400">{itemCount} saved {itemCount === 1 ? 'item' : 'items'}</p>
+                                </div>
+                              </button>
+                              <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => { setEditingShopCat(cat); setEditShopCatVal(cat); }}
+                                  className="p-1.5 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition"
+                                >
+                                  <Edit3 className="w-3.5 h-3.5" />
+                                </button>
+                                {shopCats.length > 1 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const fallbackCat = shopCats.find(c => c !== cat && c === 'Others') || shopCats.find(c => c !== cat) || 'Others';
+                                      askDeleteConfirm({
+                                        title: 'Delete Shopping Category?',
+                                        itemLabel: cat,
+                                        impacts: [
+                                          'Yeh category Shopping List ke dropdown se hat jayegi.',
+                                          itemCount > 0
+                                            ? `Is category ke ${itemCount} items delete nahi honge — wo "${fallbackCat}" me shift ho jayenge.`
+                                            : 'Is category me abhi koi saved item nahi hai.'
+                                        ],
+                                        confirmLabel: 'Delete Category',
+                                        onConfirm: () => {
+                                          setAppData(prev => ({
+                                            ...prev,
+                                            shoppingMaster: prev.shoppingMaster.map(m => m.Category === cat ? { ...m, Category: fallbackCat } : m),
+                                            shoppingActive: prev.shoppingActive.map(i => i.Category === cat ? { ...i, Category: fallbackCat } : i),
+                                            settings: {
+                                              ...prev.settings,
+                                              shopCategories: (prev.settings.shopCategories || []).filter(c => c !== cat)
+                                            }
+                                          }));
+                                          showToast(`Deleted "${cat}"`);
+                                        }
+                                      });
+                                    }}
+                                    className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                )}
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
         </div>
       );
     }
@@ -5630,6 +6275,7 @@
       lastSyncedAt,
       pendingSyncCount = 0,
       offlineReady = false,
+      isDarkActive = false,
       onSyncNow,
       onOpenCloudReset,
       askDeleteConfirm
@@ -5812,6 +6458,93 @@
 
           {subView === 'settings' && (
             <div className="space-y-4">
+              {/* DARK MODE & AUTO SCHEDULE CARD */}
+              <div className="bg-white p-4 rounded-3xl border border-slate-200/80 space-y-3 shadow-2xs">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <div className={`w-9 h-9 rounded-2xl flex items-center justify-center ${isDarkActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
+                      {isDarkActive ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+                    </div>
+                    <div>
+                      <p className="text-xs font-extrabold text-slate-900">Dark Mode & Schedule</p>
+                      <p className="text-[10px] text-slate-400">
+                        {(appData.settings.darkMode || 'light') === 'schedule'
+                          ? `Auto: ${appData.settings.darkScheduleStart || '19:00'} to ${appData.settings.darkScheduleEnd || '06:00'}`
+                          : (appData.settings.darkMode || 'light') === 'dark'
+                          ? 'Manual Dark ON (stays on until turned off)'
+                          : 'Light Mode active'}
+                      </p>
+                    </div>
+                  </div>
+                  <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${isDarkActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                    {isDarkActive ? 'Dark ON' : 'Light'}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-2xl">
+                  {[
+                    { id: 'light', label: 'Light' },
+                    { id: 'dark', label: 'Manual Dark' },
+                    { id: 'schedule', label: 'Auto Time' },
+                  ].map(opt => {
+                    const active = (appData.settings.darkMode || 'light') === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          setAppData(prev => ({
+                            ...prev,
+                            settings: { ...prev.settings, darkMode: opt.id }
+                          }));
+                          showToast(
+                            opt.id === 'dark'
+                              ? 'Manual Dark Mode ON'
+                              : opt.id === 'schedule'
+                              ? 'Auto Schedule Dark Mode ON'
+                              : 'Light Mode ON'
+                          );
+                        }}
+                        className={`py-2 rounded-xl text-[11px] font-bold transition ${
+                          active ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {(appData.settings.darkMode || 'light') === 'schedule' && (
+                  <div className="grid grid-cols-2 gap-2.5 pt-1">
+                    <div>
+                      <label className="text-[10px] font-bold uppercase text-slate-400">Dark Start (Night)</label>
+                      <input
+                        type="time"
+                        value={appData.settings.darkScheduleStart || '19:00'}
+                        onChange={(e) => setAppData(prev => ({
+                          ...prev,
+                          settings: { ...prev.settings, darkScheduleStart: e.target.value }
+                        }))}
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold mt-1"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-bold uppercase text-slate-400">Dark End (Morning)</label>
+                      <input
+                        type="time"
+                        value={appData.settings.darkScheduleEnd || '06:00'}
+                        onChange={(e) => setAppData(prev => ({
+                          ...prev,
+                          settings: { ...prev.settings, darkScheduleEnd: e.target.value }
+                        }))}
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold mt-1"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
               {/* FIREBASE CLOUD SYNC CARD */}
               <div className="bg-slate-900 text-white p-4 rounded-3xl shadow-md space-y-3">
                 <div className="flex items-center justify-between gap-2">
