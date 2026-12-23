@@ -115,6 +115,14 @@
     html.dark-mode, html.dark-mode body, html.dark-mode #root {
       background-color: #000000 !important;
       color: #FAFAFA !important;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+    .dr-bottom-fade {
+      background: linear-gradient(to top, #F2F2F7 45%, rgba(242, 242, 247, 0) 100%);
+    }
+    html.dark-mode .dr-bottom-fade {
+      background: linear-gradient(to top, #000000 55%, rgba(0, 0, 0, 0) 100%) !important;
     }
     html.dark-mode .bg-\[\#F2F2F7\],
     html.dark-mode .bg-\[\#F2F2F7\]\/90,
@@ -1149,9 +1157,7 @@
         sheetUrl: '',
         pinEnabled: false,
         pinCode: '1234',
-        darkMode: 'light',
-        darkScheduleStart: '19:00',
-        darkScheduleEnd: '06:00'
+        darkMode: 'system'
       }
     };
 
@@ -1247,47 +1253,42 @@
         }
       });
 
-      // Dark Mode (Light / Manual Dark / Auto Schedule)
-      const [darkClockTick, setDarkClockTick] = useState(0);
-      const darkModeSetting = appData.settings?.darkMode || 'light';
-      const darkScheduleStart = appData.settings?.darkScheduleStart || '19:00';
-      const darkScheduleEnd = appData.settings?.darkScheduleEnd || '06:00';
+      // Dark Mode (System / Light / Dark)
+      const [systemPrefersDark, setSystemPrefersDark] = useState(() =>
+        typeof window !== 'undefined' && window.matchMedia
+          ? window.matchMedia('(prefers-color-scheme: dark)').matches
+          : false
+      );
+      const rawDarkSetting = appData.settings?.darkMode || 'system';
+      const darkModeSetting = rawDarkSetting === 'schedule' ? 'system' : rawDarkSetting;
+
+      useEffect(() => {
+        if (typeof window === 'undefined' || !window.matchMedia) return;
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        const onChange = (e) => setSystemPrefersDark(e.matches);
+        setSystemPrefersDark(mq.matches);
+        if (mq.addEventListener) mq.addEventListener('change', onChange);
+        else if (mq.addListener) mq.addListener(onChange);
+        return () => {
+          if (mq.removeEventListener) mq.removeEventListener('change', onChange);
+          else if (mq.removeListener) mq.removeListener(onChange);
+        };
+      }, []);
 
       const isDarkActive = useMemo(() => {
         if (darkModeSetting === 'dark') return true;
-        if (darkModeSetting === 'schedule') {
-          const parseMin = (t, fallback) => {
-            const parts = String(t || '').split(':').map(Number);
-            if (parts.length !== 2 || isNaN(parts[0]) || isNaN(parts[1])) return fallback;
-            return parts[0] * 60 + parts[1];
-          };
-          const startMin = parseMin(darkScheduleStart, 19 * 60);
-          const endMin = parseMin(darkScheduleEnd, 6 * 60);
-          const now = new Date();
-          const curMin = now.getHours() * 60 + now.getMinutes();
-          if (startMin === endMin) return false;
-          if (startMin < endMin) return curMin >= startMin && curMin < endMin;
-          return curMin >= startMin || curMin < endMin;
-        }
+        if (darkModeSetting === 'system') return systemPrefersDark;
         return false;
-      }, [darkModeSetting, darkScheduleStart, darkScheduleEnd, darkClockTick]);
+      }, [darkModeSetting, systemPrefersDark]);
 
       useEffect(() => {
+        const bgHex = isDarkActive ? '#000000' : '#F2F2F7';
         document.documentElement.classList.toggle('dark-mode', isDarkActive);
+        document.documentElement.style.backgroundColor = bgHex;
+        document.body.style.backgroundColor = bgHex;
         const metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme) metaTheme.setAttribute('content', isDarkActive ? '#000000' : '#F2F2F7');
+        if (metaTheme) metaTheme.setAttribute('content', bgHex);
       }, [isDarkActive]);
-
-      useEffect(() => {
-        if (darkModeSetting !== 'schedule') return;
-        const timer = setInterval(() => setDarkClockTick(t => t + 1), 30000);
-        const onVis = () => { if (document.visibilityState === 'visible') setDarkClockTick(t => t + 1); };
-        document.addEventListener('visibilitychange', onVis);
-        return () => {
-          clearInterval(timer);
-          document.removeEventListener('visibilitychange', onVis);
-        };
-      }, [darkModeSetting]);
 
       // Firebase Cloud Sync States + Conflict-Safe Merge & Offline Queue
       const initialSyncMeta = useMemo(() => readSyncMeta(), []);
@@ -1969,7 +1970,7 @@
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
-                  title={darkModeSetting === 'schedule' ? `Auto Dark (${darkScheduleStart}–${darkScheduleEnd})` : isDarkActive ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                  title={darkModeSetting === 'system' ? 'Following System Theme (Tap to toggle)' : isDarkActive ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
                   onClick={() => {
                     const nextMode = isDarkActive ? 'light' : 'dark';
                     setAppData(prev => ({
@@ -2959,7 +2960,7 @@
             </main>
 
             {/* FLOATING BOTTOM NAVIGATION DOCK */}
-            <div className="fixed bottom-0 left-0 right-0 mx-auto w-full max-w-md px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pointer-events-none z-30">
+            <div className="dr-bottom-fade fixed bottom-0 left-0 right-0 mx-auto w-full max-w-md px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pointer-events-none z-30">
               <nav className="dr-floating-nav pointer-events-auto border border-slate-200/90 rounded-[26px] px-1.5 py-1.5 grid grid-cols-5 items-center gap-0.5">
                 <NavBtn icon={Wallet} label="Home" active={activeTab === 'home' || activeTab === 'ccHub' || activeTab === 'accountsHub'} onClick={() => setActiveTab('home')} />
                 <NavBtn icon={Users} label="Ledger" active={activeTab === 'udhar'} onClick={() => setActiveTab('udhar')} />
@@ -6298,6 +6299,65 @@
         ];
         return (
           <div className="space-y-2.5">
+            {/* APPEARANCE / THEME MODE CARD */}
+              <div className="bg-white p-4 rounded-3xl border border-slate-200/80 space-y-3 shadow-2xs">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <div className={`w-9 h-9 rounded-2xl flex items-center justify-center ${isDarkActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
+                      {isDarkActive ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+                    </div>
+                    <div>
+                      <p className="text-xs font-extrabold text-slate-900">App Theme</p>
+                      <p className="text-[10px] text-slate-400">
+                        {(appData.settings.darkMode || 'system') === 'system' || appData.settings.darkMode === 'schedule'
+                          ? `Following phone theme (${isDarkActive ? 'Dark' : 'Light'})`
+                          : appData.settings.darkMode === 'dark'
+                          ? 'Always Dark Mode'
+                          : 'Always Light Mode'}
+                      </p>
+                    </div>
+                  </div>
+                  <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${isDarkActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                    {isDarkActive ? 'Dark ON' : 'Light'}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-2xl">
+                  {[
+                    { id: 'system', label: 'System' },
+                    { id: 'light', label: 'Light' },
+                    { id: 'dark', label: 'Dark' },
+                  ].map(opt => {
+                    const currentMode = (appData.settings.darkMode === 'schedule' || !appData.settings.darkMode) ? 'system' : appData.settings.darkMode;
+                    const active = currentMode === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          setAppData(prev => ({
+                            ...prev,
+                            settings: { ...prev.settings, darkMode: opt.id }
+                          }));
+                          showToast(
+                            opt.id === 'system'
+                              ? 'Theme set to System Default'
+                              : opt.id === 'dark'
+                              ? 'Dark Mode ON'
+                              : 'Light Mode ON'
+                          );
+                        }}
+                        className={`py-2 rounded-xl text-[11px] font-bold transition ${
+                          active ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
             {menuItems.map(item => {
               const Icon = item.icon;
               return (
@@ -6458,93 +6518,6 @@
 
           {subView === 'settings' && (
             <div className="space-y-4">
-              {/* DARK MODE & AUTO SCHEDULE CARD */}
-              <div className="bg-white p-4 rounded-3xl border border-slate-200/80 space-y-3 shadow-2xs">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <div className={`w-9 h-9 rounded-2xl flex items-center justify-center ${isDarkActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
-                      {isDarkActive ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-                    </div>
-                    <div>
-                      <p className="text-xs font-extrabold text-slate-900">Dark Mode & Schedule</p>
-                      <p className="text-[10px] text-slate-400">
-                        {(appData.settings.darkMode || 'light') === 'schedule'
-                          ? `Auto: ${appData.settings.darkScheduleStart || '19:00'} to ${appData.settings.darkScheduleEnd || '06:00'}`
-                          : (appData.settings.darkMode || 'light') === 'dark'
-                          ? 'Manual Dark ON (stays on until turned off)'
-                          : 'Light Mode active'}
-                      </p>
-                    </div>
-                  </div>
-                  <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${isDarkActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'}`}>
-                    {isDarkActive ? 'Dark ON' : 'Light'}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-2xl">
-                  {[
-                    { id: 'light', label: 'Light' },
-                    { id: 'dark', label: 'Manual Dark' },
-                    { id: 'schedule', label: 'Auto Time' },
-                  ].map(opt => {
-                    const active = (appData.settings.darkMode || 'light') === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => {
-                          setAppData(prev => ({
-                            ...prev,
-                            settings: { ...prev.settings, darkMode: opt.id }
-                          }));
-                          showToast(
-                            opt.id === 'dark'
-                              ? 'Manual Dark Mode ON'
-                              : opt.id === 'schedule'
-                              ? 'Auto Schedule Dark Mode ON'
-                              : 'Light Mode ON'
-                          );
-                        }}
-                        className={`py-2 rounded-xl text-[11px] font-bold transition ${
-                          active ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600'
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {(appData.settings.darkMode || 'light') === 'schedule' && (
-                  <div className="grid grid-cols-2 gap-2.5 pt-1">
-                    <div>
-                      <label className="text-[10px] font-bold uppercase text-slate-400">Dark Start (Night)</label>
-                      <input
-                        type="time"
-                        value={appData.settings.darkScheduleStart || '19:00'}
-                        onChange={(e) => setAppData(prev => ({
-                          ...prev,
-                          settings: { ...prev.settings, darkScheduleStart: e.target.value }
-                        }))}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold mt-1"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[10px] font-bold uppercase text-slate-400">Dark End (Morning)</label>
-                      <input
-                        type="time"
-                        value={appData.settings.darkScheduleEnd || '06:00'}
-                        onChange={(e) => setAppData(prev => ({
-                          ...prev,
-                          settings: { ...prev.settings, darkScheduleEnd: e.target.value }
-                        }))}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold mt-1"
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
-
               {/* FIREBASE CLOUD SYNC CARD */}
               <div className="bg-slate-900 text-white p-4 rounded-3xl shadow-md space-y-3">
                 <div className="flex items-center justify-between gap-2">
