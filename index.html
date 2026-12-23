@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
-  <meta name="theme-color" content="#F2F2F7" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F2F7" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -35,6 +37,11 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
+    }
+    @media (prefers-color-scheme: dark) {
+      html:not(.light-forced), html:not(.light-forced) body, html:not(.light-forced) #root {
+        background-color: #000000;
+      }
     }
     .safe-pt { padding-top: max(0.625rem, env(safe-area-inset-top)); }
     .safe-pb { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
@@ -1319,11 +1326,11 @@
       useEffect(() => {
         const bgHex = isDarkActive ? '#000000' : '#F2F2F7';
         document.documentElement.classList.toggle('dark-mode', isDarkActive);
+        document.documentElement.classList.toggle('light-forced', !isDarkActive);
         document.documentElement.style.colorScheme = isDarkActive ? 'dark' : 'light';
         document.documentElement.style.backgroundColor = bgHex;
         document.body.style.backgroundColor = bgHex;
-        const metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme) metaTheme.setAttribute('content', bgHex);
+        document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', bgHex));
       }, [isDarkActive]);
 
       // Firebase Cloud Sync States + Conflict-Safe Merge & Offline Queue
