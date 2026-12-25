@@ -29,6 +29,7 @@
   <style>
     html, body, #root {
       height: 100%;
+      min-height: 100vh;
       min-height: 100dvh;
       margin: 0;
       padding: 0;
@@ -38,7 +39,10 @@
       overscroll-behavior-y: none;
     }
     .safe-pt { padding-top: max(0.625rem, env(safe-area-inset-top)); }
-    .safe-pb { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+    .safe-pb { padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)) !important; }
+    .rounded-t-3xl:not(.overflow-hidden) {
+      padding-bottom: calc(1.75rem + env(safe-area-inset-bottom));
+    }
     .safe-main-pb { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -377,6 +381,7 @@
     const RotateCcw = createLucideIcon('RotateCcw');
     const Moon = createLucideIcon('Moon');
     const Sun = createLucideIcon('Sun');
+    const CopyIcon = createLucideIcon('Copy');
 
     const CATEGORY_ICONS = {
       cart: { label: 'Grocery', icon: ShoppingCart },
@@ -1156,9 +1161,12 @@
 
       const swipeStartRef = useRef({ x: 0, y: 0, active: false });
 
-      const showToast = (msg, type = 'success') => {
+      const toastTimerRef = useRef(null);
+      const showToast = (msg, type = 'success', duration = null) => {
         setToast({ msg, type });
-        setTimeout(() => setToast(null), 2600);
+        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+        const ms = duration || (type === 'warning' || type === 'error' ? 4200 : 2600);
+        toastTimerRef.current = setTimeout(() => setToast(null), ms);
       };
 
       const pushToFirebaseNow = async (dataToPush, forcedIso = null) => {
@@ -1812,9 +1820,19 @@
             )}
 
             {toast && (
-              <div className={`fixed top-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full shadow-xl text-white text-xs font-medium flex items-center gap-2 ${toast.type === 'error' ? 'bg-rose-600/95' : 'bg-slate-900/95'}`}>
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>{toast.msg}</span>
+              <div className={`fixed top-14 left-1/2 -translate-x-1/2 z-[80] max-w-[92vw] px-4 py-2.5 rounded-2xl shadow-xl text-white text-xs font-semibold flex items-center gap-2 ${
+                toast.type === 'error'
+                  ? 'bg-rose-600/95'
+                  : toast.type === 'warning'
+                  ? 'bg-amber-600/95'
+                  : 'bg-slate-900/95'
+              }`}>
+                {toast.type === 'error' || toast.type === 'warning' ? (
+                  <Bell className="w-4 h-4 text-white shrink-0 dr-bell-ring" />
+                ) : (
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                )}
+                <span className="leading-snug">{toast.msg}</span>
               </div>
             )}
 
@@ -2692,7 +2710,7 @@
               )}
 
               {activeTab === 'bills' && (
-                <UpcomingBillsView appData={appData} setBillModal={setBillModal} />
+                <UpcomingBillsView appData={appData} setBillModal={setBillModal} showToast={showToast} />
               )}
 
               {activeTab === 'goals' && (
@@ -2758,7 +2776,7 @@
             </main>
 
             {/* FLOATING FROSTED GLASS BOTTOM NAVIGATION DOCK */}
-            <div className="fixed bottom-0 left-0 right-0 mx-auto w-full max-w-md px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pointer-events-none z-30">
+            <div className="fixed bottom-0 left-0 right-0 mx-auto w-full max-w-md px-3 pb-[max(0.35rem,env(safe-area-inset-bottom))] pointer-events-none z-30">
               <nav className="dr-floating-nav pointer-events-auto rounded-[26px] px-1.5 py-1.5 grid grid-cols-5 items-center gap-0.5">
                 <NavBtn icon={Wallet} label="Home" active={activeTab === 'home' || activeTab === 'ccHub' || activeTab === 'accountsHub'} onClick={() => setActiveTab('home')} />
                 <NavBtn icon={Users} label="Ledger" active={activeTab === 'udhar'} onClick={() => setActiveTab('udhar')} />
@@ -3604,15 +3622,27 @@
       const [evtEndDate, setEvtEndDate] = useState('');
       const [evtStatus, setEvtStatus] = useState('Active');
       const [evtNotes, setEvtNotes] = useState('');
+      const [eventStatusTab, setEventStatusTab] = useState('Active'); // 'Active' | 'Closed'
+
+      const budgetsSectionRef = useRef(null);
+      const goalsSectionRef = useRef(null);
+      const eventsSectionRef = useRef(null);
+      const scrollToSection = (refObj) => {
+        if (refObj && refObj.current) {
+          refObj.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      };
 
       const eventsList = appData.events || [];
-      const sortedEvents = useMemo(() => {
-        return [...eventsList].sort((a, b) => {
-          if (a.Status === 'Completed' && b.Status !== 'Completed') return 1;
-          if (b.Status === 'Completed' && a.Status !== 'Completed') return -1;
-          return (b.Start_Date || '').localeCompare(a.Start_Date || '');
-        });
-      }, [eventsList]);
+      const activeEvents = useMemo(
+        () => eventsList.filter(ev => ev.Status !== 'Completed').sort((a, b) => (b.Start_Date || '').localeCompare(a.Start_Date || '')),
+        [eventsList]
+      );
+      const closedEvents = useMemo(
+        () => eventsList.filter(ev => ev.Status === 'Completed').sort((a, b) => (b.Start_Date || '').localeCompare(a.Start_Date || '')),
+        [eventsList]
+      );
+      const displayedEvents = eventStatusTab === 'Closed' ? closedEvents : activeEvents;
 
       const eventStatsMap = useMemo(() => {
         const map = {};
@@ -3672,6 +3702,8 @@
       const totalGoalSaved = appData.goals.reduce((s, g) => s + Number(g.Saved_Amount || 0), 0);
       const totalBudgetLimit = appData.budgets.reduce((s, b) => s + Number(b.Monthly_Limit || 0), 0);
       const totalBudgetSpent = appData.budgets.reduce((s, b) => s + (monthlyExpensesByCat[b.Category] || 0), 0);
+      const activeEventsTotalBudget = activeEvents.reduce((s, ev) => s + Number(ev.Budget_Amount || 0), 0);
+      const activeEventsTotalSpent = activeEvents.reduce((s, ev) => s + Number((eventStatsMap[ev.Event_ID]?.spent) || 0), 0);
 
       return (
         <div className="space-y-3.5">
@@ -3683,23 +3715,130 @@
               </div>
               <PieChart className="w-5 h-5 text-indigo-300" />
             </div>
-            <div className="grid grid-cols-2 gap-2.5 mt-3 pt-3 border-t border-white/10 text-xs">
-              <div className="bg-white/5 rounded-2xl p-2.5">
-                <span className="text-[10px] text-slate-400 block">Goals Saved</span>
-                <span className="font-extrabold text-emerald-300">{formatINR(totalGoalSaved)}</span>
-                <span className="text-[10px] text-slate-400"> / {formatINR(totalGoalTarget)}</span>
-              </div>
-              <div className="bg-white/5 rounded-2xl p-2.5">
-                <span className="text-[10px] text-slate-400 block">Monthly Budget Used</span>
-                <span className={`font-extrabold ${totalBudgetSpent > totalBudgetLimit && totalBudgetLimit > 0 ? 'text-rose-300' : 'text-amber-300'}`}>
+            <div className={`grid ${activeEvents.length > 0 ? 'grid-cols-3' : 'grid-cols-2'} gap-2 mt-3 pt-3 border-t border-white/10 text-xs`}>
+              <button
+                type="button"
+                onClick={() => scrollToSection(budgetsSectionRef)}
+                className="bg-white/5 hover:bg-white/10 active:scale-[0.98] transition rounded-2xl p-2.5 text-left"
+              >
+                <span className="text-[10px] text-slate-400 block truncate">Monthly Budget</span>
+                <span className={`font-extrabold block mt-0.5 truncate ${totalBudgetSpent > totalBudgetLimit && totalBudgetLimit > 0 ? 'text-rose-300' : 'text-amber-300'}`}>
                   {formatINR(totalBudgetSpent)}
                 </span>
-                <span className="text-[10px] text-slate-400"> / {formatINR(totalBudgetLimit)}</span>
-              </div>
+                <span className="text-[9px] text-slate-400 block truncate">/ {formatINR(totalBudgetLimit)}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => scrollToSection(goalsSectionRef)}
+                className="bg-white/5 hover:bg-white/10 active:scale-[0.98] transition rounded-2xl p-2.5 text-left"
+              >
+                <span className="text-[10px] text-slate-400 block truncate">Goals Saved</span>
+                <span className="font-extrabold text-emerald-300 block mt-0.5 truncate">{formatINR(totalGoalSaved)}</span>
+                <span className="text-[9px] text-slate-400 block truncate">/ {formatINR(totalGoalTarget)}</span>
+              </button>
+
+              {activeEvents.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => { setEventStatusTab('Active'); scrollToSection(eventsSectionRef); }}
+                  className="bg-white/5 hover:bg-white/10 active:scale-[0.98] transition rounded-2xl p-2.5 text-left"
+                >
+                  <span className="text-[10px] text-purple-300 block truncate">Active Events ({activeEvents.length})</span>
+                  <span className={`font-extrabold block mt-0.5 truncate ${activeEventsTotalSpent > activeEventsTotalBudget && activeEventsTotalBudget > 0 ? 'text-rose-300' : 'text-purple-200'}`}>
+                    {formatINR(activeEventsTotalSpent)}
+                  </span>
+                  <span className="text-[9px] text-slate-400 block truncate">/ {formatINR(activeEventsTotalBudget)}</span>
+                </button>
+              )}
             </div>
           </div>
 
-          <div className="bg-white rounded-3xl border border-emerald-200/80 shadow-2xs p-4 space-y-3">
+          {/* 1. MONTHLY CATEGORY BUDGETS */}
+          <div ref={budgetsSectionRef} className="scroll-mt-16 bg-white rounded-3xl border border-indigo-200/80 shadow-2xs p-4 space-y-3">
+            <div className="flex items-center justify-between pb-2.5 border-b border-indigo-100">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                  <PieChart className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-indigo-950">Monthly Category Budgets ({appData.budgets.length})</h3>
+                  <p className="text-[10px] text-slate-400">Monthly expense limits by category</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingBudgetId(null);
+                  setBudgetCat(appData.settings.expenseCategories[0] || 'Food & Dining');
+                  setBudgetLimit('');
+                  setBudgetModal(true);
+                }}
+                className="text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 px-3.5 py-2 rounded-xl shadow-2xs"
+              >
+                + Set Budget
+              </button>
+            </div>
+
+            {appData.budgets.length === 0 ? (
+              <p className="text-xs text-slate-400 text-center py-4">No monthly category budgets set yet.</p>
+            ) : (
+              <div className="space-y-2.5">
+                {appData.budgets.map(b => {
+                  const spent = monthlyExpensesByCat[b.Category] || 0;
+                  const limit = Number(b.Monthly_Limit) || 1;
+                  const pct = Math.min(100, Math.round((spent / limit) * 100));
+                  const isOver = spent > limit;
+                  const isWarn = !isOver && pct >= 80;
+                  const meta = getCategoryMeta(b.Category, appData.settings.categoryMeta);
+                  const CatIcon = meta.IconComp;
+
+                  return (
+                    <div
+                      key={b.Budget_ID}
+                      onClick={() => {
+                        setEditingBudgetId(b.Budget_ID);
+                        setBudgetCat(b.Category);
+                        setBudgetLimit(String(b.Monthly_Limit));
+                        setBudgetModal(true);
+                      }}
+                      className="bg-indigo-50/40 rounded-2xl p-3 border border-indigo-200/60 space-y-2 cursor-pointer hover:bg-indigo-50/80 transition"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <div className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${meta.colorObj.bg} ${meta.colorObj.text}`}>
+                            <CatIcon className="w-3.5 h-3.5" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-slate-900 truncate">{b.Category}</p>
+                            <p className="text-[10px] text-slate-500">
+                              Spent <b>{formatINR(spent)}</b> of {formatINR(limit)}
+                            </p>
+                          </div>
+                        </div>
+                        <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${
+                          isOver ? 'bg-rose-100 text-rose-700' : isWarn ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'
+                        }`}>
+                          {Math.round((spent / limit) * 100)}%
+                        </span>
+                      </div>
+                      <div className="w-full h-2 bg-white rounded-full overflow-hidden border border-indigo-100">
+                        <div
+                          className={`h-full rounded-full transition-all ${
+                            isOver ? 'bg-rose-500' : isWarn ? 'bg-amber-500' : 'bg-indigo-500'
+                          }`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* 2. SAVINGS GOALS */}
+          <div ref={goalsSectionRef} className="scroll-mt-16 bg-white rounded-3xl border border-emerald-200/80 shadow-2xs p-4 space-y-3">
             <div className="flex items-center justify-between pb-2.5 border-b border-emerald-100">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
@@ -3719,7 +3858,7 @@
                   setGoalDateInput(addDays(180));
                   setGoalModal({ mode: 'new' });
                 }}
-                className="text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded-full shadow-2xs"
+                className="text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 rounded-xl shadow-2xs"
               >
                 + New Goal
               </button>
@@ -3790,31 +3929,74 @@
             )}
           </div>
 
-          <div className="bg-white rounded-3xl border border-purple-200/80 shadow-2xs p-4 space-y-3">
+          {/* 3. EVENTS & TRIPS (AT BOTTOM, WITH ACTIVE | CLOSED BAR & + ADD EVENT BUTTON) */}
+          <div ref={eventsSectionRef} className="scroll-mt-16 bg-white rounded-3xl border border-purple-200/80 shadow-2xs p-4 space-y-3">
             <div className="flex items-center justify-between pb-2.5 border-b border-purple-100">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
                   <Ticket className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-purple-950">Events & Trips ({sortedEvents.length})</h3>
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-purple-950">Events & Trips ({eventsList.length})</h3>
                   <p className="text-[10px] text-slate-400">Dedicated budgets for trips & functions</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={openNewEventModal}
-                className="text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 px-3 py-1.5 rounded-full shadow-2xs"
+                className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-2xs"
               >
-                + New Event
+                + Add Event
               </button>
             </div>
 
-            {sortedEvents.length === 0 ? (
-              <p className="text-xs text-slate-400 text-center py-4">No events or trips yet. Tap "+ New Event" to track a trip or family function separately.</p>
+            <div className="grid grid-cols-2 gap-1.5 bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200/70">
+              <button
+                type="button"
+                onClick={() => setEventStatusTab('Active')}
+                className={`py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 ${
+                  eventStatusTab === 'Active'
+                    ? 'bg-gradient-to-r from-indigo-600 to-indigo-500 text-white shadow-sm'
+                    : 'bg-white text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <span className={`w-2 h-2 rounded-full ${eventStatusTab === 'Active' ? 'bg-emerald-300' : 'bg-indigo-500'}`} />
+                <span>Active</span>
+                <span className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-full leading-none ${
+                  eventStatusTab === 'Active' ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-700'
+                }`}>
+                  {activeEvents.length}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setEventStatusTab('Closed')}
+                className={`py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 ${
+                  eventStatusTab === 'Closed'
+                    ? 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white shadow-sm'
+                    : 'bg-white text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <CheckCircle2 className={`w-3.5 h-3.5 ${eventStatusTab === 'Closed' ? 'text-white' : 'text-emerald-600'}`} />
+                <span>Closed</span>
+                <span className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-full leading-none ${
+                  eventStatusTab === 'Closed' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-700'
+                }`}>
+                  {closedEvents.length}
+                </span>
+              </button>
+            </div>
+
+            {displayedEvents.length === 0 ? (
+              <p className="text-xs text-slate-400 text-center py-4">
+                {eventStatusTab === 'Closed'
+                  ? 'No closed events or trips yet.'
+                  : 'No active events or trips. Tap "+ Add Event" to track a trip or family function.'}
+              </p>
             ) : (
               <div className="space-y-2.5">
-                {sortedEvents.map(ev => {
+                {displayedEvents.map(ev => {
                   const st = eventStatsMap[ev.Event_ID] || { spent: 0, count: 0 };
                   const budget = Number(ev.Budget_Amount) || 0;
                   const spent = st.spent;
@@ -3842,7 +4024,7 @@
                             <span className={`text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-md ${
                               isCompleted ? 'bg-emerald-100 text-emerald-700' : 'bg-purple-100 text-purple-700'
                             }`}>
-                              {isCompleted ? 'Completed' : 'Active'}
+                              {isCompleted ? 'Closed' : 'Active'}
                             </span>
                           </div>
                           <p className="text-[10px] text-slate-500 mt-0.5">
@@ -3875,88 +4057,6 @@
                         <span className={`font-bold ${remaining < 0 ? 'text-rose-600' : 'text-emerald-700'}`}>
                           {remaining < 0 ? `Over ${formatINR(Math.abs(remaining))}` : `Left ${formatINR(remaining)}`}
                         </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          <div className="bg-white rounded-3xl border border-indigo-200/80 shadow-2xs p-4 space-y-3">
-            <div className="flex items-center justify-between pb-2.5 border-b border-indigo-100">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
-                  <PieChart className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-indigo-950">Monthly Category Budgets ({appData.budgets.length})</h3>
-                  <p className="text-[10px] text-slate-400">Monthly expense limits by category</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingBudgetId(null);
-                  setBudgetCat(appData.settings.expenseCategories[0] || 'Food & Dining');
-                  setBudgetLimit('');
-                  setBudgetModal(true);
-                }}
-                className="text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 rounded-full shadow-2xs"
-              >
-                + Set Budget
-              </button>
-            </div>
-
-            {appData.budgets.length === 0 ? (
-              <p className="text-xs text-slate-400 text-center py-4">No monthly category budgets set yet.</p>
-            ) : (
-              <div className="space-y-2.5">
-                {appData.budgets.map(b => {
-                  const spent = monthlyExpensesByCat[b.Category] || 0;
-                  const limit = Number(b.Monthly_Limit) || 1;
-                  const pct = Math.min(100, Math.round((spent / limit) * 100));
-                  const isOver = spent > limit;
-                  const isWarn = !isOver && pct >= 80;
-                  const meta = getCategoryMeta(b.Category, appData.settings.categoryMeta);
-                  const CatIcon = meta.IconComp;
-
-                  return (
-                    <div
-                      key={b.Budget_ID}
-                      onClick={() => {
-                        setEditingBudgetId(b.Budget_ID);
-                        setBudgetCat(b.Category);
-                        setBudgetLimit(String(b.Monthly_Limit));
-                        setBudgetModal(true);
-                      }}
-                      className="bg-indigo-50/40 rounded-2xl p-3 border border-indigo-200/60 space-y-2 cursor-pointer hover:bg-indigo-50/80 transition"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <div className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${meta.colorObj.bg} ${meta.colorObj.text}`}>
-                            <CatIcon className="w-3.5 h-3.5" />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-xs font-bold text-slate-900 truncate">{b.Category}</p>
-                            <p className="text-[10px] text-slate-500">
-                              Spent <b>{formatINR(spent)}</b> of {formatINR(limit)}
-                            </p>
-                          </div>
-                        </div>
-                        <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${
-                          isOver ? 'bg-rose-100 text-rose-700' : isWarn ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'
-                        }`}>
-                          {Math.round((spent / limit) * 100)}%
-                        </span>
-                      </div>
-                      <div className="w-full h-2 bg-white rounded-full overflow-hidden border border-indigo-100">
-                        <div
-                          className={`h-full rounded-full transition-all ${
-                            isOver ? 'bg-rose-500' : isWarn ? 'bg-amber-500' : 'bg-indigo-500'
-                          }`}
-                          style={{ width: `${pct}%` }}
-                        />
                       </div>
                     </div>
                   );
@@ -4391,8 +4491,7 @@ ${txLines}` : ''}`;
       );
     }
 
-    function UpcomingBillsView({ appData, setBillModal }) {
-      // Default to 'this' (This Month)
+    function UpcomingBillsView({ appData, setBillModal, showToast }) {
       const [monthFilter, setMonthFilter] = useState('this');
       const now = new Date(TODAY);
       const thisMonthPrefix = TODAY.slice(0, 7);
@@ -4401,14 +4500,32 @@ ${txLines}` : ''}`;
       const thisMonthLabel = now.toLocaleString('en-US', { month: 'short' });
       const nextMonthLabel = nextMonthDate.toLocaleString('en-US', { month: 'short' });
 
-      const thisMonthBills = appData.bills.filter(b => b.Status === 'Unpaid' && b.Due_Date && b.Due_Date.startsWith(thisMonthPrefix));
-      const thisMonthTotal = thisMonthBills.reduce((s, b) => s + Number(b.Amount || 0), 0);
-      const nextMonthBills = appData.bills.filter(b => b.Status === 'Unpaid' && b.Due_Date && (b.Due_Date.startsWith(nextMonthPrefix) || (b.Frequency === 'Monthly' && b.Due_Date.startsWith(thisMonthPrefix))));
-      const nextMonthTotal = nextMonthBills.reduce((s, b) => s + Number(b.Amount || 0), 0);
-      const allUnpaidBills = appData.bills.filter(b => b.Status === 'Unpaid');
-      const futureLaterBills = allUnpaidBills.filter(b => b.Due_Date && !b.Due_Date.startsWith(thisMonthPrefix) && !b.Due_Date.startsWith(nextMonthPrefix));
+      const activeBills = appData.bills.filter(b => b.Status !== 'Completed');
+      const completedBills = appData.bills.filter(b => b.Status === 'Completed');
 
-      const displayedBills = monthFilter === 'this' ? thisMonthBills : monthFilter === 'next' ? nextMonthBills : appData.bills;
+      const thisMonthBills = activeBills.filter(b => b.Due_Date && b.Due_Date.startsWith(thisMonthPrefix));
+      const thisMonthTotal = thisMonthBills.reduce((s, b) => s + Number(b.Amount || 0), 0);
+      const nextMonthBills = activeBills.filter(b => b.Due_Date && (b.Due_Date.startsWith(nextMonthPrefix) || (b.Frequency === 'Monthly' && b.Due_Date.startsWith(thisMonthPrefix))));
+      const nextMonthTotal = nextMonthBills.reduce((s, b) => s + Number(b.Amount || 0), 0);
+      const futureLaterBills = activeBills.filter(b => b.Due_Date && !b.Due_Date.startsWith(thisMonthPrefix) && !b.Due_Date.startsWith(nextMonthPrefix));
+
+      const displayedBills = monthFilter === 'this'
+        ? thisMonthBills
+        : monthFilter === 'next'
+        ? nextMonthBills
+        : monthFilter === 'completed'
+        ? completedBills
+        : activeBills;
+
+      const copyConsumerNo = (e, num) => {
+        e.stopPropagation();
+        if (!num) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(String(num)).then(() => showToast(`Copied: ${num}`)).catch(() => showToast(`Consumer No: ${num}`));
+        } else {
+          showToast(`Consumer No: ${num}`);
+        }
+      };
 
       return (
         <div className="space-y-4">
@@ -4435,49 +4552,61 @@ ${txLines}` : ''}`;
               </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-1.5 bg-slate-200/75 p-1 rounded-2xl">
-              {[
-                { id: 'this', label: `This Month (${thisMonthBills.length})` },
-                { id: 'next', label: `Next Month (${nextMonthBills.length})` },
-                { id: 'all', label: `All (${appData.bills.length})` },
-              ].map(tab => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setMonthFilter(tab.id)}
-                  className={`py-1.5 px-1 rounded-xl text-[10px] font-bold transition truncate ${
-                    monthFilter === tab.id ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-700 hover:bg-white/60'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+            <div className="grid grid-cols-2 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-2xs">
+              <button
+                type="button"
+                onClick={() => setMonthFilter('all')}
+                className={`py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 ${
+                  monthFilter === 'all'
+                    ? 'bg-gradient-to-r from-indigo-600 to-indigo-500 text-white shadow-sm'
+                    : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                <span className={`w-2 h-2 rounded-full ${monthFilter === 'all' ? 'bg-emerald-300' : 'bg-indigo-500'}`} />
+                <span>Active</span>
+                <span className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-full leading-none ${
+                  monthFilter === 'all' ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-700'
+                }`}>
+                  {activeBills.length}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMonthFilter('completed')}
+                className={`py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 ${
+                  monthFilter === 'completed'
+                    ? 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white shadow-sm'
+                    : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                <CheckCircle2 className={`w-3.5 h-3.5 ${monthFilter === 'completed' ? 'text-white' : 'text-emerald-600'}`} />
+                <span>Completed</span>
+                <span className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-full leading-none ${
+                  monthFilter === 'completed' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-700'
+                }`}>
+                  {completedBills.length}
+                </span>
+              </button>
             </div>
 
             <div className="flex items-center justify-between">
-              <h2 className="font-bold text-sm text-slate-900">Scheduled Bills & EMIs</h2>
+              <h2 className="font-bold text-sm text-slate-900">
+                {monthFilter === 'completed' ? 'Completed Bills & EMIs' : 'Scheduled Bills & EMIs'}
+              </h2>
               <button onClick={() => setBillModal({ mode: 'add' })} className="bg-indigo-600 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">+ Add Bill</button>
             </div>
           </div>
-
-          {monthFilter === 'this' && futureLaterBills.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setMonthFilter('all')}
-              className="w-full bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 text-indigo-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between text-xs font-semibold transition"
-            >
-              <span>View {futureLaterBills.length} upcoming later {futureLaterBills.length === 1 ? 'bill' : 'bills'} (e.g. Quarterly / Yearly)</span>
-              <ChevronRight className="w-4 h-4 shrink-0" />
-            </button>
-          )}
 
           <div className="space-y-2.5">
             {displayedBills.length === 0 ? (
               <div className="bg-white rounded-3xl p-6 text-center border border-slate-200/80 space-y-2.5">
                 <p className="text-xs text-slate-500 font-medium">
-                  No bills due in {monthFilter === 'this' ? `this month (${thisMonthLabel})` : monthFilter === 'next' ? `next month (${nextMonthLabel})` : 'this view'}.
+                  {monthFilter === 'completed'
+                    ? 'No completed bills or EMIs yet.'
+                    : `No bills due in ${monthFilter === 'this' ? `this month (${thisMonthLabel})` : monthFilter === 'next' ? `next month (${nextMonthLabel})` : 'this view'}.`}
                 </p>
-                {futureLaterBills.length > 0 && (
+                {monthFilter !== 'completed' && futureLaterBills.length > 0 && (
                   <button
                     type="button"
                     onClick={() => setMonthFilter('all')}
@@ -4489,14 +4618,18 @@ ${txLines}` : ''}`;
               </div>
             ) : displayedBills.map(bill => {
               const dLeft = daysBetween(bill.Due_Date);
-              const isOverdue = bill.Status === 'Unpaid' && dLeft < 0;
+              const isCompleted = bill.Status === 'Completed';
+              const isOverdue = !isCompleted && dLeft < 0;
+              const isAutoPay = bill.Payment_Mode === 'Auto-Pay';
               return (
                 <div
                   key={bill.Bill_ID}
-                  onClick={() => setBillModal({ mode: 'edit', bill })}
-                  className="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs cursor-pointer hover:bg-slate-50/80 transition flex items-center justify-between gap-3"
+                  onClick={() => setBillModal({ mode: 'detail', bill })}
+                  className={`bg-white rounded-3xl p-4 border shadow-2xs cursor-pointer hover:bg-slate-50/80 transition flex items-center justify-between gap-3 ${
+                    isCompleted ? 'border-emerald-200/80 opacity-85' : 'border-slate-200/80'
+                  }`}
                 >
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <h3 className="font-bold text-sm text-slate-900 truncate">{bill.Bill_Name}</h3>
                       <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${
@@ -4507,26 +4640,58 @@ ${txLines}` : ''}`;
                       }`}>
                         {bill.Frequency}
                       </span>
+                      <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${
+                        isAutoPay ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/70' : 'bg-slate-100 text-slate-600'
+                      }`}>
+                        {isAutoPay ? 'Auto-Pay' : 'Manual'}
+                      </span>
                       {isOverdue && (
                         <span className="text-[9px] font-bold bg-rose-100 text-rose-700 px-1.5 py-0.5 rounded-md">
                           Overdue {Math.abs(dLeft)}d
                         </span>
                       )}
+                      {isCompleted && (
+                        <span className="text-[9px] font-bold bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-md">
+                          Completed
+                        </span>
+                      )}
                     </div>
-                    <p className="text-[11px] text-slate-500 mt-1">
-                      Due: <b className="text-slate-700">{formatDateDDMMYY(bill.Due_Date)}</b>
+                    <p className="text-[11px] text-slate-500">
+                      {isCompleted ? 'Closed' : <>Due: <b className="text-slate-700">{formatDateDDMMYY(bill.Due_Date)}</b></>}
+                      {bill.Sub_Category ? ` • ${bill.Sub_Category}` : ''}
                       {bill.Duration_Type === 'By Count' && ` • EMI ${bill.Paid_Counts || 0}/${bill.Total_Counts}`}
                     </p>
+                    {bill.Consumer_No && (
+                      <div className="flex items-center gap-1.5 pt-0.5">
+                        <span className="text-[10px] font-mono bg-slate-100 text-slate-700 px-2 py-0.5 rounded-lg truncate max-w-[165px]">
+                          ID: {bill.Consumer_No}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={(e) => copyConsumerNo(e, bill.Consumer_No)}
+                          className="px-1.5 py-0.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-[9px] font-bold inline-flex items-center gap-0.5 shrink-0"
+                          title="Copy Consumer / Account No."
+                        >
+                          <CopyIcon className="w-2.5 h-2.5" /> Copy
+                        </button>
+                      </div>
+                    )}
                   </div>
                   <div className="text-right shrink-0 flex flex-col items-end gap-1.5">
                     <p className="text-base font-extrabold text-slate-900">{formatINR(bill.Amount)}</p>
-                    <button
-                      type="button"
-                      onClick={(e) => { e.stopPropagation(); setBillModal({ mode: 'pay', bill }); }}
-                      className="bg-rose-600 hover:bg-rose-700 text-white border border-rose-600 text-[11px] font-bold px-3.5 py-1 rounded-xl shadow-2xs transition active:scale-95"
-                    >
-                      Pay Now
-                    </button>
+                    {!isCompleted ? (
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); setBillModal({ mode: 'pay', bill }); }}
+                        className="bg-rose-600 hover:bg-rose-700 text-white border border-rose-600 text-[11px] font-bold px-3.5 py-1 rounded-xl shadow-2xs transition active:scale-95"
+                      >
+                        Pay Now
+                      </button>
+                    ) : (
+                      <span className="text-[10px] font-bold text-emerald-600 flex items-center gap-0.5">
+                        History <ChevronRight className="w-3.5 h-3.5" />
+                      </span>
+                    )}
                   </div>
                 </div>
               );
@@ -4545,7 +4710,7 @@ ${txLines}` : ''}`;
       const [fabMenuOpen, setFabMenuOpen] = useState(false);
       const [headerMenuOpen, setHeaderMenuOpen] = useState(false);
       const [searchQuery, setSearchQuery] = useState('');
-      const [filterStatus, setFilterStatus] = useState('All');
+      const [filterStatus, setFilterStatus] = useState('Active');
       const [pName, setPName] = useState('');
       const [pMobile, setPMobile] = useState('');
       const [direction, setDirection] = useState('Lena Hai');
@@ -4558,6 +4723,10 @@ ${txLines}` : ''}`;
 
       const totalToReceive = appData.udhar.filter(u => u.Direction === 'Lena Hai' && u.Status !== 'Settled').reduce((s, u) => s + Number(u.Net_Balance), 0);
       const totalToPay = appData.udhar.filter(u => u.Direction === 'Dena Hai' && u.Status !== 'Settled').reduce((s, u) => s + Number(u.Net_Balance), 0);
+      const activeUdharCount = appData.udhar.filter(u => u.Status !== 'Settled').length;
+      const closedUdharCount = appData.udhar.filter(u => u.Status === 'Settled').length;
+      const lentCount = appData.udhar.filter(u => u.Direction === 'Lena Hai' && u.Status !== 'Settled').length;
+      const borrowedCount = appData.udhar.filter(u => u.Direction === 'Dena Hai' && u.Status !== 'Settled').length;
       const selectedPerson = appData.udhar.find(u => u.Person_ID === selectedPersonId);
 
       const applyWalletDelta = (accountsList, accId, delta) => {
@@ -4575,6 +4744,7 @@ ${txLines}` : ''}`;
         const q = searchQuery.trim().toLowerCase();
         return appData.udhar
           .filter(u => {
+            if (filterStatus === 'Active' && u.Status === 'Settled') return false;
             if (filterStatus === 'Settled' && u.Status !== 'Settled') return false;
             if (filterStatus === 'Lena Hai' && (u.Direction !== 'Lena Hai' || u.Status === 'Settled')) return false;
             if (filterStatus === 'Dena Hai' && (u.Direction !== 'Dena Hai' || u.Status === 'Settled')) return false;
@@ -4921,71 +5091,86 @@ ${txLines}` : ''}`;
       };
 
       return (
-        <div className="space-y-3.5">
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => setFilterStatus(prev => prev === 'Lena Hai' ? 'All' : 'Lena Hai')}
-              className={`text-left rounded-3xl p-4 border shadow-2xs transition active:scale-[0.98] ${
-                filterStatus === 'Lena Hai'
-                  ? 'bg-emerald-600 border-emerald-600 text-white ring-2 ring-emerald-400'
-                  : 'bg-white border-slate-200/80 text-slate-900'
-              }`}
-            >
-              <p className={`text-[11px] font-semibold uppercase ${filterStatus === 'Lena Hai' ? 'text-emerald-100' : 'text-emerald-600'}`}>
-                I Lent (To Receive)
-              </p>
-              <p className="text-xl font-bold mt-1">{formatINR(totalToReceive)}</p>
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterStatus(prev => prev === 'Dena Hai' ? 'All' : 'Dena Hai')}
-              className={`text-left rounded-3xl p-4 border shadow-2xs transition active:scale-[0.98] ${
-                filterStatus === 'Dena Hai'
-                  ? 'bg-rose-600 border-rose-600 text-white ring-2 ring-rose-400'
-                  : 'bg-white border-slate-200/80 text-slate-900'
-              }`}
-            >
-              <p className={`text-[11px] font-semibold uppercase ${filterStatus === 'Dena Hai' ? 'text-rose-100' : 'text-rose-600'}`}>
-                I Borrowed (To Pay)
-              </p>
-              <p className="text-xl font-bold mt-1">{formatINR(totalToPay)}</p>
-            </button>
-          </div>
+        <div className="space-y-4">
+          <div className="sticky top-[44px] z-10 bg-[#F2F2F7]/95 backdrop-blur-xl pt-1 pb-2.5 -mx-2.5 px-2.5 space-y-2.5 border-b border-slate-200/70">
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setFilterStatus(prev => prev === 'Lena Hai' ? 'Active' : 'Lena Hai')}
+                className={`text-left rounded-2xl p-3.5 border transition-all ${
+                  filterStatus === 'Lena Hai'
+                    ? 'bg-emerald-600 border-emerald-600 text-white ring-2 ring-emerald-400 shadow-md'
+                    : 'bg-white border-slate-200/90 text-slate-900'
+                }`}
+              >
+                <span className={`text-[10px] font-bold uppercase ${filterStatus === 'Lena Hai' ? 'text-emerald-100' : 'text-emerald-600'}`}>
+                  I Lent (To Receive)
+                </span>
+                <p className="text-xl font-extrabold mt-1">{formatINR(totalToReceive)}</p>
+                <p className="text-[10px] mt-1 opacity-75">{lentCount} {lentCount === 1 ? 'account' : 'accounts'}</p>
+              </button>
 
-          <div className="space-y-2">
-            <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search name or mobile..."
-                className="w-full bg-white border border-slate-200/80 rounded-2xl pl-9 pr-4 py-2.5 text-xs font-medium focus:outline-none focus:border-indigo-500"
-              />
+              <button
+                type="button"
+                onClick={() => setFilterStatus(prev => prev === 'Dena Hai' ? 'Active' : 'Dena Hai')}
+                className={`text-left rounded-2xl p-3.5 border transition-all ${
+                  filterStatus === 'Dena Hai'
+                    ? 'bg-rose-600 border-rose-600 text-white ring-2 ring-rose-400 shadow-md'
+                    : 'bg-white border-slate-200/90 text-slate-900'
+                }`}
+              >
+                <span className={`text-[10px] font-bold uppercase ${filterStatus === 'Dena Hai' ? 'text-rose-100' : 'text-rose-600'}`}>
+                  I Borrowed (To Pay)
+                </span>
+                <p className="text-xl font-extrabold mt-1">{formatINR(totalToPay)}</p>
+                <p className="text-[10px] mt-1 opacity-75">{borrowedCount} {borrowedCount === 1 ? 'account' : 'accounts'}</p>
+              </button>
             </div>
-            <div className="flex items-center gap-1.5">
-              {[
-                { id: 'All', label: 'All' },
-                { id: 'Settled', label: 'Settled' },
-              ].map(f => (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setFilterStatus(f.id)}
-                  className={`px-4 py-1.5 rounded-full text-[11px] font-bold shrink-0 transition ${
-                    filterStatus === f.id ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600'
-                  }`}
-                >
-                  {f.label}
-                </button>
-              ))}
-            </div>
-          </div>
 
-          <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Active Accounts ({filteredUdhar.length})</h3>
-            <button onClick={() => { setPName(''); setPMobile(''); setAmt(''); setNote(''); setEntryDate(TODAY); setDueDate(addDays(7)); setUpdateWallet(true); setModalMode('new'); }} className="bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-2xl">+ New Entry</button>
+            <div className="grid grid-cols-2 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-2xs">
+              <button
+                type="button"
+                onClick={() => setFilterStatus('Active')}
+                className={`py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 ${
+                  filterStatus === 'Active'
+                    ? 'bg-gradient-to-r from-indigo-600 to-indigo-500 text-white shadow-sm'
+                    : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                <span className={`w-2 h-2 rounded-full ${filterStatus === 'Active' ? 'bg-emerald-300' : 'bg-indigo-500'}`} />
+                <span>Active</span>
+                <span className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-full leading-none ${
+                  filterStatus === 'Active' ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-700'
+                }`}>
+                  {activeUdharCount}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setFilterStatus('Settled')}
+                className={`py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 ${
+                  filterStatus === 'Settled'
+                    ? 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white shadow-sm'
+                    : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                <CheckCircle2 className={`w-3.5 h-3.5 ${filterStatus === 'Settled' ? 'text-white' : 'text-emerald-600'}`} />
+                <span>Closed</span>
+                <span className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-full leading-none ${
+                  filterStatus === 'Settled' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-700'
+                }`}>
+                  {closedUdharCount}
+                </span>
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <h2 className="font-bold text-sm text-slate-900">
+                {filterStatus === 'Settled' ? 'Closed Ledger Accounts' : filterStatus === 'Lena Hai' ? 'I Lent Accounts' : filterStatus === 'Dena Hai' ? 'I Borrowed Accounts' : 'Active Ledger Accounts'}
+              </h2>
+              <button onClick={() => { setPName(''); setPMobile(''); setAmt(''); setNote(''); setEntryDate(TODAY); setDueDate(addDays(7)); setUpdateWallet(true); setModalMode('new'); }} className="bg-indigo-600 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">+ New Entry</button>
+            </div>
           </div>
 
           <div className="bg-white rounded-3xl border border-slate-200/80 shadow-2xs divide-y divide-slate-100 overflow-hidden">
@@ -5339,17 +5524,88 @@ ${txLines}` : ''}`;
 
     function BillActionModal({ modal, appData, setAppData, onClose, showToast, askDeleteConfirm }) {
       const [viewMode, setViewMode] = useState(modal.mode);
-      const bill = modal.bill;
+      const liveBill = modal.bill
+        ? (appData.bills.find(b => b.Bill_ID === modal.bill.Bill_ID) || modal.bill)
+        : null;
+      const bill = liveBill;
+
+      const defaultAccId = appData.accounts.find(a => a.Is_Default)?.Account_ID || appData.accounts[0]?.Account_ID || '';
+
       const [billName, setBillName] = useState(bill?.Bill_Name || '');
       const [category, setCategory] = useState(bill?.Category || 'Bills & Utilities');
+      const [subCategory, setSubCategory] = useState(bill?.Sub_Category || '');
       const [amount, setAmount] = useState(bill ? String(bill.Amount) : '');
       const [dueDate, setDueDate] = useState(bill?.Due_Date || addDays(5));
       const [frequency, setFrequency] = useState(bill?.Frequency || 'Monthly');
       const [durationType, setDurationType] = useState(bill?.Duration_Type || 'Ongoing');
       const [totalCounts, setTotalCounts] = useState(bill?.Total_Counts || '');
       const [paidCounts, setPaidCounts] = useState(bill?.Paid_Counts || 0);
+      const [paymentMode, setPaymentMode] = useState(bill?.Payment_Mode || 'Manual');
+      const [memberName, setMemberName] = useState(bill?.Member_Name || 'Common');
+      const [consumerNo, setConsumerNo] = useState(bill?.Consumer_No || '');
+      const [notes, setNotes] = useState(bill?.Notes || '');
       const [payAmount, setPayAmount] = useState(bill ? String(bill.Amount) : '');
-      const [payAccount, setPayAccount] = useState(bill?.Account_ID || appData.accounts[0]?.Account_ID || '');
+      const [payAccount, setPayAccount] = useState(bill?.Account_ID || defaultAccId);
+      const [payDate, setPayDate] = useState(TODAY);
+      const [payNote, setPayNote] = useState(bill?.Notes || '');
+      const [isFinalSettlement, setIsFinalSettlement] = useState(false);
+
+      // Interactive Bottom-Sheet Pickers (matching AddTransactionModal UX)
+      const [billPicker, setBillPicker] = useState(null); // null | 'category' | 'account' | 'member'
+      const [expandedCat, setExpandedCat] = useState(bill?.Category || '');
+
+      // Payment History filters (for Detail view)
+      const [histRange, setHistRange] = useState('All'); // All | Year | 6M | Custom
+      const [histFrom, setHistFrom] = useState('');
+      const [histTo, setHistTo] = useState(TODAY);
+      const [histAccFilter, setHistAccFilter] = useState('All');
+      const [histSort, setHistSort] = useState('Newest');
+
+      const billHistoryAll = useMemo(() => {
+        if (!bill) return [];
+        return appData.transactions.filter(t =>
+          t.Tx_Type === 'Expense' && (
+            (t.Bill_ID && t.Bill_ID === bill.Bill_ID) ||
+            (!t.Bill_ID && t.Title === bill.Bill_Name)
+          )
+        );
+      }, [appData.transactions, bill]);
+
+      const filteredBillHistory = useMemo(() => {
+        const curYear = TODAY.slice(0, 4);
+        const sixMonthsAgo = subDays(183);
+        return billHistoryAll
+          .filter(t => {
+            if (histAccFilter !== 'All' && t.Account_ID !== histAccFilter) return false;
+            if (histRange === 'Year' && !(t.Date || '').startsWith(curYear)) return false;
+            if (histRange === '6M' && (t.Date || '') < sixMonthsAgo) return false;
+            if (histRange === 'Custom') {
+              if (histFrom && (t.Date || '') < histFrom) return false;
+              if (histTo && (t.Date || '') > histTo) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => {
+            if (histSort === 'Oldest') return (a.Date || '').localeCompare(b.Date || '');
+            if (histSort === 'High') return Number(b.Amount || 0) - Number(a.Amount || 0);
+            if (histSort === 'Low') return Number(a.Amount || 0) - Number(b.Amount || 0);
+            return (b.Date || '').localeCompare(a.Date || '');
+          });
+      }, [billHistoryAll, histRange, histFrom, histTo, histAccFilter, histSort]);
+
+      const filteredHistTotal = useMemo(
+        () => filteredBillHistory.reduce((s, t) => s + Number(t.Amount || 0), 0),
+        [filteredBillHistory]
+      );
+
+      const copyText = (val) => {
+        if (!val) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(String(val)).then(() => showToast(`Copied: ${val}`)).catch(() => showToast(`Consumer No: ${val}`));
+        } else {
+          showToast(`Consumer No: ${val}`);
+        }
+      };
 
       const handleSaveBill = (e) => {
         e.preventDefault();
@@ -5359,6 +5615,7 @@ ${txLines}` : ''}`;
           Bill_ID: viewMode === 'edit' && bill ? bill.Bill_ID : 'bill_' + Date.now(),
           Bill_Name: billName.trim(),
           Category: category,
+          Sub_Category: subCategory,
           Amount: numAmt,
           Due_Date: dueDate,
           Frequency: frequency,
@@ -5366,168 +5623,720 @@ ${txLines}` : ''}`;
           Total_Counts: durationType === 'By Count' ? (Number(totalCounts) || 12) : 0,
           Paid_Counts: durationType === 'By Count' ? (Number(paidCounts) || 0) : 0,
           Account_ID: payAccount,
-          Status: 'Unpaid'
+          Member_Name: memberName || 'Common',
+          Payment_Mode: paymentMode || 'Manual',
+          Consumer_No: consumerNo.trim(),
+          Notes: notes.trim(),
+          Status: viewMode === 'edit' && bill ? (bill.Status || 'Unpaid') : 'Unpaid'
         };
         setAppData(prev => ({
           ...prev,
           bills: viewMode === 'edit' && bill ? prev.bills.map(b => b.Bill_ID === bill.Bill_ID ? newBill : b) : [newBill, ...prev.bills]
         }));
-        showToast('Bill saved');
+        showToast(viewMode === 'edit' ? 'Bill updated' : 'Bill saved');
         onClose();
       };
 
       const handlePay = (e) => {
         e.preventDefault();
         const paidAmt = Number(payAmount) || 0;
+        if (paidAmt <= 0) return showToast('Enter a valid amount', 'error');
         const nextDue = advanceBillDate(bill.Due_Date, bill.Frequency);
         const newPaidCount = (Number(bill.Paid_Counts) || 0) + 1;
-        const isCompleted = bill.Duration_Type === 'By Count' && Number(bill.Total_Counts) > 0 && newPaidCount >= Number(bill.Total_Counts);
+        const isCompleted = isFinalSettlement || (bill.Duration_Type === 'By Count' && Number(bill.Total_Counts) > 0 && newPaidCount >= Number(bill.Total_Counts));
 
         const paymentTx = {
           Tx_ID: 'tx_' + Date.now(),
-          Date: TODAY,
+          Date: payDate || TODAY,
           Tx_Type: 'Expense',
           Amount: paidAmt,
           Account_ID: payAccount,
-          Member_Name: 'Common',
+          Member_Name: bill.Member_Name || 'Common',
           Category: bill.Category || 'Bills & Utilities',
-          Title: bill.Bill_Name
+          Sub_Category: bill.Sub_Category || '',
+          Bill_ID: bill.Bill_ID,
+          Title: isFinalSettlement ? `${bill.Bill_Name} (Final Settlement)` : bill.Bill_Name,
+          Notes: payNote.trim() || (bill.Consumer_No ? `ID: ${bill.Consumer_No}` : '')
         };
         setAppData(prev => ({
           ...prev,
           accounts: prev.accounts.map(a => {
             if (a.Account_ID === payAccount) {
               const delta = a.Account_Type === 'Credit Card' ? paidAmt : -paidAmt;
-              return { ...a, Balance: Number(a.Balance) + delta };
+              return { ...a, Balance: Math.round((Number(a.Balance) + delta) * 100) / 100 };
             }
             return a;
           }),
           transactions: [paymentTx, ...prev.transactions],
           bills: prev.bills.map(b => b.Bill_ID === bill.Bill_ID ? {
             ...b,
-            Amount: paidAmt,
-            Due_Date: nextDue,
-            Paid_Counts: newPaidCount,
+            Amount: isFinalSettlement ? b.Amount : paidAmt,
+            Due_Date: isCompleted ? b.Due_Date : nextDue,
+            Paid_Counts: isFinalSettlement && b.Duration_Type === 'By Count' && Number(b.Total_Counts) > 0 ? Number(b.Total_Counts) : newPaidCount,
             Status: isCompleted ? 'Completed' : 'Unpaid'
           } : b)
         }));
-        showToast(`Paid ${formatINR(paidAmt)}`);
+        showToast(isFinalSettlement ? `Final settlement ${formatINR(paidAmt)} paid & bill completed!` : `Paid ${formatINR(paidAmt)}`);
         onClose();
       };
 
-      return (
-        <div className="fixed inset-0 bg-slate-900/50 z-50 flex items-end sm:items-center justify-center">
-          <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto">
-            <div className="flex justify-between items-center">
-              <h3 className="font-bold text-base">
-                {viewMode === 'pay' ? `Pay: ${bill?.Bill_Name}` : viewMode === 'detail' ? bill?.Bill_Name : viewMode === 'edit' ? 'Edit Bill' : 'New Scheduled Bill'}
-              </h3>
-              <button onClick={onClose} className="p-1.5 bg-slate-100 rounded-full"><X className="w-4 h-4" /></button>
-            </div>
+      const handleSkipCycle = () => {
+        if (!bill) return;
+        const nextDue = advanceBillDate(bill.Due_Date, bill.Frequency);
+        askDeleteConfirm({
+          title: 'Skip This Bill Cycle?',
+          itemLabel: `${bill.Bill_Name} • Due ${formatDateDDMMYY(bill.Due_Date)}`,
+          impacts: [
+            `Bina paise kate is bill ki agali due date ${formatDateDDMMYY(nextDue)} par badh jayegi.`,
+            'Aapke kisi bhi account se koi balance nahi katega.'
+          ],
+          confirmLabel: 'Yes, Skip Cycle',
+          onConfirm: () => {
+            setAppData(prev => ({
+              ...prev,
+              bills: prev.bills.map(b => b.Bill_ID === bill.Bill_ID ? { ...b, Due_Date: nextDue } : b)
+            }));
+            showToast(`Skipped! Next due: ${formatDateDDMMYY(nextDue)}`);
+          }
+        });
+      };
 
-            {viewMode === 'detail' && bill ? (
-              <div className="space-y-4">
-                <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-2 text-xs">
-                  <div className="flex justify-between"><span className="text-slate-400">Amount</span><span className="font-extrabold text-slate-900 text-sm">{formatINR(bill.Amount)}</span></div>
-                  <div className="flex justify-between"><span className="text-slate-400">Next Due Date</span><span className="font-bold text-slate-800">{formatDateDDMMYY(bill.Due_Date)}</span></div>
-                  <div className="flex justify-between"><span className="text-slate-400">Frequency</span><span className="font-bold text-slate-800">{bill.Frequency}</span></div>
-                  {bill.Duration_Type === 'By Count' && (
-                    <div className="flex justify-between"><span className="text-slate-400">EMI Progress</span><span className="font-bold text-indigo-700">{bill.Paid_Counts || 0} / {bill.Total_Counts} Paid</span></div>
-                  )}
-                </div>
-                <div className="grid grid-cols-3 gap-2">
-                  <button type="button" onClick={() => setViewMode('pay')} className="py-2.5 bg-emerald-600 text-white font-bold text-xs rounded-2xl">Pay Now</button>
-                  <button type="button" onClick={() => setViewMode('edit')} className="py-2.5 bg-slate-100 text-slate-800 font-bold text-xs rounded-2xl">Edit</button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      askDeleteConfirm({
-                        title: 'Delete Scheduled Bill?',
-                        itemLabel: `${bill.Bill_Name} • ${formatINR(bill.Amount)}`,
-                        impacts: [
-                          'Yeh bill/EMI upcoming list se hat jayega aur Pending Bills / Safe to Spend me count nahi hoga.',
-                          'Is bill ki purani paid transactions aur account balance bilkul safe rahenge.'
-                        ],
-                        confirmLabel: 'Delete Bill',
-                        onConfirm: () => {
-                          setAppData(prev => ({ ...prev, bills: prev.bills.filter(b => b.Bill_ID !== bill.Bill_ID) }));
-                          showToast('Bill deleted');
-                          onClose();
-                        }
-                      });
-                    }}
-                    className="py-2.5 bg-rose-50 text-rose-600 font-bold text-xs rounded-2xl"
-                  >
-                    Delete
-                  </button>
-                </div>
-              </div>
-            ) : viewMode === 'pay' ? (
-              <form onSubmit={handlePay} className="space-y-3">
-                <input type="number" required value={payAmount} onChange={(e) => setPayAmount(e.target.value)} className="w-full text-2xl font-bold bg-slate-50 border rounded-2xl px-4 py-2.5" />
-                <select value={payAccount} onChange={(e) => setPayAccount(e.target.value)} className="w-full bg-slate-50 border rounded-2xl px-3.5 py-2.5 text-xs font-semibold">
-                  {appData.accounts.map(a => <option key={a.Account_ID} value={a.Account_ID}>{a.Account_Name} ({formatINRDecimal(a.Balance)})</option>)}
-                </select>
-                <button type="submit" className="w-full py-3.5 bg-emerald-600 text-white font-semibold rounded-2xl text-sm">Confirm Payment</button>
-              </form>
-            ) : (
-              <form onSubmit={handleSaveBill} className="space-y-3">
-                <input type="text" required value={billName} onChange={(e) => setBillName(e.target.value)} placeholder="Bill / EMI Name" className="w-full bg-slate-50 border rounded-2xl px-3.5 py-2.5 text-sm" />
-                <div className="grid grid-cols-2 gap-2">
-                  <input type="number" required value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Amount (₹)" className="bg-slate-50 border rounded-2xl px-3.5 py-2.5 text-sm font-bold" />
-                  <select value={frequency} onChange={(e) => setFrequency(e.target.value)} className="bg-slate-50 border rounded-2xl px-3 py-2.5 text-xs font-semibold">
-                    {['Monthly', 'Quarterly', 'Half-Yearly', 'Yearly'].map(f => <option key={f} value={f}>{f}</option>)}
-                  </select>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <select value={category} onChange={(e) => setCategory(e.target.value)} className="bg-slate-50 border rounded-2xl px-3 py-2 text-xs font-semibold">
-                    {appData.settings.expenseCategories.map(c => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                  <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="bg-slate-50 border rounded-2xl px-3 py-2 text-xs font-semibold" />
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  {['Ongoing', 'By Count'].map(dt => (
-                    <button key={dt} type="button" onClick={() => setDurationType(dt)} className={`py-2 rounded-xl text-xs font-bold border ${durationType === dt ? 'bg-slate-900 text-white' : 'bg-slate-50 text-slate-600'}`}>
-                      {dt === 'By Count' ? 'Fixed EMI Count' : 'Ongoing Bill'}
-                    </button>
-                  ))}
-                </div>
-                {durationType === 'By Count' && (
-                  <div className="grid grid-cols-2 gap-2">
-                    <input type="number" value={paidCounts} onChange={(e) => setPaidCounts(e.target.value)} placeholder="Paid EMIs (e.g. 12)" className="bg-slate-50 border rounded-xl px-3 py-2 text-xs font-bold" />
-                    <input type="number" value={totalCounts} onChange={(e) => setTotalCounts(e.target.value)} placeholder="Total EMIs (e.g. 60)" className="bg-slate-50 border rounded-xl px-3 py-2 text-xs font-bold" />
+      const handleToggleComplete = () => {
+        if (!bill) return;
+        const currentlyDone = bill.Status === 'Completed';
+        if (currentlyDone) {
+          setAppData(prev => ({
+            ...prev,
+            bills: prev.bills.map(b => b.Bill_ID === bill.Bill_ID ? { ...b, Status: 'Unpaid' } : b)
+          }));
+          showToast(`"${bill.Bill_Name}" reopened as Active`);
+          return;
+        }
+        askDeleteConfirm({
+          title: 'Mark Bill Complete / Close?',
+          itemLabel: `${bill.Bill_Name} • ${formatINR(bill.Amount)}`,
+          impacts: [
+            'Yeh bill Completed tab me chala jayega aur iska agla due reminder nahi aayega.',
+            'Is bill ki poori Payment History aur purane transactions bilkul safe rahenge (baad me Reopen bhi kar sakte hain).'
+          ],
+          confirmLabel: 'Mark Complete',
+          onConfirm: () => {
+            setAppData(prev => ({
+              ...prev,
+              bills: prev.bills.map(b => b.Bill_ID === bill.Bill_ID ? { ...b, Status: 'Completed' } : b)
+            }));
+            showToast(`"${bill.Bill_Name}" marked Completed`);
+          }
+        });
+      };
+
+      const selectedPayAccObj = appData.accounts.find(a => a.Account_ID === payAccount);
+      const selectedBillAccObj = appData.accounts.find(a => a.Account_ID === bill?.Account_ID);
+      const selectedCatMeta = getCategoryMeta(category, appData.settings.categoryMeta);
+      const SelectedCatIcon = subCategory
+        ? getSubCategoryIcon(subCategory, category, appData.settings.categoryMeta)
+        : selectedCatMeta.IconComp;
+      const billCatMeta = getCategoryMeta(bill?.Category || 'Bills & Utilities', appData.settings.categoryMeta);
+      const BillCatIcon = bill?.Sub_Category
+        ? getSubCategoryIcon(bill.Sub_Category, bill.Category, appData.settings.categoryMeta)
+        : billCatMeta.IconComp;
+
+      return (
+        <div className="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center">
+          <div className="bg-[#F2F2F7] w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92dvh] flex flex-col overflow-hidden">
+            {/* STICKY MODAL HEADER */}
+            <div className="bg-white px-4 py-3.5 border-b border-slate-200/80 flex items-center justify-between gap-2 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                {viewMode === 'detail' && bill ? (
+                  <div className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${billCatMeta.colorObj.bg} ${billCatMeta.colorObj.text}`}>
+                    <BillCatIcon className="w-4 h-4" />
+                  </div>
+                ) : (
+                  <div className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${viewMode === 'pay' ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'}`}>
+                    <CalendarClock className="w-4 h-4" />
                   </div>
                 )}
-                <button type="submit" className="w-full py-3.5 bg-indigo-600 text-white font-semibold rounded-2xl text-sm">
-                  {viewMode === 'edit' ? 'Update Bill' : 'Save Bill'}
-                </button>
-                {viewMode === 'edit' && bill && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      askDeleteConfirm({
-                        title: 'Delete Scheduled Bill?',
-                        itemLabel: `${bill.Bill_Name} • ${formatINR(bill.Amount)}`,
-                        impacts: [
-                          'Yeh bill/EMI upcoming list se hat jayega aur Pending Bills / Safe to Spend me count nahi hoga.',
-                          'Is bill ki purani paid transactions aur account balance bilkul safe rahenge.'
-                        ],
-                        confirmLabel: 'Delete Bill',
-                        onConfirm: () => {
-                          setAppData(prev => ({ ...prev, bills: prev.bills.filter(b => b.Bill_ID !== bill.Bill_ID) }));
-                          showToast('Bill deleted');
-                          onClose();
-                        }
-                      });
-                    }}
-                    className="w-full py-2.5 bg-rose-50 text-rose-600 border border-rose-200 font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" /> Delete Bill
+                <div className="min-w-0">
+                  <h3 className="font-extrabold text-sm text-slate-900 truncate">
+                    {viewMode === 'pay' ? `Pay: ${bill?.Bill_Name}` : viewMode === 'detail' ? bill?.Bill_Name : viewMode === 'edit' ? 'Edit Scheduled Bill' : 'New Scheduled Bill'}
+                  </h3>
+                  {viewMode === 'detail' && bill ? (
+                    <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                      <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${bill.Status === 'Completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}`}>
+                        {bill.Status === 'Completed' ? 'Completed' : 'Active'}
+                      </span>
+                      <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${bill.Payment_Mode === 'Auto-Pay' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>
+                        {bill.Payment_Mode === 'Auto-Pay' ? 'Auto-Pay' : 'Manual'}
+                      </span>
+                      <span className="text-[10px] text-slate-400">{bill.Frequency}</span>
+                    </div>
+                  ) : (
+                    <p className="text-[10px] text-slate-400">
+                      {viewMode === 'pay' ? 'Confirm payment & auto-update next due date' : 'Set amount, account, category & schedule'}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <button type="button" onClick={onClose} className="p-2 bg-slate-100 hover:bg-slate-200 rounded-full text-slate-600 shrink-0">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* SCROLLABLE BODY */}
+            <div className="flex-1 overflow-y-auto p-4 pb-8 safe-pb space-y-3.5">
+              {viewMode === 'detail' && bill ? (
+                <>
+                  {/* HERO SUMMARY CARD */}
+                  <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white rounded-3xl p-4 shadow-md space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-300">Bill Amount</p>
+                        <p className="text-3xl font-extrabold mt-0.5">{formatINR(bill.Amount)}</p>
+                        <p className="text-[11px] text-slate-300 mt-0.5">
+                          {bill.Status === 'Completed' ? 'Bill Closed' : `Next Due: ${formatDateDDMMYY(bill.Due_Date)}`}
+                        </p>
+                      </div>
+                      {bill.Duration_Type === 'By Count' && (
+                        <div className="bg-white/10 border border-white/15 rounded-2xl px-3 py-2 text-right">
+                          <span className="text-[9px] uppercase text-slate-300 block">EMI Progress</span>
+                          <span className="text-xs font-extrabold text-emerald-300">{bill.Paid_Counts || 0} / {bill.Total_Counts}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-1.5 pt-2.5 border-t border-white/10 text-[10px]">
+                      <div className="bg-white/5 rounded-xl px-2.5 py-1.5">
+                        <span className="text-slate-400 block">Category</span>
+                        <span className="font-bold text-white truncate block mt-0.5">{bill.Sub_Category || bill.Category}</span>
+                      </div>
+                      <div className="bg-white/5 rounded-xl px-2.5 py-1.5">
+                        <span className="text-slate-400 block">Account</span>
+                        <span className="font-bold text-white truncate block mt-0.5">{selectedBillAccObj?.Account_Name || 'Any'}</span>
+                      </div>
+                      <div className="bg-white/5 rounded-xl px-2.5 py-1.5">
+                        <span className="text-slate-400 block">Member</span>
+                        <span className="font-bold text-white truncate block mt-0.5">{bill.Member_Name || 'Common'}</span>
+                      </div>
+                    </div>
+
+                    {bill.Consumer_No && (
+                      <div className="flex items-center justify-between gap-2 bg-white/10 border border-white/15 rounded-xl px-3 py-2 text-xs">
+                        <div className="min-w-0">
+                          <span className="text-[9px] uppercase text-slate-300 block">Consumer / Account ID</span>
+                          <span className="font-mono font-bold text-white truncate block">{bill.Consumer_No}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => copyText(bill.Consumer_No)}
+                          className="px-2.5 py-1.5 bg-white text-slate-900 rounded-xl text-[10px] font-extrabold inline-flex items-center gap-1 shrink-0"
+                        >
+                          <CopyIcon className="w-3 h-3" /> Copy
+                        </button>
+                      </div>
+                    )}
+                    {bill.Notes && (
+                      <p className="text-[11px] text-slate-300 bg-white/5 rounded-xl px-3 py-2 border border-white/10">
+                        {bill.Notes}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* ACTION BUTTONS */}
+                  <div className="grid grid-cols-2 gap-2">
+                    {bill.Status !== 'Completed' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPayAmount(String(bill.Amount));
+                          setPayAccount(bill.Account_ID || defaultAccId);
+                          setPayDate(TODAY);
+                          setPayNote(bill.Notes || '');
+                          setIsFinalSettlement(false);
+                          setViewMode('pay');
+                        }}
+                        className="py-2.5 bg-emerald-600 text-white font-bold text-xs rounded-2xl shadow-xs"
+                      >
+                        Pay Now
+                      </button>
+                    )}
+                    {bill.Status !== 'Completed' && (
+                      <button
+                        type="button"
+                        onClick={handleSkipCycle}
+                        className="py-2.5 bg-amber-50 text-amber-800 border border-amber-200 font-bold text-xs rounded-2xl"
+                      >
+                        Skip This Cycle
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={handleToggleComplete}
+                      className={`py-2.5 font-bold text-xs rounded-2xl border ${
+                        bill.Status === 'Completed'
+                          ? 'bg-indigo-600 text-white border-indigo-600'
+                          : 'bg-slate-900 text-white border-slate-900'
+                      }`}
+                    >
+                      {bill.Status === 'Completed' ? 'Reopen Bill' : 'Mark Complete'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('edit')}
+                      className="py-2.5 bg-white text-slate-800 border border-slate-200 font-bold text-xs rounded-2xl"
+                    >
+                      Edit Bill
+                    </button>
+                  </div>
+
+                  {/* FULL PAYMENT HISTORY WITH FILTERS */}
+                  <div className="bg-white rounded-3xl p-3.5 border border-slate-200/80 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                        Payment History ({filteredBillHistory.length})
+                      </p>
+                      <span className="text-xs font-extrabold text-slate-900">
+                        Total: {formatINR(filteredHistTotal)}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+                      {[
+                        { id: 'All', label: 'All Time' },
+                        { id: 'Year', label: 'This Year' },
+                        { id: '6M', label: 'Last 6M' },
+                        { id: 'Custom', label: 'Custom' },
+                      ].map(r => (
+                        <button
+                          key={r.id}
+                          type="button"
+                          onClick={() => setHistRange(r.id)}
+                          className={`px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 border transition ${
+                            histRange === r.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-600 border-slate-200'
+                          }`}
+                        >
+                          {r.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {histRange === 'Custom' && (
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="text-[9px] font-bold uppercase text-slate-400">From</label>
+                          <input type="date" value={histFrom} onChange={(e) => setHistFrom(e.target.value)} className="w-full bg-slate-50 border rounded-xl px-2.5 py-1.5 text-[11px] font-semibold mt-0.5" />
+                        </div>
+                        <div>
+                          <label className="text-[9px] font-bold uppercase text-slate-400">To</label>
+                          <input type="date" value={histTo} onChange={(e) => setHistTo(e.target.value)} className="w-full bg-slate-50 border rounded-xl px-2.5 py-1.5 text-[11px] font-semibold mt-0.5" />
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <select value={histAccFilter} onChange={(e) => setHistAccFilter(e.target.value)} className="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-[10px] font-semibold text-slate-700">
+                        <option value="All">All Accounts</option>
+                        {appData.accounts.map(a => <option key={a.Account_ID} value={a.Account_ID}>{a.Account_Name}</option>)}
+                      </select>
+                      <select value={histSort} onChange={(e) => setHistSort(e.target.value)} className="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-[10px] font-semibold text-slate-700">
+                        <option value="Newest">Newest First</option>
+                        <option value="Oldest">Oldest First</option>
+                        <option value="High">Amount: High → Low</option>
+                        <option value="Low">Amount: Low → High</option>
+                      </select>
+                    </div>
+
+                    <div className="bg-slate-50 rounded-2xl border border-slate-200/80 divide-y divide-slate-200/60 max-h-56 overflow-y-auto">
+                      {filteredBillHistory.length === 0 ? (
+                        <p className="text-[11px] text-slate-400 text-center py-5">No payments found for this filter.</p>
+                      ) : filteredBillHistory.map(tx => {
+                        const acc = appData.accounts.find(a => a.Account_ID === tx.Account_ID);
+                        return (
+                          <div key={tx.Tx_ID} className="p-3 flex items-center justify-between gap-2 text-xs">
+                            <div className="min-w-0">
+                              <p className="font-bold text-slate-900 truncate">{formatDateDDMMYY(tx.Date)} • {acc?.Account_Name || 'Account'}</p>
+                              <p className="text-[10px] text-slate-500 truncate mt-0.5">
+                                {tx.Member_Name || 'Common'}{tx.Notes ? ` • ${tx.Notes}` : ''}
+                              </p>
+                            </div>
+                            <span className="font-extrabold text-rose-600 shrink-0">-{formatINR(tx.Amount)}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </>
+              ) : viewMode === 'pay' ? (
+                <form onSubmit={handlePay} className="space-y-3">
+                  <div className="bg-white rounded-3xl p-4 border border-slate-200/80 space-y-3">
+                    <div>
+                      <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Payment Amount (₹)</label>
+                      <input type="number" required autoFocus value={payAmount} onChange={(e) => setPayAmount(e.target.value)} className="w-full text-3xl font-extrabold text-slate-900 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 mt-1 focus:outline-none focus:border-emerald-500" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setBillPicker('account')}
+                        className="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/90 text-left hover:bg-slate-100 transition"
+                      >
+                        <span className="text-[9px] font-bold uppercase text-slate-400 block">Pay From Account</span>
+                        <span className="text-xs font-extrabold text-slate-900 truncate block mt-0.5">{selectedPayAccObj?.Account_Name || 'Select'}</span>
+                        <span className="text-[10px] text-slate-500 block">{selectedPayAccObj ? formatINRDecimal(selectedPayAccObj.Balance) : ''}</span>
+                      </button>
+                      <div className="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/90">
+                        <label className="text-[9px] font-bold uppercase text-slate-400 block">Payment Date</label>
+                        <input type="date" value={payDate} onChange={(e) => setPayDate(e.target.value)} className="w-full bg-transparent text-xs font-extrabold text-slate-900 mt-1 focus:outline-none" />
+                      </div>
+                    </div>
+                    <input type="text" value={payNote} onChange={(e) => setPayNote(e.target.value)} placeholder="Payment note / Ref No. (optional)" className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-medium focus:outline-none focus:border-indigo-500" />
+                  </div>
+
+                  <label className="flex items-center justify-between gap-2 bg-purple-50 border border-purple-200/80 rounded-2xl px-4 py-3 cursor-pointer">
+                    <div className="min-w-0">
+                      <span className="text-xs font-bold text-purple-950 block">Final Payment & Complete (One-Shot)</span>
+                      <span className="text-[10px] text-purple-700 block">Loan foreclosure ya aakhiri payment ke baad bill close kar dega</span>
+                    </div>
+                    <input type="checkbox" checked={isFinalSettlement} onChange={(e) => setIsFinalSettlement(e.target.checked)} className="w-5 h-5 accent-purple-600 shrink-0" />
+                  </label>
+
+                  <button type="submit" className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-sm shadow-md">
+                    {isFinalSettlement ? 'Confirm Final Settlement & Complete' : 'Confirm Payment'}
                   </button>
-                )}
-              </form>
-            )}
+                </form>
+              ) : (
+                <form onSubmit={handleSaveBill} className="space-y-3">
+                  {/* 1. NAME & AMOUNT CARD */}
+                  <div className="bg-white rounded-3xl p-3.5 border border-slate-200/80 space-y-2.5">
+                    <input
+                      type="text"
+                      required
+                      value={billName}
+                      onChange={(e) => setBillName(e.target.value)}
+                      placeholder="Bill / EMI Name (e.g. Electricity Bill, Car EMI)"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:bg-white focus:border-indigo-500"
+                    />
+                    <div className="relative">
+                      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg font-extrabold text-slate-400">₹</span>
+                      <input
+                        type="number"
+                        required
+                        value={amount}
+                        onChange={(e) => setAmount(e.target.value)}
+                        placeholder="0"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-8 pr-4 py-2.5 text-2xl font-extrabold text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-500"
+                      />
+                    </div>
+                  </div>
+
+                  {/* 2. 3-TILE TAP-TO-PICK SELECTOR BAR (EXACTLY LIKE ADD TRANSACTION) */}
+                  <div className="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200/90">
+                    <button
+                      type="button"
+                      onClick={() => setBillPicker('account')}
+                      className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 flex flex-col items-center text-center transition"
+                    >
+                      <span className="text-[9px] font-bold uppercase text-slate-400">Account</span>
+                      <span className="text-xs font-extrabold text-slate-900 truncate w-full mt-0.5">
+                        {selectedPayAccObj?.Account_Name || 'Select'}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setBillPicker('member')}
+                      className="p-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 flex flex-col items-center text-center transition"
+                    >
+                      <span className="text-[9px] font-bold uppercase text-slate-400">Member</span>
+                      <span className="text-xs font-extrabold text-slate-900 truncate w-full mt-0.5 flex items-center justify-center gap-1">
+                        <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: getMemberColor(memberName, 0, appData.settings.memberColors) }} />
+                        <span className="truncate">{memberName || 'Common'}</span>
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => { setExpandedCat(category || ''); setBillPicker('category'); }}
+                      className="p-2 rounded-xl bg-indigo-50/70 hover:bg-indigo-100/70 border border-indigo-200/70 flex flex-col items-center text-center transition"
+                    >
+                      <span className="text-[9px] font-bold uppercase text-indigo-600">Category</span>
+                      <span className="text-xs font-extrabold text-slate-900 truncate w-full mt-0.5 flex items-center justify-center gap-1">
+                        <SelectedCatIcon className="w-3 h-3 shrink-0 text-indigo-600" />
+                        <span className="truncate">{subCategory || category}</span>
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* 3. SCHEDULE & PAYMENT MODE CARD */}
+                  <div className="bg-white rounded-3xl p-3.5 border border-slate-200/80 space-y-3">
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Billing Frequency</span>
+                      <div className="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-2xl">
+                        {['Monthly', 'Quarterly', 'Half-Yearly', 'Yearly'].map(f => (
+                          <button
+                            key={f}
+                            type="button"
+                            onClick={() => setFrequency(f)}
+                            className={`py-1.5 rounded-xl text-[10px] font-bold transition truncate ${
+                              frequency === f ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600'
+                            }`}
+                          >
+                            {f === 'Half-Yearly' ? '6 Months' : f}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Next Due Date</label>
+                        <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold" />
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Payment Mode</label>
+                        <div className="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl">
+                          {['Manual', 'Auto-Pay'].map(pm => (
+                            <button
+                              key={pm}
+                              type="button"
+                              onClick={() => setPaymentMode(pm)}
+                              className={`py-1.5 rounded-lg text-[10px] font-bold transition ${
+                                paymentMode === pm
+                                  ? (pm === 'Auto-Pay' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-900 text-white shadow-xs')
+                                  : 'text-slate-600'
+                              }`}
+                            >
+                              {pm}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl">
+                        {['Ongoing', 'By Count'].map(dt => (
+                          <button
+                            key={dt}
+                            type="button"
+                            onClick={() => setDurationType(dt)}
+                            className={`py-2 rounded-xl text-[11px] font-bold transition ${
+                              durationType === dt ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600'
+                            }`}
+                          >
+                            {dt === 'By Count' ? 'Fixed EMI Count' : 'Ongoing Bill'}
+                          </button>
+                        ))}
+                      </div>
+                      {durationType === 'By Count' && (
+                        <div className="grid grid-cols-2 gap-2 mt-2">
+                          <input type="number" value={paidCounts} onChange={(e) => setPaidCounts(e.target.value)} placeholder="Paid EMIs (e.g. 12)" className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold" />
+                          <input type="number" value={totalCounts} onChange={(e) => setTotalCounts(e.target.value)} placeholder="Total EMIs (e.g. 60)" className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold" />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* 4. OPTIONAL DETAILS (CONSUMER NO. & NOTES) */}
+                  <div className="bg-white rounded-3xl p-3.5 border border-slate-200/80 grid grid-cols-2 gap-2">
+                    <input type="text" value={consumerNo} onChange={(e) => setConsumerNo(e.target.value)} placeholder="Consumer / Loan No." className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium" />
+                    <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes (optional)" className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium" />
+                  </div>
+
+                  <button type="submit" className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl text-sm shadow-md">
+                    {viewMode === 'edit' ? 'Update Bill' : 'Save Bill'}
+                  </button>
+
+                  {viewMode === 'edit' && bill && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        askDeleteConfirm({
+                          title: 'Delete Scheduled Bill?',
+                          itemLabel: `${bill.Bill_Name} • ${formatINR(bill.Amount)}`,
+                          impacts: [
+                            'Yeh bill/EMI upcoming list se hat jayega aur Pending Bills / Safe to Spend me count nahi hoga.',
+                            'Is bill ki purani paid transactions aur account balance bilkul safe rahenge.'
+                          ],
+                          confirmLabel: 'Delete Bill',
+                          onConfirm: () => {
+                            setAppData(prev => ({ ...prev, bills: prev.bills.filter(b => b.Bill_ID !== bill.Bill_ID) }));
+                            showToast('Bill deleted');
+                            onClose();
+                          }
+                        });
+                      }}
+                      className="w-full py-2.5 bg-rose-50 text-rose-600 border border-rose-200 font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" /> Delete Bill
+                    </button>
+                  )}
+                </form>
+              )}
+            </div>
           </div>
+
+          {/* BOTTOM SHEET PICKER: CATEGORY & SUB-CATEGORY (EXACTLY LIKE ADD TRANSACTION) */}
+          {billPicker === 'category' && (
+            <div onClick={() => setBillPicker(null)} className="fixed inset-0 bg-slate-900/55 z-[60] flex items-end justify-center">
+              <div onClick={e => e.stopPropagation()} className="bg-white w-full max-w-md rounded-t-3xl p-5 space-y-3 max-h-[82vh] flex flex-col shadow-2xl">
+                <div className="flex items-center justify-between shrink-0">
+                  <h3 className="font-bold text-base text-slate-900">Select Category & Sub-Category</h3>
+                  <button type="button" onClick={() => setBillPicker(null)} className="p-1.5 bg-slate-100 rounded-full"><X className="w-4 h-4" /></button>
+                </div>
+                <div className="divide-y divide-slate-100 overflow-y-auto">
+                  {(appData.settings.expenseCategories || []).map(catName => {
+                    const meta = getCategoryMeta(catName, appData.settings.categoryMeta);
+                    const CatIcon = meta.IconComp;
+                    const subs = meta.subs || [];
+                    const isExpanded = expandedCat === catName;
+                    return (
+                      <div key={catName} className="py-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCategory(catName);
+                            if (subs.length > 0) {
+                              setExpandedCat(isExpanded ? '' : catName);
+                            } else {
+                              setSubCategory('');
+                              setBillPicker(null);
+                            }
+                          }}
+                          className={`w-full p-2.5 rounded-2xl flex items-center justify-between gap-2 text-left transition ${
+                            category === catName && !subCategory ? 'bg-indigo-50/70' : 'hover:bg-slate-50'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${meta.colorObj.bg} ${meta.colorObj.text}`}>
+                              <CatIcon className="w-4 h-4" />
+                            </div>
+                            <p className="text-sm font-bold text-slate-900 truncate">{catName}</p>
+                          </div>
+                          {subs.length > 0 ? (
+                            <ChevronRight className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${isExpanded ? 'rotate-90 text-indigo-600' : ''}`} />
+                          ) : (
+                            category === catName && <Check className="w-4 h-4 text-indigo-600 shrink-0" />
+                          )}
+                        </button>
+
+                        {isExpanded && subs.length > 0 && (
+                          <div className="ml-5 pl-3 border-l-2 border-indigo-100 mt-1 mb-1.5 space-y-1">
+                            <button
+                              type="button"
+                              onClick={() => { setCategory(catName); setSubCategory(''); setBillPicker(null); }}
+                              className={`w-full px-3 py-2 rounded-xl text-left text-xs font-bold flex items-center justify-between transition ${
+                                category === catName && !subCategory ? 'bg-indigo-600 text-white' : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+                              }`}
+                            >
+                              <span>General ({catName})</span>
+                              {category === catName && !subCategory && <Check className="w-3.5 h-3.5" />}
+                            </button>
+                            {subs.map(sub => {
+                              const SubIc = getSubCategoryIcon(sub, catName, appData.settings.categoryMeta);
+                              const isSel = category === catName && subCategory === sub;
+                              return (
+                                <button
+                                  key={sub}
+                                  type="button"
+                                  onClick={() => { setCategory(catName); setSubCategory(sub); setBillPicker(null); }}
+                                  className={`w-full px-3 py-2 rounded-xl text-left text-xs font-bold flex items-center justify-between gap-2 transition ${
+                                    isSel ? 'bg-indigo-600 text-white' : 'bg-slate-50 text-slate-800 hover:bg-indigo-50'
+                                  }`}
+                                >
+                                  <span className="flex items-center gap-2 min-w-0">
+                                    <SubIc className={`w-3.5 h-3.5 shrink-0 ${isSel ? 'text-white' : meta.colorObj.text}`} />
+                                    <span className="truncate">{sub}</span>
+                                  </span>
+                                  {isSel && <Check className="w-3.5 h-3.5 shrink-0" />}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* BOTTOM SHEET PICKER: ACCOUNT */}
+          {billPicker === 'account' && (
+            <div onClick={() => setBillPicker(null)} className="fixed inset-0 bg-slate-900/55 z-[60] flex items-end justify-center">
+              <div onClick={e => e.stopPropagation()} className="bg-white w-full max-w-md rounded-t-3xl p-5 space-y-3 max-h-[75vh] flex flex-col shadow-2xl">
+                <div className="flex items-center justify-between shrink-0">
+                  <h3 className="font-bold text-base text-slate-900">Select Account</h3>
+                  <button type="button" onClick={() => setBillPicker(null)} className="p-1.5 bg-slate-100 rounded-full"><X className="w-4 h-4" /></button>
+                </div>
+                <div className="space-y-2 overflow-y-auto">
+                  {appData.accounts.map(acc => {
+                    const AccIcon = getAccountIcon(acc.Account_Type);
+                    const isSel = payAccount === acc.Account_ID;
+                    return (
+                      <button
+                        key={acc.Account_ID}
+                        type="button"
+                        onClick={() => { setPayAccount(acc.Account_ID); setBillPicker(null); }}
+                        className={`w-full p-3 rounded-2xl flex items-center justify-between gap-2 border transition ${
+                          isSel ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-900 border-slate-200/80 hover:bg-slate-100'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isSel ? 'bg-white/15 text-white' : 'bg-white text-slate-700 border border-slate-200'}`}>
+                            <AccIcon className="w-4 h-4" />
+                          </div>
+                          <div className="text-left min-w-0">
+                            <p className="text-xs font-bold truncate flex items-center gap-1">
+                              <span>{acc.Account_Name}</span>
+                              {acc.Is_Default && <span className="text-amber-400">★</span>}
+                            </p>
+                            <p className={`text-[10px] ${isSel ? 'text-slate-300' : 'text-slate-500'}`}>{acc.Account_Type}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-xs font-extrabold">{formatINRDecimal(acc.Balance)}</span>
+                          {isSel && <Check className="w-4 h-4 text-emerald-400" />}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* BOTTOM SHEET PICKER: MEMBER */}
+          {billPicker === 'member' && (
+            <div onClick={() => setBillPicker(null)} className="fixed inset-0 bg-slate-900/55 z-[60] flex items-end justify-center">
+              <div onClick={e => e.stopPropagation()} className="bg-white w-full max-w-md rounded-t-3xl p-5 space-y-3 max-h-[70vh] flex flex-col shadow-2xl">
+                <div className="flex items-center justify-between shrink-0">
+                  <h3 className="font-bold text-base text-slate-900">Select Family Member</h3>
+                  <button type="button" onClick={() => setBillPicker(null)} className="p-1.5 bg-slate-100 rounded-full"><X className="w-4 h-4" /></button>
+                </div>
+                <div className="space-y-1.5 overflow-y-auto">
+                  {(appData.settings.members || ['Common']).map((m, idx) => {
+                    const isSel = memberName === m;
+                    return (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => { setMemberName(m); setBillPicker(null); }}
+                        className={`w-full p-3 rounded-2xl flex items-center justify-between border transition ${
+                          isSel ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-900 border-slate-200/80 hover:bg-slate-100'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5 text-xs font-bold">
+                          <span className="w-3 h-3 rounded-full" style={{ backgroundColor: getMemberColor(m, idx, appData.settings.memberColors) }} />
+                          <span>{m}</span>
+                        </span>
+                        {isSel && <Check className="w-4 h-4 text-emerald-400" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       );
     }
@@ -8251,17 +9060,80 @@ ${txLines}` : ''}`;
         }));
 
         txsToInsert.forEach(tx => syncToGoogleSheet({ action: 'upsertTx', data: tx }));
-        showToast(
-          isActualEdit && isSplitExpense
-            ? `Split updated: Your share ${formatINR(yourShare)} + ${friendSplitTxs.length} ledger entries`
-            : isActualEdit
-            ? 'Entry updated'
-            : isSplitExpense
-            ? `Split saved: Your share ${formatINR(yourShare)} + ${friendSplitTxs.length} ledger entries`
-            : newWarrantyRecord
-            ? `${entryMode} & Warranty saved`
-            : `${entryMode} of ${formatINR(numAmt)} saved`
-        );
+
+        // Smart Budget Alert (Monthly Category Budget + Active Event/Trip Budget)
+        let budgetAlertMsg = '';
+        let budgetAlertType = 'warning';
+        if (entryMode === 'Expense') {
+          const savedExpAmt = isSplitExpense ? yourShare : numAmt;
+          const alerts = [];
+
+          // 1. Monthly Category Budget Check
+          const catBudgetObj = (appData.budgets || []).find(b => b.Category === category);
+          if (catBudgetObj && Number(catBudgetObj.Monthly_Limit) > 0) {
+            const limit = Number(catBudgetObj.Monthly_Limit);
+            const txMonthPrefix = (date || TODAY).slice(0, 7);
+            const prevCatSpent = appData.transactions
+              .filter(t =>
+                t.Tx_Type === 'Expense' &&
+                t.Category === category &&
+                (t.Date || '').startsWith(txMonthPrefix) &&
+                (!isActualEdit || t.Tx_ID !== editTx.Tx_ID)
+              )
+              .reduce((s, t) => s + Number(t.Amount || 0), 0);
+            const newCatSpent = prevCatSpent + savedExpAmt;
+            const catPct = Math.round((newCatSpent / limit) * 100);
+            if (catPct >= 100) {
+              budgetAlertType = 'error';
+              alerts.push(`${category} budget ${catPct}% cross! (${formatINR(newCatSpent)}/${formatINR(limit)})`);
+            } else if (catPct >= 80) {
+              alerts.push(`${category} budget ${catPct}% used (${formatINR(newCatSpent)}/${formatINR(limit)})`);
+            }
+          }
+
+          // 2. Event / Trip Budget Check
+          if (eventId) {
+            const evObj = (appData.events || []).find(e => e.Event_ID === eventId);
+            if (evObj && Number(evObj.Budget_Amount) > 0) {
+              const evLimit = Number(evObj.Budget_Amount);
+              const prevEvSpent = appData.transactions
+                .filter(t =>
+                  t.Tx_Type === 'Expense' &&
+                  t.Event_ID === eventId &&
+                  (!isActualEdit || t.Tx_ID !== editTx.Tx_ID)
+                )
+                .reduce((s, t) => s + Number(t.Amount || 0), 0);
+              const newEvSpent = prevEvSpent + savedExpAmt;
+              const evPct = Math.round((newEvSpent / evLimit) * 100);
+              if (evPct >= 100) {
+                budgetAlertType = 'error';
+                alerts.push(`${evObj.Event_Name} budget ${evPct}% cross! (${formatINR(newEvSpent)}/${formatINR(evLimit)})`);
+              } else if (evPct >= 80) {
+                alerts.push(`${evObj.Event_Name} budget ${evPct}% used (${formatINR(newEvSpent)}/${formatINR(evLimit)})`);
+              }
+            }
+          }
+
+          if (alerts.length > 0) {
+            budgetAlertMsg = `Saved • ${alerts.join(' | ')}`;
+          }
+        }
+
+        if (budgetAlertMsg) {
+          showToast(budgetAlertMsg, budgetAlertType, 4500);
+        } else {
+          showToast(
+            isActualEdit && isSplitExpense
+              ? `Split updated: Your share ${formatINR(yourShare)} + ${friendSplitTxs.length} ledger entries`
+              : isActualEdit
+              ? 'Entry updated'
+              : isSplitExpense
+              ? `Split saved: Your share ${formatINR(yourShare)} + ${friendSplitTxs.length} ledger entries`
+              : newWarrantyRecord
+              ? `${entryMode} & Warranty saved`
+              : `${entryMode} of ${formatINR(numAmt)} saved`
+          );
+        }
         onClose();
       };
 
@@ -8840,7 +9712,7 @@ ${txLines}` : ''}`;
                     )}
                   </div>
 
-                  <div className="sticky bottom-0 shrink-0 bg-white px-4 pt-3 pb-3 safe-pb border-t border-slate-200/80 shadow-[0_-4px_12px_rgba(15,23,42,0.06)]">
+                  <div className="sticky bottom-0 shrink-0 bg-white px-4 pt-3 safe-pb border-t border-slate-200/80 shadow-[0_-4px_12px_rgba(15,23,42,0.06)]">
                     <button type="button" onClick={() => setActivePicker(null)} className="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl text-xs active:scale-[0.99] transition">Done</button>
                   </div>
                 </div>
