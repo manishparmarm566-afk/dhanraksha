@@ -5418,18 +5418,28 @@ ${txLines}` : ''}`;
             const historyList = selectedPerson.History || [];
             const handleWhatsApp = () => {
               const orderedHist = [...historyList].reverse();
-              let totalPrimary = 0;
-              let totalSecondary = 0;
+              let totalOut = 0;
+              let totalIn = 0;
+              let hasGave = false, hasPaid = false, hasTook = false, hasRecd = false;
               orderedHist.forEach(h => {
                 const val = Number(h.amount) || 0;
-                const isPlus = isLena ? (h.type === 'Gave') : (h.type === 'Took');
-                if (isPlus) totalPrimary += val;
-                else totalSecondary += val;
+                if (h.type === 'Gave') hasGave = true;
+                else if (h.type === 'Paid') hasPaid = true;
+                else if (h.type === 'Took') hasTook = true;
+                else if (h.type === 'Received') hasRecd = true;
+                const isMoneyOut = h.type === 'Gave' || h.type === 'Paid';
+                if (isMoneyOut) totalOut += val;
+                else totalIn += val;
               });
-              const primaryLabel = isLena ? 'Total Given' : 'Total Taken';
-              const secondaryLabel = isLena ? 'Received' : 'Paid';
+              const outLabel = (hasGave && hasPaid) ? 'Paid/Given' : hasPaid ? 'Paid' : 'Given';
+              const inLabel = (hasTook && hasRecd) ? 'Taken/Recd' : hasTook ? 'Taken' : 'Received';
+              const totalPrimary = isLena ? totalOut : totalIn;
+              const totalSecondary = isLena ? totalIn : totalOut;
+              const primaryLabel = `Total ${isLena ? outLabel : inLabel}`;
+              const secondaryLabel = isLena ? inLabel : outLabel;
               const lines = orderedHist.map((h, i) => {
-                const isPlus = isLena ? (h.type === 'Gave') : (h.type === 'Took');
+                const isMoneyOut = h.type === 'Gave' || h.type === 'Paid';
+                const isPlus = isLena ? isMoneyOut : !isMoneyOut;
                 const sign = isPlus ? '+' : '-';
                 const topLine = `*${i + 1}.* ${formatDateDDMMYY(h.date)} • *${sign}${formatINR(h.amount)}* (${h.type})`;
                 const cleanNote = (h.note || '').trim();
