@@ -382,6 +382,8 @@
     const Moon = createLucideIcon('Moon');
     const Sun = createLucideIcon('Sun');
     const CopyIcon = createLucideIcon('Copy');
+    const PhoneIcon = createLucideIcon('Phone');
+    const Share2Icon = createLucideIcon('Share2');
 
     const CATEGORY_ICONS = {
       cart: { label: 'Grocery', icon: ShoppingCart },
@@ -818,6 +820,80 @@
       if (freq === 'Half-Yearly') return addMonthsClamped(dateStr, 6);
       if (freq === 'Yearly') return addMonthsClamped(dateStr, 12);
       return dateStr || TODAY;
+    };
+
+    const getWarrantyCoverageInfo = (w) => {
+      const type = w?.Coverage_Type || 'Warranty';
+      const purchase = w?.Purchase_Date || TODAY;
+      const gMonths = Number(w?.Guarantee_Months) || 0;
+      const wMonths = Number(w?.Warranty_Months) || 0;
+
+      let guaranteeExpiry = w?.Guarantee_Expiry_Date || '';
+      let finalExpiry = w?.Expiry_Date || '';
+
+      if (type === 'Both') {
+        if (!guaranteeExpiry && gMonths > 0) guaranteeExpiry = addMonthsClamped(purchase, gMonths);
+        if (!finalExpiry && (gMonths + wMonths) > 0) finalExpiry = addMonthsClamped(purchase, gMonths + wMonths);
+      } else if (type === 'Guarantee') {
+        if (!finalExpiry && gMonths > 0) finalExpiry = addMonthsClamped(purchase, gMonths);
+        if (!guaranteeExpiry) guaranteeExpiry = finalExpiry;
+      } else {
+        if (!finalExpiry && wMonths > 0) finalExpiry = addMonthsClamped(purchase, wMonths);
+      }
+
+      const finalDaysLeft = daysBetween(finalExpiry);
+      const guaranteeDaysLeft = guaranteeExpiry ? daysBetween(guaranteeExpiry) : -999;
+      const isExpired = finalDaysLeft < 0;
+
+      let currentPhase = type;
+      let phaseDaysLeft = finalDaysLeft;
+      let phaseExpiry = finalExpiry;
+      let badgeCls = 'bg-indigo-100 text-indigo-700';
+
+      if (isExpired) {
+        currentPhase = 'Expired';
+        badgeCls = 'bg-rose-100 text-rose-700';
+      } else if (type === 'Both') {
+        if (guaranteeExpiry && guaranteeDaysLeft >= 0) {
+          currentPhase = 'In Guarantee';
+          phaseDaysLeft = guaranteeDaysLeft;
+          phaseExpiry = guaranteeExpiry;
+          badgeCls = 'bg-emerald-100 text-emerald-700';
+        } else {
+          currentPhase = 'In Warranty';
+          phaseDaysLeft = finalDaysLeft;
+          phaseExpiry = finalExpiry;
+          badgeCls = 'bg-indigo-100 text-indigo-700';
+        }
+      } else if (type === 'Guarantee') {
+        currentPhase = 'Guarantee';
+        phaseDaysLeft = finalDaysLeft;
+        phaseExpiry = finalExpiry;
+        badgeCls = 'bg-emerald-100 text-emerald-700';
+      } else {
+        currentPhase = 'Warranty';
+        phaseDaysLeft = finalDaysLeft;
+        phaseExpiry = finalExpiry;
+        badgeCls = 'bg-indigo-100 text-indigo-700';
+      }
+
+      const serviceEnabled = w?.Service_Enabled !== undefined ? Boolean(w.Service_Enabled) : Boolean(w?.Next_Service_Date);
+      const serviceInterval = Number(w?.Service_Interval_Months) || 6;
+
+      return {
+        type,
+        guaranteeExpiry,
+        finalExpiry,
+        finalDaysLeft,
+        guaranteeDaysLeft,
+        isExpired,
+        currentPhase,
+        phaseDaysLeft,
+        phaseExpiry,
+        badgeCls,
+        serviceEnabled,
+        serviceInterval
+      };
     };
 
     const getNextCardDueDateStr = (dueDay) => {
@@ -2173,6 +2249,128 @@
                               </div>
                             );
                           })}
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {/* WARRANTY & SERVICE REMINDERS (WITH DISMISS) */}
+                  {(() => {
+                    const expiryAlerts = [];
+                    const serviceAlerts = [];
+                    (appData.warranties || []).forEach(w => {
+                      const info = getWarrantyCoverageInfo(w);
+                      if (!info.isExpired && info.phaseDaysLeft >= 0 && info.phaseDaysLeft <= 30) {
+                        const alertKey = `${info.currentPhase}_${info.phaseExpiry}`;
+                        if (w.Dismissed_Expiry_Key !== alertKey) {
+                          expiryAlerts.push({ w, info, alertKey });
+                        }
+                      }
+                      if (info.serviceEnabled && w.Next_Service_Date) {
+                        const sDays = daysBetween(w.Next_Service_Date);
+                        if (sDays <= 7 && w.Dismissed_Service_Key !== w.Next_Service_Date) {
+                          serviceAlerts.push({ w, info, sDays });
+                        }
+                      }
+                    });
+                    if (expiryAlerts.length === 0 && serviceAlerts.length === 0) return null;
+
+                    return (
+                      <div className="bg-amber-50 border border-amber-200/90 rounded-2xl p-3 space-y-2 shadow-2xs">
+                        <div className="flex items-center justify-between">
+                          <p className="text-[11px] font-extrabold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                            <ShieldCheck className="w-3.5 h-3.5 text-amber-600" /> Warranty & Service Alerts ({expiryAlerts.length + serviceAlerts.length})
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => { setActiveTab('more'); setMoreSubView('warranties'); }}
+                            className="text-[10px] font-bold text-amber-800 underline"
+                          >
+                            View All →
+                          </button>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          {serviceAlerts.map(({ w, info, sDays }) => (
+                            <div key={`srv_${w.Warranty_ID}`} className="bg-white rounded-xl p-2.5 border border-amber-200/80 flex items-center justify-between gap-2">
+                              <div
+                                onClick={() => { setActiveTab('more'); setMoreSubView('warranties'); }}
+                                className="min-w-0 flex-1 cursor-pointer"
+                              >
+                                <span className="text-[9px] font-extrabold uppercase bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-md">Service Due</span>
+                                <p className="text-xs font-bold text-slate-900 truncate mt-0.5">{w.Product_Name}</p>
+                                <p className="text-[10px] text-slate-500">
+                                  {sDays < 0 ? `Overdue ${Math.abs(sDays)}d` : sDays === 0 ? 'Due Today!' : `Due in ${sDays}d`} • {formatDateDDMMYY(w.Next_Service_Date)}
+                                </p>
+                              </div>
+                              <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const nextSrv = addMonthsClamped(TODAY, info.serviceInterval);
+                                    const histItem = { date: TODAY, note: w.Service_Notes || 'Routine service' };
+                                    setAppData(prev => ({
+                                      ...prev,
+                                      warranties: prev.warranties.map(item => item.Warranty_ID === w.Warranty_ID ? {
+                                        ...item,
+                                        Next_Service_Date: nextSrv,
+                                        Dismissed_Service_Key: '',
+                                        Service_History: [histItem, ...(item.Service_History || [])]
+                                      } : item)
+                                    }));
+                                    showToast(`Service done! Next: ${formatDateDDMMYY(nextSrv)}`);
+                                  }}
+                                  className="px-2.5 py-1.5 bg-indigo-600 text-white text-[10px] font-bold rounded-xl"
+                                >
+                                  Done
+                                </button>
+                                <button
+                                  type="button"
+                                  title="Dismiss alert"
+                                  onClick={() => {
+                                    setAppData(prev => ({
+                                      ...prev,
+                                      warranties: prev.warranties.map(item => item.Warranty_ID === w.Warranty_ID ? { ...item, Dismissed_Service_Key: w.Next_Service_Date } : item)
+                                    }));
+                                  }}
+                                  className="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-xl"
+                                >
+                                  <X className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+
+                          {expiryAlerts.map(({ w, info, alertKey }) => (
+                            <div key={`exp_${w.Warranty_ID}`} className="bg-white rounded-xl p-2.5 border border-amber-200/80 flex items-center justify-between gap-2">
+                              <div
+                                onClick={() => { setActiveTab('more'); setMoreSubView('warranties'); }}
+                                className="min-w-0 flex-1 cursor-pointer"
+                              >
+                                <span className={`text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-md ${info.badgeCls}`}>
+                                  {info.currentPhase} Ending
+                                </span>
+                                <p className="text-xs font-bold text-slate-900 truncate mt-0.5">{w.Product_Name}</p>
+                                <p className="text-[10px] text-slate-500">
+                                  {info.phaseDaysLeft === 0 ? 'Ends Today!' : `${info.phaseDaysLeft}d left`} • Till {formatDateDDMMYY(info.phaseExpiry)}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                title="Dismiss reminder"
+                                onClick={() => {
+                                  setAppData(prev => ({
+                                    ...prev,
+                                    warranties: prev.warranties.map(item => item.Warranty_ID === w.Warranty_ID ? { ...item, Dismissed_Expiry_Key: alertKey } : item)
+                                  }));
+                                  showToast('Reminder dismissed');
+                                }}
+                                className="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-xl shrink-0"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          ))}
                         </div>
                       </div>
                     );
@@ -7129,23 +7327,76 @@ ${txLines}` : ''}`;
     }
 
     function WarrantyTrackerView({ appData, setAppData, warrantyModal, setWarrantyModal, showToast, askDeleteConfirm }) {
+      const [statusTab, setStatusTab] = useState('Active'); // 'Active' | 'Expired'
+      const [viewingPhotoItem, setViewingPhotoItem] = useState(null);
+
       const [editingWarranty, setEditingWarranty] = useState(null);
       const [prodName, setProdName] = useState('');
       const [brand, setBrand] = useState('');
       const [purchaseDate, setPurchaseDate] = useState(TODAY);
+      const [coverageType, setCoverageType] = useState('Warranty'); // 'Warranty' | 'Guarantee' | 'Both'
+      const [guaranteeMonths, setGuaranteeMonths] = useState('12');
       const [warrantyMonths, setWarrantyMonths] = useState('12');
-      const [serviceDate, setServiceDate] = useState(addDays(90));
+      const [supportPhone, setSupportPhone] = useState('');
+      const [serviceEnabled, setServiceEnabled] = useState(false);
+      const [serviceDate, setServiceDate] = useState(addMonthsClamped(TODAY, 6));
+      const [serviceInterval, setServiceInterval] = useState(6);
       const [serviceNotes, setServiceNotes] = useState('');
       const [invoicePhoto, setInvoicePhoto] = useState('');
 
+      const activeWarranties = useMemo(
+        () => (appData.warranties || []).filter(w => !getWarrantyCoverageInfo(w).isExpired),
+        [appData.warranties]
+      );
+      const expiredWarranties = useMemo(
+        () => (appData.warranties || []).filter(w => getWarrantyCoverageInfo(w).isExpired),
+        [appData.warranties]
+      );
+      const displayedWarranties = statusTab === 'Expired' ? expiredWarranties : activeWarranties;
+
+      const openAddWarranty = () => {
+        setEditingWarranty(null);
+        setProdName('');
+        setBrand('');
+        setPurchaseDate(TODAY);
+        setCoverageType('Warranty');
+        setGuaranteeMonths('24');
+        setWarrantyMonths('12');
+        setSupportPhone('');
+        setServiceEnabled(false);
+        setServiceDate(addMonthsClamped(TODAY, 6));
+        setServiceInterval(6);
+        setServiceNotes('');
+        setInvoicePhoto('');
+        setWarrantyModal(true);
+      };
+
       const openEditWarranty = (w) => {
+        const info = getWarrantyCoverageInfo(w);
         setEditingWarranty(w);
         setProdName(w.Product_Name || '');
         setBrand(w.Brand || '');
         setPurchaseDate(w.Purchase_Date || TODAY);
-        const totalDays = Math.max(30, Math.ceil((new Date(w.Expiry_Date) - new Date(w.Purchase_Date)) / (1000 * 60 * 60 * 24)));
-        setWarrantyMonths(String(Math.max(1, Math.round(totalDays / 30))));
-        setServiceDate(w.Next_Service_Date || addDays(90));
+        setCoverageType(info.type);
+
+        const totalDays = Math.max(30, Math.ceil((new Date(info.finalExpiry || TODAY) - new Date(w.Purchase_Date || TODAY)) / (1000 * 60 * 60 * 24)));
+        const fallbackMonths = Math.max(1, Math.round(totalDays / 30));
+
+        if (info.type === 'Both') {
+          setGuaranteeMonths(String(w.Guarantee_Months || 24));
+          setWarrantyMonths(String(w.Warranty_Months || 24));
+        } else if (info.type === 'Guarantee') {
+          setGuaranteeMonths(String(w.Guarantee_Months || fallbackMonths));
+          setWarrantyMonths('12');
+        } else {
+          setWarrantyMonths(String(w.Warranty_Months || fallbackMonths));
+          setGuaranteeMonths('24');
+        }
+
+        setSupportPhone(w.Support_Phone || '');
+        setServiceEnabled(info.serviceEnabled);
+        setServiceDate(w.Next_Service_Date || addMonthsClamped(TODAY, info.serviceInterval));
+        setServiceInterval(info.serviceInterval);
         setServiceNotes(w.Service_Notes || '');
         setInvoicePhoto(w.Invoice_Photo || '');
         setWarrantyModal(true);
@@ -7155,118 +7406,270 @@ ${txLines}` : ''}`;
         const file = e.target.files?.[0];
         if (!file) return;
         try {
-          const compressed = await compressImage(file, 800, 0.65);
+          const compressed = await compressImage(file, 1000, 0.72);
           setInvoicePhoto(compressed);
-          showToast('Invoice photo compressed & attached');
+          showToast('Bill photo compressed & attached');
         } catch {
           const reader = new FileReader();
           reader.onload = (ev) => {
             setInvoicePhoto(ev.target.result);
-            showToast('Invoice photo attached');
+            showToast('Bill photo attached');
           };
           reader.readAsDataURL(file);
         }
       };
 
+      const handleDownloadPhoto = (item) => {
+        if (!item?.Invoice_Photo) return;
+        const link = document.createElement('a');
+        link.href = item.Invoice_Photo;
+        link.download = `${(item.Product_Name || 'Warranty_Bill').replace(/\s+/g, '_')}.jpg`;
+        link.click();
+        showToast('Bill photo downloaded');
+      };
+
+      const handleSharePhoto = async (item) => {
+        if (!item?.Invoice_Photo) return;
+        try {
+          if (navigator.share) {
+            const res = await fetch(item.Invoice_Photo);
+            const blob = await res.blob();
+            const file = new File([blob], `${(item.Product_Name || 'Bill').replace(/\s+/g, '_')}.jpg`, { type: 'image/jpeg' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                title: `${item.Product_Name} Bill`,
+                text: `${item.Product_Name} (${item.Brand || ''}) — Bought ${formatDateDDMMYY(item.Purchase_Date)}`,
+                files: [file]
+              });
+              return;
+            }
+          }
+          handleDownloadPhoto(item);
+        } catch (err) {
+          if (err?.name !== 'AbortError') handleDownloadPhoto(item);
+        }
+      };
+
+      const previewGuaranteeExp = useMemo(() => {
+        const gM = parseInt(guaranteeMonths, 10) || 0;
+        if ((coverageType === 'Guarantee' || coverageType === 'Both') && gM > 0) {
+          return addMonthsClamped(purchaseDate || TODAY, gM);
+        }
+        return '';
+      }, [purchaseDate, coverageType, guaranteeMonths]);
+
+      const previewFinalExp = useMemo(() => {
+        const gM = parseInt(guaranteeMonths, 10) || 0;
+        const wM = parseInt(warrantyMonths, 10) || 0;
+        if (coverageType === 'Both') return addMonthsClamped(purchaseDate || TODAY, gM + wM);
+        if (coverageType === 'Guarantee') return addMonthsClamped(purchaseDate || TODAY, gM || 12);
+        return addMonthsClamped(purchaseDate || TODAY, wM || 12);
+      }, [purchaseDate, coverageType, guaranteeMonths, warrantyMonths]);
+
       return (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="font-bold text-base">Warranty & Service Tracker</h2>
-              <p className="text-[11px] text-slate-400">Tap any card to edit or delete</p>
+        <div className="space-y-3.5">
+          {/* STICKY HEADER WITH ACTIVE | EXPIRED TABS (MATCHING BILLS & LEDGER) */}
+          <div className="sticky top-[44px] z-10 bg-[#F2F2F7]/95 backdrop-blur-xl pt-1 pb-2.5 -mx-2.5 px-2.5 space-y-2.5 border-b border-slate-200/70">
+            <div className="grid grid-cols-2 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-2xs">
+              <button
+                type="button"
+                onClick={() => setStatusTab('Active')}
+                className={`py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 ${
+                  statusTab === 'Active'
+                    ? 'bg-gradient-to-r from-indigo-600 to-indigo-500 text-white shadow-sm'
+                    : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                <span className={`w-2 h-2 rounded-full ${statusTab === 'Active' ? 'bg-emerald-300' : 'bg-indigo-500'}`} />
+                <span>Active</span>
+                <span className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-full leading-none ${
+                  statusTab === 'Active' ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-700'
+                }`}>
+                  {activeWarranties.length}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setStatusTab('Expired')}
+                className={`py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 ${
+                  statusTab === 'Expired'
+                    ? 'bg-gradient-to-r from-rose-600 to-rose-500 text-white shadow-sm'
+                    : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                <ShieldCheck className={`w-3.5 h-3.5 ${statusTab === 'Expired' ? 'text-white' : 'text-rose-500'}`} />
+                <span>Expired</span>
+                <span className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-full leading-none ${
+                  statusTab === 'Expired' ? 'bg-white/20 text-white' : 'bg-rose-100 text-rose-700'
+                }`}>
+                  {expiredWarranties.length}
+                </span>
+              </button>
             </div>
-            <button
-              onClick={() => {
-                setEditingWarranty(null);
-                setProdName('');
-                setBrand('');
-                setPurchaseDate(TODAY);
-                setWarrantyMonths('12');
-                setServiceDate(addDays(90));
-                setServiceNotes('');
-                setInvoicePhoto('');
-                setWarrantyModal(true);
-              }}
-              className="bg-indigo-600 text-white text-xs font-semibold px-3.5 py-2 rounded-2xl"
-            >
-              + Add Product
-            </button>
+
+            <div className="flex items-center justify-between">
+              <h2 className="font-bold text-sm text-slate-900">
+                {statusTab === 'Expired' ? 'Expired Products' : 'Guarantee & Warranty'}
+              </h2>
+              <button onClick={openAddWarranty} className="bg-indigo-600 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">
+                + Add Product
+              </button>
+            </div>
           </div>
 
-          {appData.warranties.length === 0 ? (
+          {displayedWarranties.length === 0 ? (
             <div className="bg-white rounded-3xl p-6 text-center border border-slate-200/80 text-xs text-slate-400">
-              No warranties added yet. Track AC, RO, Laptop or Vehicle warranties here.
+              {statusTab === 'Expired'
+                ? 'No expired products yet.'
+                : 'No active warranties or guarantees yet. Tap "+ Add Product" to add one.'}
             </div>
           ) : (
             <div className="space-y-2.5">
-              {appData.warranties.map(w => {
-                const expDays = daysBetween(w.Expiry_Date);
-                const totalDays = Math.max(1, Math.ceil((new Date(w.Expiry_Date) - new Date(w.Purchase_Date)) / (1000 * 60 * 60 * 24)));
+              {displayedWarranties.map(w => {
+                const info = getWarrantyCoverageInfo(w);
+                const totalDays = Math.max(1, Math.ceil((new Date(info.finalExpiry) - new Date(w.Purchase_Date)) / (1000 * 60 * 60 * 24)));
                 const rawUsedDays = Math.ceil((new Date(TODAY) - new Date(w.Purchase_Date)) / (1000 * 60 * 60 * 24));
                 const usedDays = Math.max(0, Math.min(totalDays, rawUsedDays));
                 const remainingDays = Math.max(0, totalDays - usedDays);
                 const usedPct = Math.min(100, Math.max(0, Math.round((usedDays / totalDays) * 100)));
                 const leftPct = Math.max(0, 100 - usedPct);
+                const gPctSplit = info.type === 'Both' && info.guaranteeExpiry
+                  ? Math.min(95, Math.max(5, Math.round((Math.max(1, Math.ceil((new Date(info.guaranteeExpiry) - new Date(w.Purchase_Date)) / (1000 * 60 * 60 * 24))) / totalDays) * 100)))
+                  : 0;
+
                 return (
                   <div
                     key={w.Warranty_ID}
                     onClick={() => openEditWarranty(w)}
-                    className="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs space-y-2.5 cursor-pointer hover:bg-slate-50/80 transition"
+                    className={`bg-white rounded-3xl p-4 border shadow-2xs space-y-2.5 cursor-pointer hover:bg-slate-50/80 transition ${
+                      info.isExpired ? 'border-rose-200/70 opacity-85' : 'border-slate-200/80'
+                    }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-start gap-2.5 min-w-0">
                         {w.Invoice_Photo && (
-                          <img src={w.Invoice_Photo} alt="Invoice" className="w-11 h-11 rounded-xl object-cover border border-slate-200 shrink-0" />
+                          <button
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); setViewingPhotoItem(w); }}
+                            className="relative shrink-0 group"
+                            title="Tap to view full bill"
+                          >
+                            <img src={w.Invoice_Photo} alt="Bill" className="w-12 h-12 rounded-xl object-cover border border-slate-200 shadow-2xs" />
+                            <span className="absolute -bottom-1 -right-1 bg-slate-900 text-white text-[8px] font-bold px-1 rounded-md">Bill</span>
+                          </button>
                         )}
                         <div className="min-w-0">
-                          <h3 className="text-sm font-bold text-slate-900 truncate">{w.Product_Name}</h3>
-                          <p className="text-[11px] text-slate-400">{w.Brand} • Bought {formatDateDDMMYY(w.Purchase_Date)}</p>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <h3 className="text-sm font-bold text-slate-900 truncate">{w.Product_Name}</h3>
+                            <span className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded-md ${info.badgeCls}`}>
+                              {info.currentPhase}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-slate-400 mt-0.5">
+                            {w.Brand ? `${w.Brand} • ` : ''}Bought {formatDateDDMMYY(w.Purchase_Date)}
+                          </p>
                         </div>
                       </div>
                       <span className={`text-[10px] font-extrabold px-2.5 py-1 rounded-full shrink-0 ${
-                        expDays < 0 ? 'bg-rose-100 text-rose-700' : expDays <= 30 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'
+                        info.isExpired ? 'bg-rose-100 text-rose-700' : info.phaseDaysLeft <= 30 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'
                       }`}>
-                        {expDays < 0 ? 'Expired' : `${expDays}d Left`}
+                        {info.isExpired ? 'Expired' : `${info.phaseDaysLeft}d Left`}
                       </span>
                     </div>
 
+                    {/* DUAL-PHASE INFO FOR BOTH (GUARANTEE + WARRANTY) */}
+                    {info.type === 'Both' && !info.isExpired && (
+                      <div className="grid grid-cols-2 gap-1.5 text-[10px]">
+                        <div className={`rounded-xl px-2.5 py-1.5 border ${info.guaranteeDaysLeft >= 0 ? 'bg-emerald-50/80 border-emerald-200 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-500'}`}>
+                          <span className="font-bold block">1. Guarantee ({w.Guarantee_Months || 0}m)</span>
+                          <span className="text-[9.5px] opacity-85">
+                            {info.guaranteeDaysLeft >= 0 ? `Till ${formatDateDDMMYY(info.guaranteeExpiry)}` : `Ended ${formatDateDDMMYY(info.guaranteeExpiry)}`}
+                          </span>
+                        </div>
+                        <div className={`rounded-xl px-2.5 py-1.5 border ${info.guaranteeDaysLeft < 0 ? 'bg-indigo-50/80 border-indigo-200 text-indigo-900' : 'bg-slate-50 border-slate-200 text-slate-600'}`}>
+                          <span className="font-bold block">2. Next Warranty (+{w.Warranty_Months || 0}m)</span>
+                          <span className="text-[9.5px] opacity-85">Till {formatDateDDMMYY(info.finalExpiry)}</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* PROGRESS BAR */}
                     <div className="space-y-1">
-                      <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                      <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden relative">
                         <div
                           className={`h-full rounded-full transition-all duration-300 ${
-                            expDays < 0 ? 'bg-rose-500' : usedPct >= 80 ? 'bg-amber-500' : 'bg-emerald-500'
+                            info.isExpired ? 'bg-rose-500' : usedPct >= 80 ? 'bg-amber-500' : info.currentPhase.includes('Guarantee') ? 'bg-emerald-500' : 'bg-indigo-500'
                           }`}
                           style={{ width: `${usedPct}%` }}
                         />
+                        {info.type === 'Both' && gPctSplit > 0 && (
+                          <span
+                            title="Guarantee to Warranty transition"
+                            className="absolute top-0 bottom-0 w-0.5 bg-slate-900/50"
+                            style={{ left: `${gPctSplit}%` }}
+                          />
+                        )}
                       </div>
                       <div className="flex items-center justify-between text-[10px] font-semibold text-slate-500">
                         <span>{usedDays}d Used ({usedPct}%)</span>
-                        <span>{remainingDays}d Left ({leftPct}%)</span>
+                        <span>Till {formatDateDDMMYY(info.finalExpiry)} ({leftPct}% left)</span>
                       </div>
                     </div>
 
-                    {w.Next_Service_Date && (
+                    {/* QUICK ACTIONS ROW (VIEW BILL / CALL CARE) */}
+                    {(w.Invoice_Photo || w.Support_Phone) && (
+                      <div className="flex items-center gap-2 pt-0.5">
+                        {w.Invoice_Photo && (
+                          <button
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); setViewingPhotoItem(w); }}
+                            className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-[10px] font-bold inline-flex items-center gap-1"
+                          >
+                            <Share2Icon className="w-3 h-3 text-indigo-600" /> View / Share Bill
+                          </button>
+                        )}
+                        {w.Support_Phone && (
+                          <a
+                            href={`tel:${w.Support_Phone}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 rounded-xl text-[10px] font-bold inline-flex items-center gap-1"
+                          >
+                            <PhoneIcon className="w-3 h-3" /> Call Care
+                          </a>
+                        )}
+                      </div>
+                    )}
+
+                    {/* OPTIONAL SERVICE REMINDER BOX */}
+                    {info.serviceEnabled && w.Next_Service_Date && (
                       <div className="bg-slate-50 rounded-2xl p-2.5 border border-slate-200/70 flex items-center justify-between gap-2">
-                        <div>
+                        <div className="min-w-0">
                           <p className="text-[11px] font-bold text-slate-800 flex items-center gap-1">
-                            <Wrench className="w-3 h-3 text-indigo-600" /> Next Service: {formatDateDDMMYY(w.Next_Service_Date)}
+                            <Wrench className="w-3 h-3 text-indigo-600 shrink-0" /> Next Service: {formatDateDDMMYY(w.Next_Service_Date)}
                           </p>
-                          {w.Service_Notes && <p className="text-[10px] text-slate-500 mt-0.5">{w.Service_Notes}</p>}
+                          {w.Service_Notes && <p className="text-[10px] text-slate-500 mt-0.5 truncate">{w.Service_Notes}</p>}
                         </div>
                         <button
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            const nextSrv = addDays(180);
+                            const nextSrv = addMonthsClamped(TODAY, info.serviceInterval);
+                            const histItem = { date: TODAY, note: w.Service_Notes || 'Routine service' };
                             setAppData(prev => ({
                               ...prev,
-                              warranties: prev.warranties.map(item => item.Warranty_ID === w.Warranty_ID ? { ...item, Next_Service_Date: nextSrv } : item)
+                              warranties: prev.warranties.map(item => item.Warranty_ID === w.Warranty_ID ? {
+                                ...item,
+                                Next_Service_Date: nextSrv,
+                                Dismissed_Service_Key: '',
+                                Service_History: [histItem, ...(item.Service_History || [])]
+                              } : item)
                             }));
                             showToast(`Service marked done! Next: ${formatDateDDMMYY(nextSrv)}`);
                           }}
                           className="px-2.5 py-1.5 bg-indigo-600 text-white text-[10px] font-bold rounded-xl shrink-0"
                         >
-                          Done (+6m)
+                          Done (+{info.serviceInterval}m)
                         </button>
                       </div>
                     )}
@@ -7276,109 +7679,287 @@ ${txLines}` : ''}`;
             </div>
           )}
 
+          {/* FULL-SCREEN BILL PHOTO VIEWER + SHARE / DOWNLOAD */}
+          {viewingPhotoItem && (
+            <div
+              onClick={() => setViewingPhotoItem(null)}
+              className="fixed inset-0 bg-slate-950/95 z-[65] flex flex-col justify-between p-4 safe-pt safe-pb"
+            >
+              <div onClick={e => e.stopPropagation()} className="flex items-center justify-between gap-2 text-white">
+                <div className="min-w-0">
+                  <h3 className="font-bold text-sm truncate">{viewingPhotoItem.Product_Name}</h3>
+                  <p className="text-[11px] text-slate-300">
+                    {viewingPhotoItem.Brand ? `${viewingPhotoItem.Brand} • ` : ''}Bought {formatDateDDMMYY(viewingPhotoItem.Purchase_Date)}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setViewingPhotoItem(null)}
+                  className="p-2 bg-white/15 hover:bg-white/25 rounded-full text-white shrink-0"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div onClick={e => e.stopPropagation()} className="flex-1 flex items-center justify-center my-3 overflow-auto">
+                <img
+                  src={viewingPhotoItem.Invoice_Photo}
+                  alt="Full Invoice Bill"
+                  className="max-w-full max-h-[72dvh] rounded-2xl object-contain shadow-2xl border border-white/10"
+                />
+              </div>
+
+              <div onClick={e => e.stopPropagation()} className="grid grid-cols-2 gap-2.5 max-w-md w-full mx-auto">
+                <button
+                  type="button"
+                  onClick={() => handleSharePhoto(viewingPhotoItem)}
+                  className="py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-2xl flex items-center justify-center gap-1.5"
+                >
+                  <Share2Icon className="w-4 h-4" /> Share Bill
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDownloadPhoto(viewingPhotoItem)}
+                  className="py-3 bg-white/15 hover:bg-white/25 text-white font-bold text-xs rounded-2xl flex items-center justify-center gap-1.5"
+                >
+                  <Download className="w-4 h-4" /> Download
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* ADD / EDIT PRODUCT MODAL */}
           {warrantyModal && (
-            <div className="fixed inset-0 bg-slate-900/50 z-50 flex items-end sm:items-center justify-center">
-              <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-3.5 max-h-[90dvh] overflow-y-auto">
+            <div className="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center">
+              <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-3.5 max-h-[92dvh] overflow-y-auto shadow-2xl">
                 <div className="flex justify-between items-center">
-                  <h3 className="font-bold text-base">{editingWarranty ? 'Edit Warranty' : 'Add Product Warranty'}</h3>
+                  <h3 className="font-bold text-base text-slate-900">
+                    {editingWarranty ? 'Edit Product Coverage' : 'Add Product Coverage'}
+                  </h3>
                   <button onClick={() => { setWarrantyModal(false); setEditingWarranty(null); }} className="p-1.5 bg-slate-100 rounded-full"><X className="w-4 h-4" /></button>
                 </div>
+
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
                     if (!prodName.trim()) return;
-                    const expDateObj = new Date(purchaseDate || TODAY);
-                    expDateObj.setMonth(expDateObj.getMonth() + (parseInt(warrantyMonths, 10) || 12));
-                    const computedExpiry = expDateObj.toISOString().split('T')[0];
+                    const gM = parseInt(guaranteeMonths, 10) || 0;
+                    const wM = parseInt(warrantyMonths, 10) || 0;
+                    let gExp = '';
+                    let finalExp = '';
+                    if (coverageType === 'Both') {
+                      gExp = addMonthsClamped(purchaseDate || TODAY, gM || 12);
+                      finalExp = addMonthsClamped(purchaseDate || TODAY, (gM || 12) + (wM || 12));
+                    } else if (coverageType === 'Guarantee') {
+                      finalExp = addMonthsClamped(purchaseDate || TODAY, gM || 12);
+                      gExp = finalExp;
+                    } else {
+                      finalExp = addMonthsClamped(purchaseDate || TODAY, wM || 12);
+                    }
+
+                    const payload = {
+                      Product_Name: prodName.trim(),
+                      Brand: brand.trim(),
+                      Purchase_Date: purchaseDate || TODAY,
+                      Coverage_Type: coverageType,
+                      Guarantee_Months: (coverageType === 'Guarantee' || coverageType === 'Both') ? (gM || 12) : 0,
+                      Warranty_Months: (coverageType === 'Warranty' || coverageType === 'Both') ? (wM || 12) : 0,
+                      Guarantee_Expiry_Date: gExp,
+                      Expiry_Date: finalExp,
+                      Support_Phone: supportPhone.trim(),
+                      Service_Enabled: serviceEnabled,
+                      Next_Service_Date: serviceEnabled ? serviceDate : '',
+                      Service_Interval_Months: serviceInterval,
+                      Service_Notes: serviceEnabled ? serviceNotes.trim() : '',
+                      Invoice_Photo: invoicePhoto
+                    };
+
                     if (editingWarranty) {
                       setAppData(prev => ({
                         ...prev,
-                        warranties: prev.warranties.map(x => x.Warranty_ID === editingWarranty.Warranty_ID ? {
-                          ...x,
-                          Product_Name: prodName.trim(),
-                          Brand: brand.trim() || 'Brand',
-                          Purchase_Date: purchaseDate,
-                          Expiry_Date: computedExpiry,
-                          Next_Service_Date: serviceDate,
-                          Service_Notes: serviceNotes.trim(),
-                          Invoice_Photo: invoicePhoto
-                        } : x)
+                        warranties: prev.warranties.map(x => x.Warranty_ID === editingWarranty.Warranty_ID ? { ...x, ...payload } : x)
                       }));
-                      showToast('Warranty updated');
+                      showToast('Updated successfully');
                     } else {
                       setAppData(prev => ({
                         ...prev,
                         warranties: [{
                           Warranty_ID: 'war_' + Date.now(),
-                          Product_Name: prodName.trim(),
-                          Brand: brand.trim() || 'Brand',
-                          Purchase_Date: purchaseDate,
-                          Expiry_Date: computedExpiry,
-                          Next_Service_Date: serviceDate,
-                          Service_Notes: serviceNotes.trim(),
-                          Invoice_Photo: invoicePhoto
+                          Service_History: [],
+                          ...payload
                         }, ...prev.warranties]
                       }));
-                      showToast('Warranty added');
+                      showToast('Product added');
                     }
                     setEditingWarranty(null);
                     setWarrantyModal(false);
                   }}
                   className="space-y-3"
                 >
-                  <input type="text" required autoFocus value={prodName} onChange={(e) => setProdName(e.target.value)} placeholder="Product Name (e.g. Kent RO Purifier)" className="w-full bg-slate-50 border rounded-2xl px-3.5 py-2.5 text-sm" />
-                  <input type="text" value={brand} onChange={(e) => setBrand(e.target.value)} placeholder="Brand (e.g. Kent)" className="w-full bg-slate-50 border rounded-2xl px-3.5 py-2.5 text-xs" />
+                  <input type="text" required autoFocus value={prodName} onChange={(e) => setProdName(e.target.value)} placeholder="Product Name (e.g. Bike Battery, Wall Clock, AC)" className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-medium" />
+
                   <div className="grid grid-cols-2 gap-2">
+                    <input type="text" value={brand} onChange={(e) => setBrand(e.target.value)} placeholder="Brand (Optional)" className="bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs" />
                     <div>
-                      <label className="text-[10px] font-bold uppercase text-slate-400">Purchase Date</label>
-                      <input type="date" value={purchaseDate} onChange={(e) => setPurchaseDate(e.target.value)} className="w-full bg-slate-50 border rounded-xl px-3 py-2 text-xs mt-1" />
-                    </div>
-                    <div>
-                      <label className="text-[10px] font-bold uppercase text-slate-400">Warranty (Months)</label>
-                      <input type="number" min="1" required value={warrantyMonths} onChange={(e) => setWarrantyMonths(e.target.value)} placeholder="12" className="w-full bg-slate-50 border rounded-xl px-3 py-2 text-xs font-bold mt-1" />
+                      <input type="date" value={purchaseDate} onChange={(e) => setPurchaseDate(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2.5 text-xs font-semibold" />
                     </div>
                   </div>
-                  <div>
-                    <label className="text-[10px] font-bold uppercase text-slate-400">Next Service Date</label>
-                    <input type="date" value={serviceDate} onChange={(e) => setServiceDate(e.target.value)} className="w-full bg-slate-50 border rounded-xl px-3 py-2 text-xs mt-1" />
+
+                  {/* 3-WAY COVERAGE TYPE: WARRANTY | GUARANTEE | BOTH */}
+                  <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2.5">
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Coverage Type</label>
+                    <div className="grid grid-cols-3 gap-1 bg-slate-200/70 p-1 rounded-xl">
+                      {[
+                        { id: 'Warranty', label: 'Warranty' },
+                        { id: 'Guarantee', label: 'Guarantee' },
+                        { id: 'Both', label: 'Both' },
+                      ].map(opt => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setCoverageType(opt.id)}
+                          className={`py-1.5 rounded-lg text-[11px] font-extrabold transition ${
+                            coverageType === opt.id
+                              ? (opt.id === 'Guarantee' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-indigo-600 text-white shadow-xs')
+                              : 'text-slate-600'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {coverageType === 'Warranty' && (
+                      <div>
+                        <label className="text-[10px] font-bold uppercase text-slate-400">Warranty Duration (Months)</label>
+                        <input type="number" min="1" required value={warrantyMonths} onChange={(e) => setWarrantyMonths(e.target.value)} placeholder="12" className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold mt-1" />
+                      </div>
+                    )}
+
+                    {coverageType === 'Guarantee' && (
+                      <div>
+                        <label className="text-[10px] font-bold uppercase text-slate-400">Guarantee Duration (Months)</label>
+                        <input type="number" min="1" required value={guaranteeMonths} onChange={(e) => setGuaranteeMonths(e.target.value)} placeholder="24" className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold mt-1" />
+                      </div>
+                    )}
+
+                    {coverageType === 'Both' && (
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="text-[10px] font-bold uppercase text-emerald-700">1. Guarantee (Months)</label>
+                          <input type="number" min="1" required value={guaranteeMonths} onChange={(e) => setGuaranteeMonths(e.target.value)} placeholder="24" className="w-full bg-white border border-emerald-200 rounded-xl px-3 py-2 text-xs font-bold mt-1" />
+                        </div>
+                        <div>
+                          <label className="text-[10px] font-bold uppercase text-indigo-700">2. Next Warranty (+Mo)</label>
+                          <input type="number" min="1" required value={warrantyMonths} onChange={(e) => setWarrantyMonths(e.target.value)} placeholder="24" className="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2 text-xs font-bold mt-1" />
+                        </div>
+                      </div>
+                    )}
+
+                    <p className="text-[10px] font-semibold text-slate-500 bg-white rounded-xl px-2.5 py-1.5 border border-slate-200/70">
+                      {coverageType === 'Both'
+                        ? `Guarantee till ${formatDateDDMMYY(previewGuaranteeExp)} • Then Warranty till ${formatDateDDMMYY(previewFinalExp)} (${(parseInt(guaranteeMonths, 10) || 0) + (parseInt(warrantyMonths, 10) || 0)}m total)`
+                        : `${coverageType} valid till ${formatDateDDMMYY(previewFinalExp)}`}
+                    </p>
                   </div>
-                  <input type="text" value={serviceNotes} onChange={(e) => setServiceNotes(e.target.value)} placeholder="Service note (e.g. Filter replacement)" className="w-full bg-slate-50 border rounded-2xl px-3.5 py-2 text-xs" />
-                  <div className="flex items-center gap-2 pt-1">
-                    <label className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl cursor-pointer inline-flex items-center gap-1.5">
-                      <Upload className="w-3.5 h-3.5" /> {invoicePhoto ? 'Change Invoice Photo' : 'Invoice / Receipt Photo'}
+
+                  {/* BILL PHOTO UPLOAD */}
+                  <div className="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-2xl p-3">
+                    <label className="px-3 py-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-bold rounded-xl cursor-pointer inline-flex items-center gap-1.5 shadow-2xs">
+                      <Upload className="w-3.5 h-3.5 text-indigo-600" /> {invoicePhoto ? 'Change Bill Photo' : 'Upload Bill Photo'}
                       <input type="file" accept="image/*" className="hidden" onChange={handleWarrantyPhotoChange} />
                     </label>
-                    {invoicePhoto && (
-                      <button type="button" onClick={() => setInvoicePhoto('')} className="text-[10px] font-bold text-rose-600">Remove</button>
+                    {invoicePhoto ? (
+                      <div className="flex items-center gap-2">
+                        <img src={invoicePhoto} alt="Preview" className="w-9 h-9 rounded-lg object-cover border border-slate-200" />
+                        <button type="button" onClick={() => setInvoicePhoto('')} className="text-[10px] font-bold text-rose-600">Remove</button>
+                      </div>
+                    ) : (
+                      <span className="text-[10px] text-slate-400">Price & store stay on bill</span>
                     )}
                   </div>
-                  <button type="submit" className="w-full py-3.5 bg-indigo-600 text-white font-semibold rounded-2xl text-sm">
-                    {editingWarranty ? 'Update Warranty' : 'Save Warranty'}
+
+                  {/* OPTIONAL CUSTOMER CARE / TECHNICIAN NUMBER */}
+                  <input type="tel" value={supportPhone} onChange={(e) => setSupportPhone(e.target.value)} placeholder="Customer Care / Technician No. (Optional)" className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs" />
+
+                  {/* OPTIONAL SERVICE REMINDER TOGGLE (OFF BY DEFAULT) */}
+                  <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 space-y-2.5">
+                    <label className="flex items-center justify-between cursor-pointer">
+                      <div>
+                        <span className="text-xs font-bold text-slate-900 block">Enable Service Reminder (Optional)</span>
+                        <span className="text-[10px] text-slate-400">Sirf AC, RO, Bike jaise service wale products ke liye</span>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={serviceEnabled}
+                        onChange={(e) => setServiceEnabled(e.target.checked)}
+                        className="w-4 h-4 accent-indigo-600 shrink-0"
+                      />
+                    </label>
+
+                    {serviceEnabled && (
+                      <div className="space-y-2.5 pt-2 border-t border-slate-200/70">
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="text-[10px] font-bold uppercase text-slate-400">Next Service Date</label>
+                            <input type="date" value={serviceDate} onChange={(e) => setServiceDate(e.target.value)} className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold mt-1" />
+                          </div>
+                          <div>
+                            <label className="text-[10px] font-bold uppercase text-slate-400">Repeat Every</label>
+                            <select value={serviceInterval} onChange={(e) => setServiceInterval(Number(e.target.value))} className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold mt-1">
+                              <option value={3}>3 Months</option>
+                              <option value={6}>6 Months</option>
+                              <option value={12}>12 Months</option>
+                            </select>
+                          </div>
+                        </div>
+                        <input type="text" value={serviceNotes} onChange={(e) => setServiceNotes(e.target.value)} placeholder="Service note (e.g. Filter / Oil change)" className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+
+                        {editingWarranty && Array.isArray(editingWarranty.Service_History) && editingWarranty.Service_History.length > 0 && (
+                          <div className="pt-1 space-y-1">
+                            <p className="text-[10px] font-bold uppercase text-slate-400">Past Services ({editingWarranty.Service_History.length})</p>
+                            <div className="bg-white rounded-xl border border-slate-200/80 divide-y divide-slate-100 max-h-28 overflow-y-auto">
+                              {editingWarranty.Service_History.map((h, i) => (
+                                <div key={i} className="px-2.5 py-1.5 flex items-center justify-between text-[10px]">
+                                  <span className="font-bold text-slate-700">{formatDateDDMMYY(h.date)}</span>
+                                  <span className="text-slate-500 truncate ml-2">{h.note}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <button type="submit" className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-2xl text-sm shadow-md">
+                    {editingWarranty ? 'Update Product' : 'Save Product'}
                   </button>
+
                   {editingWarranty && (
                     <button
                       type="button"
                       onClick={() => {
                         const targetW = editingWarranty;
                         askDeleteConfirm({
-                          title: 'Delete Warranty?',
-                          itemLabel: `${targetW.Product_Name} (${targetW.Brand})`,
+                          title: 'Delete Product Coverage?',
+                          itemLabel: `${targetW.Product_Name}${targetW.Brand ? ` (${targetW.Brand})` : ''}`,
                           impacts: [
-                            'Product ki warranty expiry countdown, service reminder aur attached invoice photo permanently delete ho jayegi.',
+                            'Product ki guarantee/warranty expiry countdown, service reminder aur attached bill photo permanently delete ho jayegi.',
                             'Is product ka linked expense transaction safe rahega.'
                           ],
-                          confirmLabel: 'Delete Warranty',
+                          confirmLabel: 'Delete Product',
                           onConfirm: () => {
                             setAppData(prev => ({ ...prev, warranties: prev.warranties.filter(x => x.Warranty_ID !== targetW.Warranty_ID) }));
                             setEditingWarranty(null);
                             setWarrantyModal(false);
-                            showToast('Warranty deleted');
+                            showToast('Product deleted');
                           }
                         });
                       }}
                       className="w-full py-2.5 bg-rose-50 text-rose-600 border border-rose-200 font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5"
                     >
-                      <Trash2 className="w-3.5 h-3.5" /> Delete Warranty
+                      <Trash2 className="w-3.5 h-3.5" /> Delete Product
                     </button>
                   )}
                 </form>
@@ -8467,10 +9048,16 @@ ${txLines}` : ''}`;
       });
       const [splitYourCustomAmt, setSplitYourCustomAmt] = useState(editTx?.Split_Your_Amount || '');
       const [addToWarranty, setAddToWarranty] = useState(editTx?.Add_To_Warranty || false);
+      const [showWarrantyPopup, setShowWarrantyPopup] = useState(false);
       const [warrantyProductName, setWarrantyProductName] = useState(editTx?.Warranty_Product_Name || '');
       const [warrantyBrand, setWarrantyBrand] = useState(editTx?.Warranty_Brand || '');
+      const [warrantyCoverageType, setWarrantyCoverageType] = useState(editTx?.Warranty_Coverage_Type || 'Warranty');
+      const [warrantyGuaranteeMonths, setWarrantyGuaranteeMonths] = useState(editTx?.Warranty_Guarantee_Months || '24');
       const [warrantyMonths, setWarrantyMonths] = useState(editTx?.Warranty_Months || '12');
-      const [warrantyServiceDate, setWarrantyServiceDate] = useState(editTx?.Warranty_Service_Date || addDays(90));
+      const [warrantySupportPhone, setWarrantySupportPhone] = useState(editTx?.Warranty_Support_Phone || '');
+      const [warrantyServiceEnabled, setWarrantyServiceEnabled] = useState(editTx?.Warranty_Service_Enabled || false);
+      const [warrantyServiceDate, setWarrantyServiceDate] = useState(editTx?.Warranty_Service_Date || addMonthsClamped(TODAY, 6));
+      const [warrantyServiceInterval, setWarrantyServiceInterval] = useState(editTx?.Warranty_Service_Interval || 6);
       const [warrantyServiceNotes, setWarrantyServiceNotes] = useState(editTx?.Warranty_Service_Notes || '');
       const [invoicePhoto, setInvoicePhoto] = useState(editTx?.Invoice_Photo || '');
       const [showNoteSuggest, setShowNoteSuggest] = useState(false);
@@ -8950,17 +9537,37 @@ ${txLines}` : ''}`;
 
         let newWarrantyRecord = null;
         if (!isActualEdit && entryMode === 'Expense' && addToWarranty) {
-          const expDateObj = new Date(date || TODAY);
-          expDateObj.setMonth(expDateObj.getMonth() + (parseInt(warrantyMonths, 10) || 12));
+          const gM = parseInt(warrantyGuaranteeMonths, 10) || 0;
+          const wM = parseInt(warrantyMonths, 10) || 0;
+          const basePurchaseDate = date || TODAY;
+          let gExp = '';
+          let finalExp = '';
+          if (warrantyCoverageType === 'Both') {
+            gExp = addMonthsClamped(basePurchaseDate, gM || 12);
+            finalExp = addMonthsClamped(basePurchaseDate, (gM || 12) + (wM || 12));
+          } else if (warrantyCoverageType === 'Guarantee') {
+            finalExp = addMonthsClamped(basePurchaseDate, gM || 12);
+            gExp = finalExp;
+          } else {
+            finalExp = addMonthsClamped(basePurchaseDate, wM || 12);
+          }
           newWarrantyRecord = {
             Warranty_ID: 'war_' + nowStamp,
             Product_Name: warrantyProductName.trim() || notes.trim() || subCategory || category,
-            Brand: warrantyBrand.trim() || payeeName.trim() || 'Brand',
+            Brand: warrantyBrand.trim() || payeeName.trim() || '',
             Member_Name: memberName,
-            Purchase_Date: date,
-            Expiry_Date: expDateObj.toISOString().split('T')[0],
-            Next_Service_Date: warrantyServiceDate,
-            Service_Notes: warrantyServiceNotes.trim() || `Linked from expense (${formatINR(numAmt)})`,
+            Purchase_Date: basePurchaseDate,
+            Coverage_Type: warrantyCoverageType,
+            Guarantee_Months: (warrantyCoverageType === 'Guarantee' || warrantyCoverageType === 'Both') ? (gM || 12) : 0,
+            Warranty_Months: (warrantyCoverageType === 'Warranty' || warrantyCoverageType === 'Both') ? (wM || 12) : 0,
+            Guarantee_Expiry_Date: gExp,
+            Expiry_Date: finalExp,
+            Support_Phone: warrantySupportPhone.trim(),
+            Service_Enabled: warrantyServiceEnabled,
+            Next_Service_Date: warrantyServiceEnabled ? warrantyServiceDate : '',
+            Service_Interval_Months: warrantyServiceInterval,
+            Service_Notes: warrantyServiceEnabled ? warrantyServiceNotes.trim() : '',
+            Service_History: [],
             Invoice_Photo: invoicePhoto
           };
         }
@@ -9691,20 +10298,47 @@ ${txLines}` : ''}`;
                         <div className="bg-emerald-50/70 border border-emerald-200/80 p-3 rounded-xl space-y-2">
                           <label className="flex items-center justify-between cursor-pointer">
                             <div>
-                              <span className="text-xs font-bold text-emerald-950 block">Add to Warranty Tracker</span>
-                              <span className="text-[10px] text-emerald-700">Auto-create product warranty</span>
+                              <span className="text-xs font-bold text-emerald-950 block">Add to Warranty / Guarantee</span>
+                              <span className="text-[10px] text-emerald-700">Auto-links purchase date & bill photo</span>
                             </div>
-                            <input type="checkbox" checked={addToWarranty} onChange={(e) => setAddToWarranty(e.target.checked)} className="w-4 h-4 accent-emerald-600" />
+                            <input
+                              type="checkbox"
+                              checked={addToWarranty}
+                              onChange={(e) => {
+                                const checked = e.target.checked;
+                                setAddToWarranty(checked);
+                                if (checked) {
+                                  if (!warrantyProductName.trim()) {
+                                    setWarrantyProductName(notes.trim() || subCategory || '');
+                                  }
+                                  setShowWarrantyPopup(true);
+                                }
+                              }}
+                              className="w-4 h-4 accent-emerald-600"
+                            />
                           </label>
                           {addToWarranty && (
-                            <div className="space-y-2 pt-2 border-t border-emerald-200/60">
-                              <input type="text" value={warrantyProductName} onChange={(e) => setWarrantyProductName(e.target.value)} placeholder="Product Name" className="w-full bg-white border border-emerald-200 rounded-xl px-3 py-2 text-xs" />
-                              <div className="grid grid-cols-2 gap-2">
-                                <input type="text" value={warrantyBrand} onChange={(e) => setWarrantyBrand(e.target.value)} placeholder="Brand" className="bg-white border border-emerald-200 rounded-xl px-3 py-2 text-xs" />
-                                <input type="number" min="1" value={warrantyMonths} onChange={(e) => setWarrantyMonths(e.target.value)} placeholder="Months (12)" className="w-full bg-white border border-emerald-200 rounded-xl px-3 py-2 text-xs font-bold" />
+                            <div className="pt-2 border-t border-emerald-200/60 flex items-center justify-between gap-2">
+                              <div className="min-w-0">
+                                <p className="text-[11px] font-bold text-emerald-950 truncate">
+                                  {warrantyProductName.trim() || notes.trim() || subCategory || 'Product'}
+                                </p>
+                                <p className="text-[10px] text-emerald-700 truncate">
+                                  {warrantyCoverageType === 'Both'
+                                    ? `Guarantee ${warrantyGuaranteeMonths}m + Warranty ${warrantyMonths}m`
+                                    : warrantyCoverageType === 'Guarantee'
+                                    ? `Guarantee • ${warrantyGuaranteeMonths}m`
+                                    : `Warranty • ${warrantyMonths}m`}
+                                  {warrantyServiceEnabled ? ` • Service ${warrantyServiceInterval}m` : ''}
+                                </p>
                               </div>
-                              <input type="date" value={warrantyServiceDate} onChange={(e) => setWarrantyServiceDate(e.target.value)} className="w-full bg-white border border-emerald-200 rounded-xl px-3 py-2 text-xs" />
-                              <input type="text" value={warrantyServiceNotes} onChange={(e) => setWarrantyServiceNotes(e.target.value)} placeholder="Service note" className="w-full bg-white border border-emerald-200 rounded-xl px-3 py-2 text-xs" />
+                              <button
+                                type="button"
+                                onClick={() => setShowWarrantyPopup(true)}
+                                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded-xl shrink-0"
+                              >
+                                Edit Details
+                              </button>
                             </div>
                           )}
                         </div>
@@ -9718,6 +10352,262 @@ ${txLines}` : ''}`;
                 </div>
               </div>
             )}
+
+            {/* FULL-PAGE WARRANTY / GUARANTEE FORM */}
+            {showWarrantyPopup && (() => {
+              const gM = parseInt(warrantyGuaranteeMonths, 10) || 0;
+              const wM = parseInt(warrantyMonths, 10) || 0;
+              const baseD = date || TODAY;
+              const previewGExp = (warrantyCoverageType === 'Guarantee' || warrantyCoverageType === 'Both') && gM > 0
+                ? addMonthsClamped(baseD, gM)
+                : '';
+              const previewFinalExp = warrantyCoverageType === 'Both'
+                ? addMonthsClamped(baseD, (gM || 12) + (wM || 12))
+                : warrantyCoverageType === 'Guarantee'
+                ? addMonthsClamped(baseD, gM || 12)
+                : addMonthsClamped(baseD, wM || 12);
+
+              return (
+                <div className="fixed inset-0 bg-[#F2F2F7] z-[65] flex justify-center h-[100dvh]">
+                  <div className="w-full max-w-md bg-[#F2F2F7] h-full flex flex-col overflow-hidden">
+                    {/* STICKY HEADER */}
+                    <div className="bg-white px-4 pb-3.5 safe-pt border-b border-slate-200/80 flex items-center justify-between gap-2 shrink-0">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => setShowWarrantyPopup(false)}
+                          className="p-2 bg-slate-100 hover:bg-slate-200 rounded-full text-slate-700 shrink-0"
+                        >
+                          <ArrowLeft className="w-4 h-4" />
+                        </button>
+                        <div className="min-w-0">
+                          <h3 className="font-extrabold text-base text-slate-900 truncate flex items-center gap-1.5">
+                            <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" /> Guarantee & Warranty
+                          </h3>
+                          <p className="text-[11px] text-slate-400 truncate">
+                            Purchase Date: <b className="text-slate-600">{formatDateDDMMYY(baseD)}</b> (Auto from entry)
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowWarrantyPopup(false)}
+                        className="p-2 bg-slate-100 rounded-full text-slate-500 shrink-0"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    {/* SCROLLABLE FULL-PAGE FORM BODY */}
+                    <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                      <div className="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs space-y-3">
+                        <div>
+                          <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Product Name</label>
+                          <input
+                            type="text"
+                            autoFocus
+                            value={warrantyProductName}
+                            onChange={(e) => setWarrantyProductName(e.target.value)}
+                            placeholder="e.g. Bike Battery, Wall Clock, AC"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:bg-white focus:border-indigo-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Brand (Optional)</label>
+                          <input
+                            type="text"
+                            value={warrantyBrand}
+                            onChange={(e) => setWarrantyBrand(e.target.value)}
+                            placeholder="e.g. Amaron, LG, Titan"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs focus:outline-none focus:bg-white focus:border-indigo-500"
+                          />
+                        </div>
+                      </div>
+
+                      {/* 3-WAY COVERAGE TYPE */}
+                      <div className="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs space-y-2.5">
+                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Coverage Type</label>
+                        <div className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
+                          {[
+                            { id: 'Warranty', label: 'Warranty' },
+                            { id: 'Guarantee', label: 'Guarantee' },
+                            { id: 'Both', label: 'Both' },
+                          ].map(opt => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => setWarrantyCoverageType(opt.id)}
+                              className={`py-2 rounded-lg text-[11px] font-extrabold transition ${
+                                warrantyCoverageType === opt.id
+                                  ? (opt.id === 'Guarantee' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-indigo-600 text-white shadow-xs')
+                                  : 'text-slate-600'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+
+                        {warrantyCoverageType === 'Warranty' && (
+                          <div>
+                            <label className="text-[10px] font-bold uppercase text-slate-400">Warranty Duration (Months)</label>
+                            <input
+                              type="number"
+                              min="1"
+                              value={warrantyMonths}
+                              onChange={(e) => setWarrantyMonths(e.target.value)}
+                              placeholder="12"
+                              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold mt-1"
+                            />
+                          </div>
+                        )}
+
+                        {warrantyCoverageType === 'Guarantee' && (
+                          <div>
+                            <label className="text-[10px] font-bold uppercase text-slate-400">Guarantee Duration (Months)</label>
+                            <input
+                              type="number"
+                              min="1"
+                              value={warrantyGuaranteeMonths}
+                              onChange={(e) => setWarrantyGuaranteeMonths(e.target.value)}
+                              placeholder="24"
+                              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold mt-1"
+                            />
+                          </div>
+                        )}
+
+                        {warrantyCoverageType === 'Both' && (
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <label className="text-[10px] font-bold uppercase text-emerald-700">1. Guarantee (Months)</label>
+                              <input
+                                type="number"
+                                min="1"
+                                value={warrantyGuaranteeMonths}
+                                onChange={(e) => setWarrantyGuaranteeMonths(e.target.value)}
+                                placeholder="24"
+                                className="w-full bg-slate-50 border border-emerald-200 rounded-xl px-3 py-2.5 text-xs font-bold mt-1"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-[10px] font-bold uppercase text-indigo-700">2. Next Warranty (+Mo)</label>
+                              <input
+                                type="number"
+                                min="1"
+                                value={warrantyMonths}
+                                onChange={(e) => setWarrantyMonths(e.target.value)}
+                                placeholder="24"
+                                className="w-full bg-slate-50 border border-indigo-200 rounded-xl px-3 py-2.5 text-xs font-bold mt-1"
+                              />
+                            </div>
+                          </div>
+                        )}
+
+                        <p className="text-[11px] font-semibold text-slate-600 bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/70">
+                          {warrantyCoverageType === 'Both'
+                            ? `Guarantee till ${formatDateDDMMYY(previewGExp)} • Then Warranty till ${formatDateDDMMYY(previewFinalExp)} (${(gM || 0) + (wM || 0)}m total)`
+                            : `${warrantyCoverageType} valid till ${formatDateDDMMYY(previewFinalExp)}`}
+                        </p>
+                      </div>
+
+                      {/* BILL PHOTO & SUPPORT NUMBER */}
+                      <div className="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs space-y-3">
+                        <div className="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-2xl p-2.5">
+                          {invoicePhoto ? (
+                            <div className="flex items-center gap-2 min-w-0">
+                              <img src={invoicePhoto} alt="Bill" className="w-10 h-10 rounded-xl object-cover border border-slate-200 shrink-0" />
+                              <span className="text-xs font-bold text-emerald-700 truncate">Bill photo linked ✓</span>
+                            </div>
+                          ) : (
+                            <label className="px-3 py-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-bold rounded-xl cursor-pointer inline-flex items-center gap-1.5">
+                              <Upload className="w-3.5 h-3.5 text-indigo-600" /> Upload Bill Photo
+                              <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={async (e) => {
+                                  const file = e.target.files?.[0];
+                                  if (!file) return;
+                                  try {
+                                    const comp = await compressImage(file, 1000, 0.72);
+                                    setInvoicePhoto(comp);
+                                    showToast('Bill photo attached');
+                                  } catch {
+                                    const reader = new FileReader();
+                                    reader.onload = (ev) => { setInvoicePhoto(ev.target.result); showToast('Bill photo attached'); };
+                                    reader.readAsDataURL(file);
+                                  }
+                                }}
+                              />
+                            </label>
+                          )}
+                          {invoicePhoto && (
+                            <button type="button" onClick={() => setInvoicePhoto('')} className="text-[11px] font-bold text-rose-600 shrink-0 px-2">Remove</button>
+                          )}
+                        </div>
+
+                        <div>
+                          <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Customer Care / Technician No. (Optional)</label>
+                          <input
+                            type="tel"
+                            value={warrantySupportPhone}
+                            onChange={(e) => setWarrantySupportPhone(e.target.value)}
+                            placeholder="Helpline or mechanic number"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs"
+                          />
+                        </div>
+                      </div>
+
+                      {/* OPTIONAL SERVICE REMINDER TOGGLE */}
+                      <div className="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs space-y-2.5">
+                        <label className="flex items-center justify-between cursor-pointer">
+                          <div>
+                            <span className="text-xs font-bold text-slate-900 block">Enable Service Reminder (Optional)</span>
+                            <span className="text-[10px] text-slate-400">AC, RO, Bike jaise service wale products ke liye</span>
+                          </div>
+                          <input
+                            type="checkbox"
+                            checked={warrantyServiceEnabled}
+                            onChange={(e) => setWarrantyServiceEnabled(e.target.checked)}
+                            className="w-4 h-4 accent-indigo-600 shrink-0"
+                          />
+                        </label>
+                        {warrantyServiceEnabled && (
+                          <div className="space-y-2.5 pt-2.5 border-t border-slate-100">
+                            <div className="grid grid-cols-2 gap-2">
+                              <div>
+                                <label className="text-[10px] font-bold uppercase text-slate-400">Next Service Date</label>
+                                <input type="date" value={warrantyServiceDate} onChange={(e) => setWarrantyServiceDate(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold mt-1" />
+                              </div>
+                              <div>
+                                <label className="text-[10px] font-bold uppercase text-slate-400">Repeat Every</label>
+                                <select value={warrantyServiceInterval} onChange={(e) => setWarrantyServiceInterval(Number(e.target.value))} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-bold mt-1">
+                                  <option value={3}>3 Months</option>
+                                  <option value={6}>6 Months</option>
+                                  <option value={12}>12 Months</option>
+                                </select>
+                              </div>
+                            </div>
+                            <input type="text" value={warrantyServiceNotes} onChange={(e) => setWarrantyServiceNotes(e.target.value)} placeholder="Service note (optional)" className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* STICKY FOOTER WITH SAFE-AREA CLEARANCE */}
+                    <div className="shrink-0 bg-white px-4 pt-3 safe-pb border-t border-slate-200/80 shadow-[0_-4px_12px_rgba(15,23,42,0.06)]">
+                      <button
+                        type="button"
+                        onClick={() => setShowWarrantyPopup(false)}
+                        className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-sm shadow-md active:scale-[0.99] transition"
+                      >
+                        Save Warranty Details
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </div>
       );
