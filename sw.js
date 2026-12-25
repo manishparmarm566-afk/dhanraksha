@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dhanraksha-offline-v41';
+const CACHE_NAME = 'dhanraksha-offline-v42';
 const CORE_ASSETS = [
   './',
   './index.html',

@@ -5417,8 +5417,26 @@ ${txLines}` : ''}`;
             const isLena = selectedPerson.Direction === 'Lena Hai';
             const historyList = selectedPerson.History || [];
             const handleWhatsApp = () => {
-              const lines = [...historyList].reverse().map((h, i) => `${i + 1}. ${formatDateDDMMYY(h.date)} | ${h.type} — *${formatINR(h.amount)}*${h.note ? ` (${h.note})` : ''}`).join('\n');
-              const msg = `*Ledger Statement — ${selectedPerson.Person_Name}*\nNet Balance: *${formatINR(selectedPerson.Net_Balance)}* (${isLena ? 'I Lent / To Receive' : 'I Borrowed / To Pay'})\n\n*Date-wise Transactions:*\n${lines}`;
+              const orderedHist = [...historyList].reverse();
+              let totalPrimary = 0;
+              let totalSecondary = 0;
+              orderedHist.forEach(h => {
+                const val = Number(h.amount) || 0;
+                const isPlus = isLena ? (h.type === 'Gave') : (h.type === 'Took');
+                if (isPlus) totalPrimary += val;
+                else totalSecondary += val;
+              });
+              const primaryLabel = isLena ? 'Total Given' : 'Total Taken';
+              const secondaryLabel = isLena ? 'Received' : 'Paid';
+              const lines = orderedHist.map((h, i) => {
+                const isPlus = isLena ? (h.type === 'Gave') : (h.type === 'Took');
+                const sign = isPlus ? '+' : '-';
+                const topLine = `*${i + 1}.* ${formatDateDDMMYY(h.date)} • *${sign}${formatINR(h.amount)}* (${h.type})`;
+                const cleanNote = (h.note || '').trim();
+                return cleanNote ? `${topLine}\n    ↳ _${cleanNote}_` : topLine;
+              }).join('\n\n');
+              const divider = '────────────────────';
+              const msg = `*Ledger Statement — ${selectedPerson.Person_Name}*\n${divider}\n${primaryLabel}: *${formatINR(totalPrimary)}* | ${secondaryLabel}: *${formatINR(totalSecondary)}*\n*Net Balance: ${formatINR(selectedPerson.Net_Balance)}* (${isLena ? 'To Receive' : 'To Pay'})\n${divider}\n\n${lines}`;
               const cleanPhone = (selectedPerson.Mobile || '').replace(/\D/g, '');
               const waNum = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
               window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank');
