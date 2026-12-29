@@ -762,23 +762,17 @@
     }
 
     const recalcUdharState = (dir, historyArr) => {
-      let bal = 0;
+      let netOut = 0;
       (historyArr || []).forEach(h => {
         const val = Number(h.amount) || 0;
-        if (dir === 'Lena Hai') {
-          if (h.type === 'Gave') bal += val;
-          else bal -= val;
-        } else {
-          if (h.type === 'Took') bal += val;
-          else bal -= val;
-        }
+        const isOut = h.type === 'Gave' || h.type === 'Paid';
+        netOut += isOut ? val : -val;
       });
-      bal = Math.round(bal * 100) / 100;
-      let nextDir = dir;
-      if (bal < 0) {
-        bal = Math.abs(bal);
-        nextDir = dir === 'Lena Hai' ? 'Dena Hai' : 'Lena Hai';
-      }
+      netOut = Math.round(netOut * 100) / 100;
+      let nextDir = dir || 'Lena Hai';
+      let bal = Math.abs(netOut);
+      if (netOut > 0) nextDir = 'Lena Hai';
+      else if (netOut < 0) nextDir = 'Dena Hai';
       return {
         Direction: nextDir,
         Net_Balance: bal,
@@ -4962,18 +4956,14 @@ ${txLines}` : ''}`;
       }, [appData.udhar, searchQuery, filterStatus]);
 
       const recalcPersonBalance = (dir, historyArr) => {
-        let bal = 0;
+        let netOut = 0;
         (historyArr || []).forEach(h => {
           const val = Number(h.amount) || 0;
-          if (dir === 'Lena Hai') {
-            if (h.type === 'Gave') bal += val;
-            else bal -= val;
-          } else {
-            if (h.type === 'Took') bal += val;
-            else bal -= val;
-          }
+          const isOut = h.type === 'Gave' || h.type === 'Paid';
+          netOut += isOut ? val : -val;
         });
-        return Math.round(bal * 100) / 100;
+        netOut = Math.round(netOut * 100) / 100;
+        return dir === 'Lena Hai' ? netOut : -netOut;
       };
 
       const reverseTxOnAccounts = (accountsList, tx) => {
@@ -5223,7 +5213,12 @@ ${txLines}` : ''}`;
             ...prev,
             accounts: applyWalletDelta(prev.accounts, selectedAccId, delta),
             transactions: newTx ? [newTx, ...prev.transactions] : prev.transactions,
-            udhar: prev.udhar.map(u => u.Person_ID === selectedPerson.Person_ID ? { ...u, Net_Balance: Number(u.Net_Balance) + numAmt, Due_Date: dueDate || u.Due_Date, Status: 'Pending', History: [histItem, ...(u.History || [])] } : u)
+            udhar: prev.udhar.map(u => {
+              if (u.Person_ID !== selectedPerson.Person_ID) return u;
+              const nextHist = [histItem, ...(u.History || [])];
+              const nextState = recalcUdharState(u.Direction, nextHist);
+              return { ...u, ...nextState, Due_Date: dueDate || u.Due_Date, History: nextHist };
+            })
           }));
           showToast(updateWallet ? `Added ${formatINR(numAmt)} & synced to transactions` : `Added ${formatINR(numAmt)}`);
         } else if (selectedPerson && modalMode === 'settle') {
@@ -5561,6 +5556,7 @@ ${txLines}` : ''}`;
                         <p className="text-xs text-slate-400 text-center py-6">No transactions yet.</p>
                       ) : historyList.map((h, idx) => {
                         const isMoneyOut = h.type === 'Gave' || h.type === 'Paid';
+                        const isPlusRow = isLena ? isMoneyOut : !isMoneyOut;
                         const diffDays = h.date ? daysBetween(h.date) : 0;
                         const ageLabel = diffDays === 0 ? 'Today' : diffDays < 0 ? `${Math.abs(diffDays)}d ago` : `In ${diffDays}d`;
                         return (
@@ -5592,8 +5588,8 @@ ${txLines}` : ''}`;
                             </div>
                             <div className="flex items-center gap-1.5 shrink-0">
                               {h.amount > 0 && (
-                                <p className={`text-sm font-extrabold ${isMoneyOut ? 'text-rose-600' : 'text-emerald-600'}`}>
-                                  {isMoneyOut ? '-' : '+'}{formatINR(h.amount)}
+                                <p className={`text-sm font-extrabold ${isPlusRow ? 'text-emerald-600' : 'text-rose-600'}`}>
+                                  {isPlusRow ? '+' : '-'}{formatINR(h.amount)}
                                 </p>
                               )}
                               <ChevronRight className="w-3.5 h-3.5 text-slate-300" />
